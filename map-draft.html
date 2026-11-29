@@ -29,6 +29,11 @@
     /* a bare base map ("base": true): nothing but the map and the tools at the top right */
     body.draft-base .dbm-keyfloat, body.draft-base .dbm-cartouche, body.draft-base .maplibregl-ctrl-bottom-left,
     body.draft-base .maplibregl-ctrl-bottom-right, body.draft-base .draft-tag { display: none !important; }
+    /* base drafts: a tiny Hide/Show button under 3D hides the route lines, the scale line and the other tools (only the dots stay) */
+    .draft-hs { font: 500 0.6rem/1 var(--sans, Inter, sans-serif); letter-spacing: 0.04em; color: var(--ink-soft, #555);
+      background: var(--surface-glass, rgba(255,255,255,.85)); border: 1px solid var(--accent-line, rgba(0,0,0,.15)); border-radius: 999px;
+      padding: 0.25rem 0.5rem; cursor: pointer; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,.12)); }
+    body.draft-clean .dbm-tools > :not(.draft-hs), body.draft-clean .dbm-basescale { display: none !important; }
     .draft-err { padding: 2rem; font: 1rem/1.5 var(--sans, Inter, sans-serif); }
   </style>
 </head>
@@ -41,7 +46,23 @@
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');
   if (!window.DBMaps) document.body.innerHTML = '<p class="draft-err">The map tool could not load.</p>';
   else {
-    DBMaps.open(id, function (ctx) { if (ctx.spec.base) document.body.classList.add('draft-base'); }, document.getElementById('draft-anchor'));
+    DBMaps.open(id, function (ctx) {
+      if (!ctx.spec.base) return;
+      document.body.classList.add('draft-base');
+      var tools = ctx.root.querySelector('.dbm-tools');
+      if (!tools || tools.querySelector('.draft-hs')) return;
+      var hs = document.createElement('button');
+      hs.type = 'button'; hs.className = 'draft-hs'; hs.textContent = 'Hide';
+      hs.addEventListener('click', function () {
+        var hide = !document.body.classList.contains('draft-clean');
+        document.body.classList.toggle('draft-clean', hide);
+        hs.textContent = hide ? 'Show' : 'Hide';
+        (ctx.spec.moves || []).forEach(function (m) {
+          if (ctx.map.getLayer('move-' + m.n)) ctx.map.setLayoutProperty('move-' + m.n, 'visibility', hide ? 'none' : 'visible');
+        });
+      });
+      tools.appendChild(hs);
+    }, document.getElementById('draft-anchor'));
     var tries = 0, t = setInterval(function () {        // switch to the full-screen (Enlarge) view as soon as the map is built
       var b = document.querySelector('[data-dbm-big]');
       if (b && b.getAttribute('aria-pressed') !== 'true') { b.click(); clearInterval(t); }
