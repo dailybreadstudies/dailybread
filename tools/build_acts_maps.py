@@ -271,6 +271,14 @@ _d['base'] = True          # bare base map for tracing: no labels or key, cities
 _d['baseDash'] = [0.01, 2.4]                                      # dotted red line
 _d['moves'] = [m for m in _d['moves'] if m['n'] != 5]                 # no leg on to Antioch
 DRAFTS.append(_d)
+_d = copy.deepcopy(next(m for m in MAPS_OUT if m['id'] == 'act-20-jerusalem'))
+_d['id'] = 'act-20-draft'
+_d['base'] = True
+_d['baseDash'] = [0.01, 2.4]                                      # dotted red line
+_d.pop('also', None)
+_d['moves'] = [m for m in _d['moves'] if m['n'] != 6]                 # no Ephesus elders leg: Paul's own journey only
+_d['named'] = [p for p in _d['named'] if p['name'] != 'Ephesus']      # dots only for cities on the journey
+DRAFTS.append(_d)
 
 
 def check_routes(maps):
