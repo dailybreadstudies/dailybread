@@ -70,6 +70,13 @@ P = {  # OpenBible.info sites (data/maps/places/ACT.json)
     'Corinth': [22.87874, 37.90579], 'Cenchreae': [22.99682, 37.88434], 'Athens': [23.72674, 37.97185],
     'Ephesus': [27.3407, 37.93912], 'Caesarea': [34.89167, 32.5], 'Jerusalem': [35.23417, 31.77667],
     'Antioch': [36.17174, 36.22669], 'Antipatris': [34.9305, 32.1055],
+    'Berea': [22.2, 40.51833], 'Thessalonica': [22.94577, 40.63777], 'Amphipolis': [23.84721, 40.82016],
+    'Philippi': [24.28458, 41.01207], 'Neapolis': [24.415, 40.935], 'Troas': [26.15861, 39.75194],
+    'Assos': [26.33667, 39.49056], 'Mitylene': [26.54705, 39.11048], 'Miletus': [27.27556, 37.53111],
+    'Rhodes': [28.2109, 36.4402], 'Patara': [29.31417, 36.26028], 'Tyre': [35.19611, 33.27083],
+    'Ptolemais': [35.0692, 32.9214],
+    # not in OpenBible's Acts layer (islands): the harbour towns, standard identifications
+    'Chios': [26.137, 38.371], 'Samos': [26.94, 37.69], 'Cos': [27.288, 36.893],
 }
 SOURCES = ('Scripture: Berean Standard Bible (public domain). Places: OpenBible.info Bible Geocoding Data (CC BY 4.0) and standard '
            'identifications, as noted for each place. Coastline: Natural Earth 1:10m; rivers: Natural Earth (public domain); '
@@ -145,6 +152,112 @@ MAPS_OUT.append({
     'sources': SOURCES,
 })
 
+# ─────────────────────────── Acts 20:1–21:17, Paul's journey to Jerusalem ───────────────────────────
+R20 = [dict(r) for r in REGIONS] + [
+    {'n': 'Phoenicia', 'll': [35.62, 33.62], 'r': 2, 'note': 'The coastland of Tyre and Sidon, north of Israel, then part of the province of Syria. At Patara Paul finds "a ship crossing over to Phoenicia" (21:2).'},
+]
+for r in R20:
+    if r['n'] == 'Achaia':
+        r['note'] = 'The Roman province of southern Greece, governed from Corinth. Luke calls it simply "Greece" (20:2), the only time the name appears in the New Testament.'
+MAPS_OUT.append({
+    'id': 'act-20-jerusalem', 'title': 'Paul’s Journey to Jerusalem', 'ref': 'Acts 20:1–21:17',
+    'anchor': {'book': 'ACT', 'c': 20, 'v': 1}, 'range': [1, 38],
+    'also': [{'c': 21, 'v': 1, 'range': [1, 17],
+              'links': ['Cos', 'Rhodes', 'Patara', 'Phoenicia', 'Cyprus', 'Syria', 'Tyre', 'Ptolemais', 'Caesarea', 'Judea', 'Jerusalem', 'Asia', 'Cilicia']}],
+    'world': True, 'sea': 'sea-med', 'siteLabel': 'Site', 'placesName': 'Acts',
+    'bounds': [[21.6, 31.4], [36.4, 41.3]], 'regionZoom': 5.6,
+    'regions': R20, 'waterNames': WATER,
+    'links': ['Macedonia', 'Greece', 'Syria', 'Berea', 'Thessalonica', 'Asia', 'Troas', 'Philippi', 'Assos', 'Mitylene',
+              'Chios', 'Samos', 'Miletus', 'Ephesus', 'Jerusalem'],
+    'aliases': {'Greece': 'Achaia'},
+    'named': [
+        named('Corinth', P['Corinth'], 'left', 'Ancient Corinth, below Acrocorinth',
+              'Paul spends "three months" in Greece (20:3), most likely the winter of AD 56–57 in Corinth, where he writes his letter to the Romans (Romans 15:25–26; 16:1, 23). As he is about to sail for Syria, a plot against him is uncovered, so he goes the long way round, overland through Macedonia.', 'a6f437a/corinth'),
+        named('Berea', P['Berea'], 'left', 'Veria, Greece',
+              'Home of Sopater son of Pyrrhus (20:4), one of the Bereans who "examined the Scriptures every day" (17:11).', 'a62fe31/berea'),
+        named('Thessalonica', P['Thessalonica'], 'above', 'Thessaloniki, Greece',
+              'Capital of Macedonia, on the Via Egnatia. Aristarchus and Secundus come from here (20:4); Aristarchus stays with Paul all the way to Rome (27:2).', 'afa9d8e/thessalonica'),
+        named('Philippi', P['Philippi'], 'above', 'Ruins near Krinides, Greece',
+              'A Roman colony on the Via Egnatia, and the first assembly Paul founded in Europe (16:12–40). Here Luke rejoins him ("we", 20:5–6), and they keep the Feast of Unleavened Bread before sailing.', 'a49e1d0/philippi'),
+        named('Neapolis', P['Neapolis'], 'right', 'Kavala, Greece',
+              'Philippi’s harbour, about 15 km away, where Paul first set foot in Europe (16:11). "We sailed from Philippi" (20:6) means from here.', 'a6a7150/neapolis'),
+        named('Troas', P['Troas'], 'right', 'Alexandria Troas, Turkey',
+              'A Roman colony and port near ancient Troy. The crossing takes five days this time, against the two of 16:11. On the first day of the week the believers gather to break bread, and Eutychus, who falls from a third-storey window during Paul’s long talk, is raised (20:7–12).', 'a91c509/troas'),
+        named('Assos', P['Assos'], 'right', 'Behramkale, Turkey',
+              'A harbour town below a hill crowned by a temple of Athena. Paul walks the 30 km or so from Troas while the ship sails round Cape Lectum, and comes aboard here (20:13–14).', 'a0a2ca7/assos'),
+        named('Mitylene', P['Mitylene'], 'right', 'Mytilene, Lesbos',
+              'The chief city of the island of Lesbos, with a good harbour, where the ship puts in for the night (20:14).', 'a33910d/mitylene'),
+        named('Chios', P['Chios'], 'left', 'Chios town, on the island of Chios',
+              'A large island off the coast of Asia. The ship lies "opposite Chios" for the night (20:15), probably in the strait between the island and the mainland.'),
+        named('Samos', P['Samos'], 'left', 'Pythagoreio, Samos',
+              'An island just off the coast of Asia. Many manuscripts add to 20:15 that the ship "stayed at Trogyllium" (as in the KJV), the cape on the mainland across the narrow strait.'),
+        named('Ephesus', P['Ephesus'], 'right', 'Ruins near Selçuk, Turkey',
+              'Paul has spent about three years here (20:31). He sails past it to avoid delay (20:16), and sends for the elders of the assembly to come to him at Miletus (20:17).', 'a5feb15/ephesus'),
+        named('Miletus', P['Miletus'], 'right', 'Ruins near Balıköy, Turkey',
+              'An old Greek city about 50 km south of Ephesus, with a great theatre facing its harbour. Here Paul gives the Ephesian elders his farewell charge, the one speech in Acts that Paul gives to believers (20:18–35), and they kneel and pray on the shore. The Maeander river has since filled in the bay: the ruins now stand inland.', 'a55027d/miletus'),
+        named('Cos', P['Cos'], 'left', 'Kos town, on the island of Kos',
+              'An island known for its medical school, the home of Hippocrates, and for its Jewish community. The ship sails "directly" here from Miletus in a day (21:1).'),
+        named('Rhodes', P['Rhodes'], 'above', 'Rhodes town, on the island of Rhodes',
+              'A great harbour city at the northern tip of its island. Its bronze Colossus had stood at the harbour until an earthquake threw it down in about 226 BC (21:1).', 'a4218ee/rhodes-1'),
+        named('Patara', P['Patara'], 'below', 'Ruins near Gélemiş, Turkey',
+              'A harbour of Lycia, where the coasting ship ends its run. Paul’s party finds a larger ship "crossing over to Phoenicia" (21:2), and takes the open-sea route, about 650 km, straight across past Cyprus.', 'ade301b/patara'),
+        named('Tyre', P['Tyre'], 'right', 'Tyre (Sour), Lebanon',
+              'The old Phoenician port, where the ship unloads its cargo. Paul stays a week with the disciples; through the Spirit they urge him not to go up to Jerusalem, and whole families kneel to pray with him on the beach (21:3–6).', 'a160272/tyre'),
+        named('Ptolemais', P['Ptolemais'], 'left', 'Akko (Acre), Israel',
+              'Old Akko, renamed after the Ptolemies of Egypt. The sea voyage ends here, and Paul spends a day with the brothers (21:7).', 'abc2af0/ptolemais'),
+        named('Caesarea', P['Caesarea'], 'left', 'Caesarea Maritima, Israel',
+              'Paul stays at the home of Philip the evangelist, one of the Seven (6:5; 8:40), whose four daughters prophesy. Agabus comes down from Judea, binds his own hands and feet with Paul’s belt, and warns him what awaits him in Jerusalem (21:8–14).', 'a58735e/caesarea'),
+        named('Jerusalem', P['Jerusalem'], 'below', 'Jerusalem',
+              'The brothers welcome Paul joyfully. He meets James and the elders, and to show that he himself lives "in obedience to the law" he purifies himself with four men under a vow and pays their expenses in the Temple (21:17–26).', 'a15257a/jerusalem'),
+    ],
+    'moves': [
+        mv(1, 'israel', '20:3', 'A plot is uncovered as Paul is about to sail for Syria, so he goes back overland through Macedonia',
+           [P['Corinth'], [22.98, 37.925], [23.10, 37.94], [23.20, 37.99], [23.36, 38.08], [23.32, 38.32], [22.95, 38.55],
+            [22.60, 38.72], [22.30, 38.88], [22.38, 39.15], [22.42, 39.45], [22.40, 39.75], [22.30, 40.15], P['Berea'],
+            [22.60, 40.72], P['Thessalonica'], [23.30, 40.68], P['Amphipolis'], [24.05, 40.95], P['Philippi'], P['Neapolis']], at=0.35),
+        mv(2, 'israel', '20:6', 'After the Feast of Unleavened Bread they sail from Philippi, and reach Troas five days later',
+           [P['Neapolis'], [24.47, 40.86], [24.70, 40.84], [24.98, 40.78], [25.30, 40.60], [25.50, 40.30],
+            [25.62, 40.05], [25.85, 39.88], [25.98, 39.78], [26.10, 39.74], P['Troas']], at=0.45, dash=BOAT, sea=True),
+        mv(3, 'israel', '20:13', 'Paul goes on foot to Assos',
+           [P['Troas'], [26.24, 39.66], [26.30, 39.57], P['Assos']], at=0.5),
+        mv(4, 'israel', '20:13', 'The others sail round Cape Lectum to Assos',
+           [P['Troas'], [26.10, 39.68], [26.04, 39.56], [26.04, 39.47], [26.15, 39.45], [26.25, 39.46], P['Assos']], at=0.55, dash=BOAT, sea=True),
+        mv(5, 'israel', '20:14–15', 'From Assos to Mitylene, then past Chios and Samos to Miletus',
+           [P['Assos'], [26.42, 39.42], [26.58, 39.26], [26.62, 39.13], P['Mitylene'], [26.65, 39.00], [26.50, 38.85], [26.31, 38.67], [26.335, 38.55],
+            [26.30, 38.42], [26.24, 38.31], [26.24, 38.20], [26.38, 38.00], [26.48, 37.80], [26.55, 37.62], [26.75, 37.59], [26.87, 37.615], P['Samos'],
+            [27.05, 37.58], [27.17, 37.50], P['Miletus']], at=0.5, dash=BOAT, sea=True),
+        mv(6, 'other', '20:17', 'Paul sends to Ephesus, and the elders come to him at Miletus',
+           [P['Ephesus'], [27.36, 37.80], [27.38, 37.65], P['Miletus']], at=0.5, dash=[2, 1.4]),
+        mv(7, 'israel', '21:1', 'They sail to Cos, the next day to Rhodes, and on to Patara',
+           [P['Miletus'], [27.17, 37.49], [27.10, 37.43], [27.14, 37.32], [27.16, 37.16], [27.18, 37.00], P['Cos'], [27.40, 36.90],
+            [27.40, 36.80], [27.32, 36.70], [27.42, 36.62], [27.75, 36.53], [28.05, 36.50], P['Rhodes'], [28.40, 36.47],
+            [28.80, 36.42], [29.12, 36.30], P['Patara']], at=0.45, dash=BOAT, sea=True),
+        mv(8, 'israel', '21:2–3', 'A ship crossing to Phoenicia takes them south of Cyprus to Tyre',
+           [P['Patara'], [29.40, 36.10], [30.40, 35.45], [31.80, 34.75], [33.10, 34.25], [34.20, 33.70], [34.85, 33.40], [35.12, 33.29], P['Tyre']], at=0.5, dash=BOAT, sea=True),
+        mv(9, 'israel', '21:7', 'From Tyre they finish the voyage at Ptolemais',
+           [P['Tyre'], [35.14, 33.20], [35.05, 33.05], [35.03, 32.96], P['Ptolemais']], at=0.5, dash=BOAT, sea=True),
+        mv(10, 'israel', '21:8', 'They go on to Caesarea, to the home of Philip the evangelist',
+           [P['Ptolemais'], [35.12, 32.86], [35.10, 32.79], [35.00, 32.70], [34.96, 32.62], P['Caesarea']], at=0.5),
+        mv(11, 'israel', '21:15–17', 'They go up to Jerusalem, where the brothers welcome them',
+           [P['Caesarea'], [34.95, 32.30], P['Antipatris'], [35.00, 31.95], [35.13, 31.88], P['Jerusalem']], at=0.5),
+    ],
+    'symbols': [],
+    'notes': [
+        {'h': 'Corinth to Jerusalem', 'p': [
+            'Paul ends his third journey with a long road home: overland through Macedonia to Philippi, across to Troas, then down the coast of Asia from island to island, '
+            'and from Patara straight across the open sea to Tyre. By land and sea it is some 2,400 km.',
+            'The men with him (20:4) come from the assemblies of Macedonia, Galatia and Asia. They are most likely carrying the gift Paul had gathered among the Gentile assemblies '
+            '"for the poor among the saints in Jerusalem" (Romans 15:25–27; 1 Corinthians 16:1–4).']},
+        {'h': 'From Passover to Shavuot', 'p': [
+            'Luke times the journey by the feasts: Paul keeps Unleavened Bread at Philippi (20:6), then hurries to reach Jerusalem "by the day of Pentecost" (20:16), Shavuot, fifty days later. '
+            'The days Luke counts (five to Troas, seven there, four to Miletus, and on) bring him to Jerusalem with time to spare.']},
+        {'h': 'Bound in the Spirit', 'p': [
+            'At every stop the warnings grow: "in town after town" (20:23), at Tyre (21:4), and in Agabus’s acted prophecy at Caesarea (21:11). '
+            'Paul goes on anyway: "I am ready not only to be bound, but also to die in Jerusalem for the name of the Lord Jesus" (21:13).']},
+    ],
+    'sources': SOURCES,
+})
+
 
 # ─────────────────────────── Drafts (unlisted) ───────────────────────────
 # Private working copies, opened full screen at map-draft.html?m=<id>. They are written to data/maps/ but never
@@ -173,7 +286,10 @@ def check_routes(maps):
         for mo in m['moves']:
             pts = mo['coords']
             ends = (pts[0], pts[-1])               # harbours sit on the shore, and Ephesus's has silted up: skip ~9 km at each end
-            inner = [p for p in pts if min(abs(p[0] - e[0]) + abs(p[1] - e[1]) for e in ends) > 0.09] if mo['_sea'] else pts[2:-2]
+            ends += tuple(w for w in mo['_way'][1:-1] if w in P.values())   # and around towns on the way (Mitylene, Cos, Thessalonica)
+            silted = [P['Ephesus'], P['Miletus']]  # their bays have filled in: the ruins now stand inland
+            inner = [p for p in pts if min(abs(p[0] - e[0]) + abs(p[1] - e[1]) for e in ends) > (0.09 if mo['_sea'] else 0.04)
+                     and not (mo['_sea'] and any(abs(p[0] - e[0]) + abs(p[1] - e[1]) < 0.14 for e in silted if e in (mo['_way'][0], mo['_way'][-1])))]
             for p in inner:
                 if wet(p) != mo['_sea']:
                     bad.append('%s move %d: %s at %s' % (m['id'], mo['n'], 'land' if mo['_sea'] else 'water', p))

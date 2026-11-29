@@ -182,11 +182,12 @@ place (Gilead in 11:1–2, the second Aroer in 11:33). Names a story map leaves 
 
 ### Acts maps
 
-`tools/build_acts_maps.py` holds the Acts maps, one per BSB section (so far: Paul returns to Antioch, 18:18–22). They are
+`tools/build_acts_maps.py` holds the Acts maps, one per BSB section (so far: Paul returns to Antioch, 18:18–22; Paul's journey to Jerusalem, 20:1–21:17, also at 21:1). They are
 wide maps (`"world": true`) drawn on a detailed coastline: `"sea": "sea-med"` loads `data/maps/base/sea-med.json`, Natural
 Earth's 1:10m ocean for Italy to Mesopotamia, built by `python3 tools/build_detail_sea.py /tmp/nev/geojson` (instructions at
 the top of the script), in place of the coarser sea in `world.json`. Routes are written as a few waypoints and drawn as smooth
-curves; the script checks that every sea leg stays on water and every land leg on land, and stops if one crosses the coast.
+curves; the script checks that every sea leg stays on water and every land leg on land, and stops if one crosses the coast
+(towns a leg passes through are allowed to sit on the shore, and the silted harbours of Ephesus and Miletus get a wider margin).
 Regions are the Roman provinces (Achaia, Asia, Galatia, Cilicia, Syria, Judea…).
 
 **Drafts.** `map-draft.html?m=<id>` (unlisted, noindex, linked from nowhere) opens one map full screen. Drafts are
