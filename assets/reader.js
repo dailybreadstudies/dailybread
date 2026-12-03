@@ -1067,11 +1067,7 @@
       sec.parentNode.insertBefore(arow, sec);
       var asel = arow.querySelector('select');
       asel.value = svAudioKey();
-      asel.addEventListener('change', function () {
-        settings.svAudio = asel.value;
-        saveSettings();
-        if (current && current.day) loadDay(current.day.date, true);   // the Lyssna row picks up the new recording
-      });
+      asel.addEventListener('change', function () { chooseSvAudio(asel.value); });
     }
     row.querySelector('select').addEventListener('change', function (e) {
       settings.version = e.target.value;
@@ -1888,6 +1884,15 @@
     sfb15:  { name: 'Folkbibeln 2015, uppläsning', O: 'SWESFVO1DA', N: 'SWESFVN1DA', ed: 'Svenska Folkbibeln 2015' },
     sfb15d: { name: 'Folkbibeln 2015, dramatiserad', O: 'SWESFVO2DA', N: 'SWESFVN2DA', ed: 'Svenska Folkbibeln 2015' }
   };
+  function chooseSvAudio(v) {   // from the Lyssna row (podcast.js) or the settings
+    if (!SV_AUDIO[v]) return;
+    settings.svAudio = v;
+    saveSettings();
+    var sel = document.querySelector('[data-audio-select]');
+    if (sel) sel.value = v;
+    if (current && current.day) loadDay(current.day.date, true);   // the Lyssna row picks up the new recording
+  }
+  document.addEventListener('dbs-audio-choice', function (e) { chooseSvAudio(e.detail && e.detail.value); });
   function svAudioKey() { return SV_AUDIO[settings.svAudio] ? settings.svAudio : 'sfb98'; }
   function svAudio() { return uiLang() === 'sv' ? sfbCheck() : Promise.resolve(false); }
   function sfbAudio(spec) {
@@ -1902,6 +1907,7 @@
       return got[k];
     })).then(function (urls) {
       return { title: spec.title === 'Today’s readings' ? 'Dagens läsningar' : spec.title, name: rec.name, only: true,
+        choices: Object.keys(SV_AUDIO).map(function (k) { return { v: k, label: SV_AUDIO[k].name }; }), choice: svAudioKey(),
         show: rec.name + ' · ℗ Stiftelsen Svenska Folkbibeln, Hosanna', link: 'https://www.folkbibeln.se', artist: rec.ed,
         items: spec.items.map(function (it, i) { return Object.assign({}, it, { u: urls[i] }); }) };
     });

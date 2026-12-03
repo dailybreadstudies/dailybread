@@ -85,10 +85,17 @@
       meta = bsbMeta(date);
       name = '<span class="pod-show">' + esc((daySpecs[date] && daySpecs[date].name) || SOURCES.bsb) + '</span>';
     }
-    var pick = ep && daySpecs[date] && !daySpecs[date].only ? '<span class="pod-src" title="Choose what to listen to">' + ICON_DOWN +
+    var sp = daySpecs[date];
+    // spec.choices: recordings to choose between (Swedish: the four Folkbibeln recordings); the page that gave the spec
+    // hears the choice through the 'dbs-audio-choice' event and gives a new spec
+    var alt = sp && sp.choices ? '<span class="pod-src" title="Välj ljudbibel">' + ICON_DOWN +
+      '<select data-pod-alt="' + date + '" aria-label="Ljudbibel">' +
+      sp.choices.map(function (c) { return '<option value="' + c.v + '"' + (c.v === sp.choice ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('') +
+      '</select></span>' : '';
+    var pick = alt || (ep && daySpecs[date] && !daySpecs[date].only ? '<span class="pod-src" title="Choose what to listen to">' + ICON_DOWN +
       '<select data-pod-src="' + date + '" aria-label="Listen to">' +
       ['moms', 'bsb'].map(function (k) { return '<option value="' + k + '"' + (k === src ? ' selected' : '') + '>' + SOURCES[k] + '</option>'; }).join('') +
-      '</select></span>' : '';
+      '</select></span>' : '');
     return '<li class="dp-listen' + (on ? ' is-playing' : '') + (rowOpen(date) ? ' is-open' : '') + '" data-pod="' + date + '">' +
       '<button type="button" class="pod-btn" data-pod-toggle="' + date + '" aria-pressed="' + on + '" aria-label="' +
       (on ? 'Pause ' : 'Play ') + esc(rowName(date, src)) + '">' + (on ? ICON_PAUSE : ICON_PLAY) + '</button>' +
@@ -568,6 +575,12 @@
   });
   // The dropdown in the LISTEN row: remembered for every day
   document.addEventListener('change', function (e) {
+    var alt = e.target.closest && e.target.closest('[data-pod-alt]');
+    if (alt) {
+      if (audio && isQueue() && !audio.paused) audio.pause();   // the old recording stops; the new one plays on the next tap
+      document.dispatchEvent(new CustomEvent('dbs-audio-choice', { detail: { date: alt.getAttribute('data-pod-alt'), value: alt.value } }));
+      return;
+    }
     var sel = e.target.closest && e.target.closest('[data-pod-src]');
     if (!sel) return;
     saved.src = sel.value; save();
