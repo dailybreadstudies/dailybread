@@ -1880,9 +1880,9 @@
   // SFB98 has no plain New Testament reading, so its plain choice uses the dramatized New Testament.
   var SV_AUDIO = {
     sfb98:  { name: 'Folkbibeln 98', O: 'SWESFBO1DA', N: 'SWESFBN2DA', ed: 'Svenska Folkbibeln 98' },
-    sfb98d: { name: 'Folkbibeln 98, dramatiserad', O: 'SWESFBO2DA', N: 'SWESFBN2DA', ed: 'Svenska Folkbibeln 98' },
+    sfb98d: { name: 'Folkbibeln 98 dramatiserad', O: 'SWESFBO2DA', N: 'SWESFBN2DA', ed: 'Svenska Folkbibeln 98' },
     sfb15:  { name: 'Folkbibeln 2015', O: 'SWESFVO1DA', N: 'SWESFVN1DA', ed: 'Svenska Folkbibeln 2015' },
-    sfb15d: { name: 'Folkbibeln 2015, dramatiserad', O: 'SWESFVO2DA', N: 'SWESFVN2DA', ed: 'Svenska Folkbibeln 2015' }
+    sfb15d: { name: 'Folkbibeln 2015 dramatiserad', O: 'SWESFVO2DA', N: 'SWESFVN2DA', ed: 'Svenska Folkbibeln 2015' }
   };
   function chooseSvAudio(v) {   // from the Lyssna row (podcast.js) or the settings
     if (!SV_AUDIO[v]) return;
