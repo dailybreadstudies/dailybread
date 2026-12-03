@@ -549,11 +549,14 @@
     });
   }
   // Bible Brain plain text: one entry per verse → the BSB chapter shape (one block; sfbReflow then lays it out)
-  function bbChapter(j) {
+  // sv: Folkbibeln 2015's plain text comes with typewriter quotes ("…" and '…'); Swedish print uses ” and ’ on both
+  // sides, as Folkbibeln 98 has them, so they are set that way
+  function bbChapter(j, sv) {
     var c = [];
     (j.data || []).forEach(function (v) {
       var n = +v.verse_start || 0, t = String(v.verse_text || '').trim();
       if (!t) return;
+      if (sv) t = t.replace(/"/g, '”').replace(/'/g, '’');
       c.push(n, escText(t) + ' ');
     });
     return { b: c.length ? [{ k: 'p', c: c }] : [], n: [] };
@@ -627,7 +630,7 @@
   }
   // A chapter from Bible Brain: the structured "-json" set when the text has one, else the plain verses (laid out later)
   function bbFetchChapter(v, book, c) {
-    var plain = function () { return bbGet('/bibles/filesets/' + fsFor(v, book) + '/' + book + '/' + c).then(function (j) { return { ch: bbChapter(j), own: false }; }); };
+    var plain = function () { return bbGet('/bibles/filesets/' + fsFor(v, book) + '/' + book + '/' + c).then(function (j) { return { ch: bbChapter(j, v.lang === 'sv'), own: false }; }); };
     if (!v.json) return plain();
     var path = '/bibles/filesets/' + fsFor(v, book) + '-json/' + book + '/' + c;
     var file = function (bust) {
