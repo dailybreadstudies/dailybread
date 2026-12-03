@@ -664,10 +664,10 @@
   // Shorter Swedish names for the spines on the Progress shelves (the full names stay everywhere else)
   var SV_SPINE = {
     '1SA+2SA': 'Samuel 1 & 2', '1KI+2KI': 'Kungaboken 1 & 2', '1CH+2CH': 'Krönikeboken 1 & 2', PRO: 'Ordspråken',
-    ACT: 'Apostla-|gärningarna', ROM: 'Romarbrevet', '1CO': '1 Korinthier', '2CO': '2 Korinthier', GAL: 'Galater', EPH: 'Efesier',
-    PHP: 'Filipper', COL: 'Kolosser', '1TH': '1 Thessaloniker', '2TH': '2 Thessaloniker', '1TI': '1 Timotheos',
-    '2TI': '2 Timotheos', TIT: 'Titus', PHM: 'Filemon', HEB: 'Hebreer', JAS: 'Jakob', '1PE': '1 Petrus', '2PE': '2 Petrus',
-    '1JN': '1 Johannes', '2JN': '2 Johannes', '3JN': '3 Johannes', JUD: 'Judas', REV: 'Uppenbarelsen'
+    ACT: 'Apg.', ROM: 'Romar.', '1CO': '1 Korinthier.', '2CO': '2 Korinthier.', GAL: 'Galater.', EPH: 'Efesier.',
+    PHP: 'Filipper.', COL: 'Kolosser.', '1TH': '1 Thess.', '2TH': '2 Thess.', '1TI': '1 Timotheos',
+    '2TI': '2 Timotheos', TIT: 'Titus', PHM: 'Filemon', HEB: 'Hebreer.', JAS: 'Jakob', '1PE': '1 Petrus', '2PE': '2 Petrus',
+    '1JN': '1 Johannes', '2JN': '2 Johannes', '3JN': '3 Johannes', JUD: 'Juda', REV: 'Uppenbarelsen'
   };
   function useSfb() { return sfbOk && !!sweVer(); }
   function sfbCheck() {   // may this reader see the choice?
