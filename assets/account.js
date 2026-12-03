@@ -470,7 +470,8 @@
       return;
     }
     if (a === 'delete') {
-      if (!window.confirm('Delete your Daily Bread account? Your synced progress is removed from our servers. Progress on this device stays. This cannot be undone. (If you joined the Daily Bread family, the unsubscribe link in any of our emails takes you off the list.)')) return;
+      var q = 'Delete your Daily Bread account? Your synced progress is removed from our servers. Progress on this device stays. This cannot be undone. (If you joined the Daily Bread family, the unsubscribe link in any of our emails takes you off the list.)';
+      if (!window.confirm(window.DBI18N && DBI18N.t ? DBI18N.t(q) : q)) return;   // assets/i18n.js has the Swedish
       deleteAccount().then(function () { msg = 'Your account has been deleted.'; step = 'email'; drawPanel(); })
         .catch(function (err) { msg = friendly(err); drawPanel(); });
     }

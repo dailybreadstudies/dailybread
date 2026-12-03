@@ -24,7 +24,7 @@
   var LANGS = [['en', 'English'], ['sv', 'Svenska'], ['he', 'עברית']];
   var LABEL_LANG = { en: 'Language', sv: 'Språk', he: 'שפה' }, LABEL_IFACE = { en: 'Interface language', sv: 'Gränssnittets språk', he: 'שפת הממשק' };
   var EXCLUDE = '.scripture, .chapter-sub, .footnote-list, .vp-orig, .history-box, .today-box, .calendar-intro, .bless-apparatus, ' +
-    '.tc-apparatus, .credits, .dbm, .dbf, .dbt, .dbi, .acct-panel, .bp-books, .bp-book, script, style, textarea, [data-no-i18n]';
+    '.tc-apparatus, .credits, .dbm, .dbf, .dbt, .dbi, .acct-email, .ap-name, .bp-books, .bp-book, script, style, textarea, [data-no-i18n]';
 
   var INCLUDE = '.sub-reading, .bless-apparatus > summary';   // inside an excluded area, but interface text
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -84,7 +84,77 @@
     'Open Your study →': 'Öppna Dina studier →', 'On your shelf': 'I din bokhylla', 'Book by book': 'Bok för bok', 'done': 'klart',
     'Nothing marked yet. Open': 'Inget markerat än. Öppna', 'and mark a chapter complete when you finish it.': 'och markera ett kapitel som läst när du är klar.',
     'Your books, as thick as they are long on the same scale as the Bible above. The Mishnah stands as its six orders. Each spine fills from the bottom as you read; tap a book to open it.':
-      'Dina böcker, lika tjocka som de är långa, i samma skala som Bibeln ovan. Mishna står som sina sex ordningar. Varje bokrygg fylls nerifrån när du läser; tryck på en bok för att öppna den.'
+      'Dina böcker, lika tjocka som de är långa, i samma skala som Bibeln ovan. Mishna står som sina sex ordningar. Varje bokrygg fylls nerifrån när du läser; tryck på en bok för att öppna den.',
+    // Reading settings, Hebrew (Dec 2026)
+    'Hebrew Font': 'Hebreiskt typsnitt', 'Verse Markers': 'Versmarkeringar',
+    // footers
+    'Contact': 'Kontakt', 'Guide': 'Guide', 'Published by': 'Utgiven av', '· Published by': '· Utgiven av',
+    // Give
+    'Help keep': 'Hjälp oss hålla', 'free for everyone.': 'gratis för alla.',
+    'Daily Bread Online has no subscriptions, no advertising and no tracking. It is made possible by readers who give, so that anyone, anywhere, can read through the whole Bible this year.':
+      'Dagligt bröd online har inga prenumerationer, ingen reklam och ingen spårning. Det är möjligt tack vare läsare som ger, så att vem som helst, var som helst, kan läsa igenom hela Bibeln i år.',
+    'Helps keep Daily Bread Online free for every reader.': 'Hjälper till att hålla Dagligt bröd online gratis för alla läsare.',
+    'Helps the site keep growing, with new maps, word studies and features.': 'Hjälper webbplatsen att fortsätta växa, med nya kartor, ordstudier och funktioner.',
+    'Helps bring Daily Bread to more readers, in print and online.': 'Hjälper till att nå fler läsare med Dagligt bröd, i tryck och på nätet.',
+    'Any amount is welcome. To give regularly, choose a monthly gift on the giving page.': 'Alla belopp är välkomna. Vill du ge regelbundet väljer du en månadsgåva på gåvosidan.',
+    'PayPal, Venmo or card · opens PayPal’s secure giving page': 'PayPal, Venmo eller kort · öppnar PayPals säkra gåvosida',
+    'On your phone?': 'På mobilen?', 'Scan to give with PayPal, Venmo or card.': 'Skanna för att ge med PayPal, Venmo eller kort.',
+    'Where your gift goes': 'Vart din gåva går',
+    'Gifts support the ministry of Daily Bread and Ariel Media, a publishing ministry of The Watchman International, Inc.: keeping this website free for everyone, developing new study features, and the work of teaching the whole Bible from Israel.':
+      'Gåvorna stöder tjänsten Dagligt bröd och Ariel Media, en förlagstjänst inom The Watchman International, Inc.: att hålla den här webbplatsen gratis för alla, att utveckla nya studiefunktioner och arbetet med att undervisa hela Bibeln från Israel.',
+    'Tax-deductible': 'Avdragsgill (USA)',
+    'The Watchman International, Inc. is a 501(c)(3) nonprofit organization in Lake Mills, Iowa. Gifts from US donors are tax-deductible as allowed by law.':
+      'The Watchman International, Inc. är en allmännyttig organisation, 501(c)(3), i Lake Mills, Iowa, USA. Gåvor från givare i USA är avdragsgilla enligt lag.',
+    'Thank you for standing with us. May the Lord bless you as you read his Word every day.': 'Tack för att du står med oss. Må Herren välsigna dig när du läser hans Ord varje dag.',
+    // Contact
+    'Write to us.': 'Skriv till oss.', 'Found a mistake, have a question or a suggestion?': 'Har du hittat ett fel, har du en fråga eller ett förslag?',
+    'Name': 'Namn', 'Email': 'E-post', 'A mistake on the site': 'Ett fel på webbplatsen', 'A question': 'En fråga', 'A suggestion': 'Ett förslag',
+    'The printed journals': 'De tryckta dagböckerna', 'Something else': 'Något annat', 'Where': 'Var', '(optional: the day, passage or page)': '(valfritt: dagen, avsnittet eller sidan)',
+    'Message': 'Meddelande', 'Leave this empty': 'Lämna tomt', 'Send message': 'Skicka meddelande',
+    'Your message is sent by email to Ariel Media. We use your address only to reply, and nothing is stored on this site.':
+      'Ditt meddelande skickas med e-post till Ariel Media. Vi använder din adress bara för att svara, och ingenting sparas på webbplatsen.',
+    // Sign in and the account (assets/account.js)
+    'Sign in · optional': 'Logga in · frivilligt', 'Your progress,': 'Dina framsteg,', 'on every device.': 'på alla enheter.',
+    'Reading never needs an account. Sign in to keep your progress in step on your phone, tablet and computer. No password: we email you a code.':
+      'Du behöver aldrig ett konto för att läsa. Logga in för att hålla dina framsteg i takt på mobilen, surfplattan och datorn. Inget lösenord: vi mejlar dig en kod.',
+    'Sign in to keep your reading progress in step on your phone, tablet and computer. No password: we email you a code.':
+      'Logga in för att hålla dina läsframsteg i takt på mobilen, surfplattan och datorn. Inget lösenord: vi mejlar dig en kod.',
+    'What is the Daily Bread family?': 'Vad är Dagligt bröd-familjen?',
+    'Daily Bread Online is given freely by Ariel Media, the ministry that publishes the printed Daily Bread journals. Friends who join get occasional news by email, such as when next year’s journal is ready.':
+      'Dagligt bröd online ges fritt av Ariel Media, tjänsten som ger ut de tryckta Dagligt bröd-dagböckerna. Vänner som går med får nyheter då och då med e-post, till exempel när nästa års dagbok är klar.',
+    'It costs nothing, and it helps more than you’d think: it is how a free ministry stays in touch with the people it serves. You can leave with one click from any email, or in your account.':
+      'Det kostar ingenting och hjälper mer än man tror: det är så en gratis tjänst håller kontakten med dem den tjänar. Du kan gå ur med ett klick i vilket mejl som helst, eller i ditt konto.',
+    'Join the Daily Bread family': 'Gå med i Dagligt bröd-familjen', 'You’re in the Daily Bread family': 'Du är med i Dagligt bröd-familjen',
+    'Everything here is given freely. Friends of Ariel Media get occasional news. It costs nothing and helps more than you’d think. Unsubscribe anytime.':
+      'Allt här ges fritt. Ariel Medias vänner får nyheter då och då. Det kostar ingenting och hjälper mer än man tror. Avsluta när du vill.',
+    'Occasional news from Ariel Media, such as when next year’s journal is ready. It costs nothing and helps more than you’d think. Unsubscribe anytime.':
+      'Nyheter då och då från Ariel Media, till exempel när nästa års dagbok är klar. Det kostar ingenting och hjälper mer än man tror. Avsluta när du vill.',
+    'Email me a code': 'Mejla mig en kod', 'Sending…': 'Skickar…', 'Signing in…': 'Loggar in…', 'Signed in': 'Inloggad', 'Sign out': 'Logga ut',
+    'Your account': 'Ditt konto', 'Account': 'Konto', 'account.': 'konto.', 'Your': 'Ditt',
+    'Reading never needs an account. We keep your email address and reading progress, stored in the EU, to sync it.':
+      'Du behöver aldrig ett konto för att läsa. Vi sparar din e-postadress och dina läsframsteg, lagrade inom EU, för att synka dem.',
+    'Sign in with your email to see your account.': 'Logga in med din e-post för att se ditt konto.',
+    'Check your email': 'Kolla din e-post', 'Enter your code': 'Skriv in din kod', 'We sent a six-digit code to': 'Vi har skickat en sexsiffrig kod till',
+    '. You can also tap the button in that email.': '. Du kan också trycka på knappen i det mejlet.',
+    'Send a new code': 'Skicka en ny kod', 'Use a different email': 'Använd en annan e-postadress',
+    'Reading progress': 'Läsframsteg', 'Daily Bread family': 'Dagligt bröd-familjen', 'Family': 'Familjen', 'Your data': 'Dina uppgifter',
+    'Your progress syncs on every device where you sign in.': 'Dina framsteg synkas på varje enhet där du loggar in.',
+    'Your progress is kept in step on every device where you sign in with this email.': 'Dina framsteg hålls i takt på varje enhet där du loggar in med den här e-postadressen.',
+    'Sync now': 'Synka nu', 'See your progress': 'Se dina framsteg', 'Syncing…': 'Synkar…', 'Loading…': 'Hämtar…',
+    'Could not sync just now.': 'Kunde inte synka just nu.',
+    'We keep your email address, your reading progress and your email-list choice, stored in the EU, and nothing else.':
+      'Vi sparar din e-postadress, dina läsframsteg och ditt val om e-postlistan, lagrade inom EU, och ingenting annat.',
+    'Delete my account': 'Radera mitt konto', 'Your account has been deleted.': 'Ditt konto har raderats.',
+    'Your progress is saved on this device.': 'Dina framsteg sparas på den här enheten.', 'to keep it in step on all your devices.': 'för att hålla dem i takt på alla dina enheter.',
+    'A new code is on its way.': 'En ny kod är på väg.', 'Please check the email address.': 'Kontrollera e-postadressen.',
+    'Please wait a minute before asking for another code.': 'Vänta en minut innan du ber om en ny kod.',
+    'Could not reach the server. Check your connection and try again.': 'Kunde inte nå servern. Kontrollera anslutningen och försök igen.',
+    'Something went wrong. Please try again.': 'Något gick fel. Försök igen.',
+    'That code is not right or has expired. Check the latest email, or send a new code.': 'Koden stämmer inte eller har gått ut. Kolla det senaste mejlet, eller skicka en ny kod.',
+    'That sign-in link has expired. Please ask for a new code.': 'Inloggningslänken har gått ut. Be om en ny kod.',
+    'You are offline. Changes will sync when you are back online.': 'Du är offline. Ändringarna synkas när du är uppkopplad igen.',
+    'Delete your Daily Bread account? Your synced progress is removed from our servers. Progress on this device stays. This cannot be undone. (If you joined the Daily Bread family, the unsubscribe link in any of our emails takes you off the list.)':
+      'Radera ditt Dagligt bröd-konto? Dina synkade framsteg tas bort från våra servrar. Framstegen på den här enheten finns kvar. Det går inte att ångra. (Om du gått med i Dagligt bröd-familjen tar avregistreringslänken i något av våra mejl bort dig från listan.)'
   };
   // Labels, hover texts and placeholders
   var SV_ATTR = {
@@ -112,7 +182,12 @@
     'Next month': 'Nästa månad', 'Close calendar': 'Stäng kalendern', 'Torah': 'Torah', 'Prophets': 'Profeterna', 'Writings': 'Skrifterna',
     'Apostles': 'Apostlarna', 'Haftarah': 'Haftara', 'Interface language': 'Gränssnittets språk',
     'Your study books on four shelves': 'Dina studieböcker på fyra hyllor',
-    'Hebrew New Testament': 'Hebreiska Nya testamentet', 'Bible Society in Israel, 1995 (modern Hebrew)': 'Bibelsällskapet i Israel, 1995 (modern hebreiska)'
+    'Hebrew New Testament': 'Hebreiska Nya testamentet', 'Bible Society in Israel, 1995 (modern Hebrew)': 'Bibelsällskapet i Israel, 1995 (modern hebreiska)',
+    'Divine name in the Hebrew text': 'Guds namn i den hebreiska texten', 'With vowels': 'Med vokaler', 'Without vowels': 'Utan vokaler',
+    'Vowels only': 'Endast vokaler', 'Hebrew font': 'Hebreiskt typsnitt', 'Verse markers in the Hebrew text': 'Versmarkeringar i den hebreiska texten',
+    'Hebrew letters': 'Hebreiska bokstäver', 'Numerals': 'Siffror', 'Suggested gifts': 'Förslag på gåvor', 'Close': 'Stäng',
+    'Your email address': 'Din e-postadress', 'Six-digit code': 'Sexsiffrig kod', 'Account': 'Konto',
+    'Your account · progress synced on all your devices': 'Ditt konto · framstegen synkas på alla dina enheter'
   };
   // The Torah portions' meanings, from the journal where it has them
   var SV_PARASHA = {
@@ -155,7 +230,10 @@
     [/^(.+) · ([<\d.]+)% read$/, '$1 · $2 % läst'],
     [/^Signed in(?: as (\S+))?\. Your progress is kept with your account, so it is the same on every device where you sign in and is not lost if you clear your browser data\. We keep only your email address and your reading progress\.$/,
       function (m, e) { return 'Inloggad' + (e ? ' som ' + e : '') + '. Dina framsteg sparas med ditt konto, så de är desamma på varje enhet där du loggar in och försvinner inte om du rensar webbläsarens data. Vi sparar bara din e-postadress och dina läsframsteg.'; }],
-    [/^Signed in as (\S+) · your progress is kept in step on all your devices\.$/, 'Inloggad som $1 · dina framsteg hålls i takt på alla dina enheter.']
+    [/^Signed in as (\S+) · your progress is kept in step on all your devices\.$/, 'Inloggad som $1 · dina framsteg hålls i takt på alla dina enheter.'],
+    [/^Your progress is synced · just now$/, 'Dina framsteg är synkade · nyss'],
+    [/^Your progress is synced · (\d+) min ago$/, 'Dina framsteg är synkade · för $1 min sedan'],
+    [/^Your progress is synced · (.+)$/, 'Dina framsteg är synkade · $1']
   ];
 
   // The blessings before reading (Traditional Blessings), from the journal "Dagligt bröd"; the Hebrew is kept as it is.
@@ -380,7 +458,7 @@
 
   // ── Translating the page ──
   function tr(t) {
-    var key = t.trim(), D = DICT[lang];
+    var key = t.trim().replace(/\s+/g, ' '), D = DICT[lang];   // wrapped lines in the HTML count as single spaces
     if (!key || !D) return null;
     var out = D.t[key];
     if (out === undefined) {
@@ -390,7 +468,7 @@
       }
     }
     if (out === undefined || out === key) return null;
-    return t.replace(key, out);   // keep the spaces around it
+    return t.match(/^\s*/)[0] + out + t.match(/\s*$/)[0];   // keep the spaces around it
   }
   function trAttr(v) {
     var k = v.trim(), D = DICT[lang];
@@ -479,8 +557,35 @@
     if (foot && !foot.querySelector('.tb-lang')) foot.appendChild(langControl('sp-foot-lang'));
   }
 
+  // ── Whole pages in Swedish (Dec 2026) ──
+  // The About page is written out in Swedish in data/i18n/about-sv.html (with the journal at arielmedia.se); it takes
+  // the place of the English sections and footer. Learn and Listen are English only, so the top menu leaves them out
+  // (reader.css, html.i18n-sv); links into Learn from the commentary notes still work.
+  function svPages() {
+    var page = (location.pathname.split('/').pop() || 'index.html');
+    document.querySelectorAll('a[href="https://arielmedia.shop"], a[href^="https://arielmedia.shop/collections/dailybread"]').forEach(function (a) {
+      a.href = 'https://arielmedia.se';   // Ariel Media's Swedish webshop
+    });
+    if (page !== 'about.html') return;
+    document.title = 'Om Dagligt bröd online';
+    var me = document.querySelector('meta[name="description"]');
+    if (me) me.setAttribute('content', 'Vi hjälper Messias lärjungar att bli disciplinerade studenter av hela Bibeln. Dagligt bröd är en messiansk bibelläsningsplan på ett år som följer veckans Toratext och den bibliska hebreiska kalendern.');
+    document.documentElement.classList.add('i18n-swap');   // reader.css keeps the English sections hidden meanwhile
+    fetch('data/i18n/about-sv.html').then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (html) {
+      var old = document.querySelectorAll('body > section.ab-sec, body > footer.ab-foot');
+      var tpl = document.createElement('template');
+      tpl.innerHTML = html;
+      old[0].parentNode.insertBefore(tpl.content, old[0]);
+      old.forEach(function (el) { el.remove(); });
+      if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+      if (window.abReveal) window.abReveal();
+    }).catch(function () { /* stays in English */ }).then(function () {
+      document.documentElement.classList.remove('i18n-swap');
+    });
+  }
+
   // ── Start ──
-  window.DBI18N = { lang: function () { return lang; } };
+  window.DBI18N = { lang: function () { return lang; }, t: function (x) { var r = allowed ? tr(x) : null; return r === null ? x : r; } };
   function unRtl() { document.documentElement.removeAttribute('dir'); document.documentElement.removeAttribute('data-rtl'); }
   check().then(function (ok) {
     allowed = ok;
@@ -497,6 +602,8 @@
     if (lang !== 'he') unRtl();
     if (!DICT[lang]) return;
     document.documentElement.lang = lang;
+    document.documentElement.classList.add('i18n-' + lang);   // reader.css hides Listen and Learn (English only) for sv
+    if (lang === 'sv') svPages();
     translate(document);
     new MutationObserver(function (list) {
       list.forEach(function (m) {

@@ -1894,7 +1894,7 @@
   // Numbers are the day's readings in order (1 = Torah …). "since" is set by "pick up from today", so older
   // unread readings stop counting as catch-up. Older saves ({ done: { date: 1 } }) meant the whole day.
   var PLAN_START = '2026-10-04', PLAN_END = '2027-10-24', PLAN_YEAR = 5787;   // the 5787 Daily Bread year
-  var JOURNAL_URL = KIDS ? 'https://arielmedia.shop/products/dailybread2027boys' : 'https://arielmedia.shop/collections/dailybread';
+  var JOURNAL_URL = KIDS ? 'https://arielmedia.shop/products/dailybread2027boys' : uiLang() === 'sv' ? 'https://arielmedia.se' : 'https://arielmedia.shop/collections/dailybread';   // sv: the Swedish webshop
   var plan = {};                                            // date -> [[label, ref], …] as shown (see trackPlan)
   var READING_ORDINALS = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'];
   var fullPlan = {};                                        // date -> [[label, ref, optional?], …] from data/days/index.json
