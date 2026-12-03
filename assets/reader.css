@@ -1512,5 +1512,5 @@ html.cant-on[data-hefont="shofar"] .vp-orig.he { font-family: 'Shofar Text', var
 
 /* Swedish interface (assets/i18n.js): Learn and Listen are English only, so they are left out of the menus;
    on the About page the English sections stay hidden while the Swedish ones load */
-html.i18n-sv .tb-nav a[href$="listen.html"], html.i18n-sv .tb-nav a[href$="learn.html"], html.i18n-sv .dp-listen, html.i18n-sv .deeper-line { display: none; }
-html.i18n-swap body > section.ab-sec, html.i18n-swap body > footer.ab-foot { visibility: hidden; }
+html.i18n-sv .tb-nav a[href$="listen.html"], html.i18n-sv .tb-nav a[href$="learn.html"], html.i18n-sv .deeper-line { display: none; }   /* the Listen row stays: in Swedish it reads Svenska Folkbibeln 98 */
+html.i18n-swap body > section.ab-sec, html.i18n-swap body > footer.ab-foot, html.i18n-swap main.pv { visibility: hidden; }

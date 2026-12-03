@@ -1847,11 +1847,34 @@
           if (c === p.c1 && p.v1 > 1 && m.at[p.v1] !== undefined) fs = m.at[p.v1] / m.total;
           if (c === p.c2 && p.v2 && m.at[p.v2 + 1] !== undefined) fe = m.at[p.v2 + 1] / m.total;
         }
-        items.push({ u: u, fs: fs, fe: fe, n: n || 0, title: title || displayRef(r),
+        items.push({ u: u, book: p.book, c: c, fs: fs, fe: fe, n: n || 0, title: title || displayRef(r),
           sub: multi ? (/^Psalm/.test(bookName(p.book)) ? 'Psalm' : 'Chapter') + ' ' + c : '' });
       }
     });
     return items;
+  }
+  // Swedish interface (Dec 2026): the readings are read aloud from Svenska Folkbibeln 98 instead, from Bible Brain
+  // through the bible-text function (only for SFB_READERS while it is being tried). The Old Testament is read
+  // (SWESFBO1DA), the New Testament dramatized (SWESFBN2DA, the only New Testament recording); ℗ Stiftelsen Svenska
+  // Folkbibeln, music and sound effects ℗ 2018 Hosanna. Bible Brain's links are signed and last a day, so they are asked
+  // for when the day is shown. Start and stop points inside a chapter use the same estimate as the BSB audio.
+  var SFB_AUDIO = { O: 'SWESFBO1DA', N: 'SWESFBN2DA' };
+  function svAudio() { return uiLang() === 'sv' ? sfbCheck() : Promise.resolve(false); }
+  function sfbAudio(spec) {
+    var got = {};
+    return Promise.all(spec.items.map(function (it) {
+      var k = it.book + '/' + it.c;
+      if (!got[k]) got[k] = bbGet('/bibles/filesets/' + SFB_AUDIO[AUDIO_BOOKS.indexOf(it.book) < 39 ? 'O' : 'N'] + '/' + k).then(function (j) {
+        var d = j && j.data && j.data[0];
+        if (!d || !d.path) throw new Error('no recording');
+        return d.path;
+      });
+      return got[k];
+    })).then(function (urls) {
+      return { title: spec.title === 'Today’s readings' ? 'Dagens läsningar' : spec.title, name: 'Svenska Folkbibeln 98', only: true,
+        show: 'Svenska Folkbibeln 98 · ℗ Stiftelsen Svenska Folkbibeln, Hosanna', link: 'https://www.folkbibeln.se', artist: 'Svenska Folkbibeln 98',
+        items: spec.items.map(function (it, i) { return Object.assign({}, it, { u: urls[i] }); }) };
+    });
   }
   // The Bible reader: a play button beside the chapter heading
   function audioButton(key, r, bookData) {
@@ -1869,14 +1892,26 @@
     if (!b || !window.DBPodcast) return;
     e.preventDefault();
     var key = b.getAttribute('data-audio-key');
-    if (audioSpecs[key]) DBPodcast.toggleQueue(key, audioSpecs[key]);
+    if (!audioSpecs[key]) return;
+    svAudio().then(function (sv) {
+      if (!sv) { DBPodcast.toggleQueue(key, audioSpecs[key]); return; }
+      return sfbAudio(audioSpecs[key]).then(function (spec) { DBPodcast.toggleQueue(key, spec); });
+    }).catch(function () { /* no Swedish recording for this chapter: nothing plays */ });
   });
 
   // The Daily Bread for Busy Moms podcast follows the plan: when the day has an episode, a LISTEN row closes the
   // readings list (assets/podcast.js plays it in a player docked at the bottom, so you can read along)
   function addListen(date, dayAudio) {
     if (KIDS || !window.DBPodcast) return;
-    window.DBPodcast.ready.then(function () {
+    svAudio().then(function (sv) {
+      if (!sv) return window.DBPodcast.ready;
+      if (!dayAudio || !dayAudio.items.length) { dayAudio = null; return; }
+      return sfbAudio(dayAudio).then(function (spec) { dayAudio = spec; }, function () { dayAudio = null; });
+    }).then(function () {
+      if (uiLang() === 'sv' && !dayAudio) return;   // Swedish: only the Swedish recording, never the English podcast
+      return window.DBPodcast.ready;
+    }).then(function () {
+      if (uiLang() === 'sv' && !dayAudio) return;
       if (!current || current.day.date !== date) return;
       var ol = document.querySelector('#day-header .day-plan');
       if (!ol || ol.querySelector('.dp-listen')) return;

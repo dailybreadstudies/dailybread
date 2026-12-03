@@ -78,9 +78,25 @@
   function saveSession(j, email) {
     var s = { access_token: j.access_token, refresh_token: j.refresh_token,
       expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
-      email: (j.user && j.user.email) || email || '', id: j.user && j.user.id };
+      email: (j.user && j.user.email) || email || '', id: j.user && j.user.id,
+      lang: (j.user && j.user.user_metadata && j.user.user_metadata.lang) || '' };
     store(AUTH_KEY, s);
     return s;
+  }
+  // The sign-in email follows the interface language: the Supabase template reads user_metadata.lang (sv → Swedish,
+  // otherwise English; supabase/email-templates/sign-in-code.html). New accounts get it with the code request; for an
+  // account that exists, it is set here whenever the language chosen on the site differs from the one saved.
+  function uiLang() { var l = null; try { l = localStorage.getItem('dbs-lang'); } catch (e) { /* ignore */ } return l === 'sv' || l === 'he' ? l : 'en'; }
+  function keepLang() {
+    var s = load(AUTH_KEY);
+    if (!s || !s.access_token || s.lang === uiLang()) return;
+    session().then(function (s2) {
+      if (!s2) return;
+      var l = uiLang();
+      return api('/auth/v1/user', { method: 'PUT', body: { data: { lang: l } } }, s2.access_token).then(function () {
+        var cur = load(AUTH_KEY); if (cur) { cur.lang = l; store(AUTH_KEY, cur); }
+      });
+    }).catch(function () { /* tried again on the next visit */ });
   }
   // A valid session (refreshed when it is about to run out), or null
   var refreshing = null;
@@ -226,11 +242,11 @@
   // ── Sign in, sign out, delete ──
   function sendCode(email) {
     var back = location.origin + location.pathname;
-    return api('/auth/v1/otp?redirect_to=' + encodeURIComponent(back), { method: 'POST', body: { email: email, create_user: true } });
+    return api('/auth/v1/otp?redirect_to=' + encodeURIComponent(back), { method: 'POST', body: { email: email, create_user: true, data: { lang: uiLang() } } });
   }
   function verifyCode(email, code) {
     return api('/auth/v1/verify', { method: 'POST', body: { type: 'email', email: email, token: code } })
-      .then(function (j) { var s = saveSession(j, email); s.fresh = true; store(AUTH_KEY, s); checkChoice('email-code'); return sync(true); });
+      .then(function (j) { var s = saveSession(j, email); s.fresh = true; store(AUTH_KEY, s); checkChoice('email-code'); return sync(true); }).then(function (r) { keepLang(); return r; });
   }
   // ── The email-list choice: saved in the "consent" table, then passed on to Shopify by the shopify-consent function ──
   function latestChoice(s) {
@@ -528,7 +544,7 @@
   addButtons();
   drawAll();
   if (load(AUTH_KEY)) {
-    sync(false).then(function () { if (cameFromLink) openPanel(); });
+    sync(false).then(function () { keepLang(); if (cameFromLink) openPanel(); });
     checkChoice(cameFromLink ? 'email-link' : 'email-code');
   }
   if (linkError) openPanel();

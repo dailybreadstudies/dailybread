@@ -85,6 +85,8 @@
     'Nothing marked yet. Open': 'Inget markerat än. Öppna', 'and mark a chapter complete when you finish it.': 'och markera ett kapitel som läst när du är klar.',
     'Your books, as thick as they are long on the same scale as the Bible above. The Mishnah stands as its six orders. Each spine fills from the bottom as you read; tap a book to open it.':
       'Dina böcker, lika tjocka som de är långa, i samma skala som Bibeln ovan. Mishna står som sina sex ordningar. Varje bokrygg fylls nerifrån när du läser; tryck på en bok för att öppna den.',
+    // Study tracks on the Progress page (titles stay in English inside the books themselves)
+    'Devotional': 'Andakt', 'DEVOTIONAL': 'ANDAKT', 'School of Prayer': 'Bönens skola', 'SCHOOL OF PRAYER': 'BÖNENS SKOLA', 'With Christ in the School of Prayer': 'Med Kristus i bönens skola', 'WITH CHRIST IN THE SCHOOL OF PRAYER': 'MED KRISTUS I BÖNENS SKOLA', 'Second Temple Literature': 'Litteratur från andra templets tid', 'SECOND TEMPLE LITERATURE': 'LITTERATUR FRÅN ANDRA TEMPLETS TID', '1 Enoch': '1 Henok', '1 ENOCH': '1 HENOK', '1 Maccabees': '1 Mackabeerboken', '1 MACCABEES': '1 MACKABEERBOKEN', '2 Maccabees': '2 Mackabeerboken', '2 MACCABEES': '2 MACKABEERBOKEN', 'Rabbinics': 'Rabbinsk litteratur', 'RABBINICS': 'RABBINSK LITTERATUR', 'The Mishnah': 'Mishna', 'THE MISHNAH': 'MISHNA', 'Early Christian Writings': 'Tidiga kristna skrifter', 'EARLY CHRISTIAN WRITINGS': 'TIDIGA KRISTNA SKRIFTER', '1 Clement': '1 Klemens', '1 CLEMENT': '1 KLEMENS', 'First Clement': 'Första Klemensbrevet', 'FIRST CLEMENT': 'FÖRSTA KLEMENSBREVET', 'Odes of Solomon': 'Salomos oden', 'ODES OF SOLOMON': 'SALOMOS ODEN', 'The Odes of Solomon': 'Salomos oden', 'THE ODES OF SOLOMON': 'SALOMOS ODEN', 'The Shepherd of Hermas': 'Hermas Herden', 'THE SHEPHERD OF HERMAS': 'HERMAS HERDEN', 'Polycarp': 'Polykarpos', 'POLYCARP': 'POLYKARPOS', 'Polycarp to the Philippians': 'Polykarpos brev till filipperna', 'POLYCARP TO THE PHILIPPIANS': 'POLYKARPOS BREV TILL FILIPPERNA', 'The Didache': 'Didache', 'THE DIDACHE': 'DIDACHE',
     // Reading settings, Hebrew (Dec 2026)
     'Hebrew Font': 'Hebreiskt typsnitt', 'Verse Markers': 'Versmarkeringar',
     // footers
@@ -232,6 +234,9 @@
       function (m, e) { return 'Inloggad' + (e ? ' som ' + e : '') + '. Dina framsteg sparas med ditt konto, så de är desamma på varje enhet där du loggar in och försvinner inte om du rensar webbläsarens data. Vi sparar bara din e-postadress och dina läsframsteg.'; }],
     [/^Signed in as (\S+) · your progress is kept in step on all your devices\.$/, 'Inloggad som $1 · dina framsteg hålls i takt på alla dina enheter.'],
     [/^Your progress is synced · just now$/, 'Dina framsteg är synkade · nyss'],
+    [/^(\d+) min left$/, '$1 min kvar'],
+    [/^(.+) · (\d+) min left$/, function (m, x, n) { return lab(x) + ' · ' + n + ' min kvar'; }],
+    [/^(.+) · Resume$/, function (m, x) { return lab(x) + ' · Fortsätt'; }],
     [/^Your progress is synced · (\d+) min ago$/, 'Dina framsteg är synkade · för $1 min sedan'],
     [/^Your progress is synced · (.+)$/, 'Dina framsteg är synkade · $1']
   ];
@@ -566,10 +571,21 @@
     document.querySelectorAll('a[href="https://arielmedia.shop"], a[href^="https://arielmedia.shop/collections/dailybread"]').forEach(function (a) {
       a.href = 'https://arielmedia.se';   // Ariel Media's Swedish webshop
     });
+    if (page === 'privacy.html') {   // the Swedish privacy page (data/i18n/privacy-sv.html) goes inside <main>
+      document.title = 'Integritet · Dagligt bröd online';
+      var main = document.querySelector('main.pv');
+      if (!main) return;
+      document.documentElement.classList.add('i18n-swap');
+      fetch('data/i18n/privacy-sv.html').then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (html) {
+        main.innerHTML = html;
+        main.setAttribute('data-no-i18n', '');
+      }).catch(function () { /* stays in English */ }).then(function () { document.documentElement.classList.remove('i18n-swap'); });
+      return;
+    }
     if (page !== 'about.html') return;
     document.title = 'Om Dagligt bröd online';
     var me = document.querySelector('meta[name="description"]');
-    if (me) me.setAttribute('content', 'Vi hjälper Messias lärjungar att bli disciplinerade studenter av hela Bibeln. Dagligt bröd är en messiansk bibelläsningsplan på ett år som följer veckans Toratext och den bibliska hebreiska kalendern.');
+    if (me) me.setAttribute('content', 'Vi hjälper Messias lärjungar att disciplinerat studera hela Guds Ord. Dagligt bröd är en messiansk genomläsningsplan av hela Bibeln på ett år som följer veckans Toratext och den bibliska hebreiska kalendern.');
     document.documentElement.classList.add('i18n-swap');   // reader.css keeps the English sections hidden meanwhile
     fetch('data/i18n/about-sv.html').then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (html) {
       var old = document.querySelectorAll('body > section.ab-sec, body > footer.ab-foot');

@@ -67,7 +67,7 @@
   var SOURCES = { moms: 'Daily Bread for Busy Moms', bsb: 'Berean Standard Bible by Bob Souer' };
   function sourceFor(date) {
     var ep = episode(date), spec = daySpecs[date];
-    if (saved.src === 'bsb' && spec) return 'bsb';
+    if (spec && (spec.only || saved.src === 'bsb')) return 'bsb';   // spec.only: the Bible audio alone (Swedish: SFB98)
     return ep ? 'moms' : spec ? 'bsb' : null;
   }
   function rowPlaying(date) { return sourceFor(date) === 'bsb' ? queuePlaying('day:' + date) : isPlaying(date); }
@@ -83,9 +83,9 @@
       name = '<a href="' + base + 'listen.html" class="pod-show">' + SOURCES.moms + '</a>';
     } else {
       meta = bsbMeta(date);
-      name = '<span class="pod-show">' + SOURCES.bsb + '</span>';
+      name = '<span class="pod-show">' + esc((daySpecs[date] && daySpecs[date].name) || SOURCES.bsb) + '</span>';
     }
-    var pick = ep && daySpecs[date] ? '<span class="pod-src" title="Choose what to listen to">' + ICON_DOWN +
+    var pick = ep && daySpecs[date] && !daySpecs[date].only ? '<span class="pod-src" title="Choose what to listen to">' + ICON_DOWN +
       '<select data-pod-src="' + date + '" aria-label="Listen to">' +
       ['moms', 'bsb'].map(function (k) { return '<option value="' + k + '"' + (k === src ? ' selected' : '') + '>' + SOURCES[k] + '</option>'; }).join('') +
       '</select></span>' : '';
@@ -111,7 +111,7 @@
     return count + ' reading' + (count === 1 ? '' : 's');
   }
   function rowName(date, src) {
-    return src === 'bsb' ? 'the day’s readings, read by Bob Souer' : 'the Daily Bread for Busy Moms podcast for ' + dayName(date);
+    return src === 'bsb' ? (daySpecs[date] && daySpecs[date].name ? 'the day’s readings, ' + daySpecs[date].name : 'the day’s readings, read by Bob Souer') : 'the Daily Bread for Busy Moms podcast for ' + dayName(date);
   }
 
   function refreshRows() {
@@ -345,11 +345,13 @@
   // previous/next reading buttons run across all the items as one track; until then, across the file playing.
   // A chapter file's length: from the browser when it knows it, otherwise as last measured (some browsers report a
   // streamed mp3's length as unknown, and without it the start and stop points inside a chapter cannot be placed)
+  function lenKey(u) { return String(u || '').split('?')[0]; }   // signed links (Bible Brain) change; the file does not
   function knownLen(u) {
     if (audio && audio.getAttribute('src') === u && isFinite(audio.duration) && audio.duration > 0) return audio.duration;
-    return saved.len[u] || null;
+    return saved.len[lenKey(u)] || null;
   }
   function keepLen(u, d) {
+    u = lenKey(u);
     if (!u || !isFinite(d) || d <= 0 || Math.abs((saved.len[u] || 0) - d) < 0.5) return;
     saved.len[u] = Math.round(d * 10) / 10;
     var keys = Object.keys(saved.len);
@@ -420,7 +422,7 @@
     Promise.all(Object.keys(urls).map(function (u) {
       return new Promise(function (done) {
         var a = new Audio(), t = setTimeout(function () { finish(null); }, 20000);
-        function finish(d) { if (!d && saved.len[u]) d = saved.len[u]; else keepLen(u, d); clearTimeout(t); a.removeAttribute('src'); try { a.load(); } catch (e) {} done([u, d]); }
+        function finish(d) { if (!d && saved.len[lenKey(u)]) d = saved.len[lenKey(u)]; else keepLen(u, d); clearTimeout(t); a.removeAttribute('src'); try { a.load(); } catch (e) {} done([u, d]); }
         a.preload = 'metadata';
         a.addEventListener('loadedmetadata', function () { finish(isFinite(a.duration) && a.duration > 0 ? a.duration : null); });
         a.addEventListener('error', function () { finish(null); });
@@ -481,14 +483,14 @@
       drawMarks();
       measure(current);
       var show = dock.querySelector('.pd-show');
-      show.textContent = BIBLE_SHOW;
-      show.href = BIBLE_LINK;
+      show.textContent = spec.show || BIBLE_SHOW;   // spec.show / link / artist: another Bible recording (Swedish: SFB98)
+      show.href = spec.link || BIBLE_LINK;
       show.target = '_blank';
       show.rel = 'noopener';
       show.classList.remove('pd-invite');
       if ('mediaSession' in navigator) {
         try {
-          navigator.mediaSession.metadata = new MediaMetadata({ title: spec.title, artist: 'Berean Standard Bible', album: 'Daily Bread' });
+          navigator.mediaSession.metadata = new MediaMetadata({ title: spec.title, artist: spec.artist || 'Berean Standard Bible', album: 'Daily Bread' });
           mediaHandlers();
         } catch (e) {}
       }
