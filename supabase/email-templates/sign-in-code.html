@@ -1,0 +1,15 @@
+<!-- Supabase → Authentication → Emails → Templates. This body is used for BOTH
+     "Confirm sign up" (first sign-in) and "Magic link or OTP" (every sign-in after that).
+     Subject for both: Your Daily Bread sign-in code: {{ .Token }}
+     {{ .Token }} must stay in, or the email has no code (the Magic link template lost it
+     in Oct–Nov 2026 and showed Supabase's default link-only email until 3 Dec 2026). -->
+<div style="font-family:Georgia,'Times New Roman',serif;max-width:480px;margin:0 auto;padding:32px 24px;color:#2b2622;line-height:1.6">
+  <p style="font-family:Arial,sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8a6f55;margin:0 0 18px">Daily Bread Online</p>
+  <h1 style="font-weight:400;font-size:26px;margin:0 0 14px">Welcome back to the Word.</h1>
+  <p style="margin:0 0 20px">Here is your sign-in code. Type it on the site to keep your reading progress in step on all your devices.</p>
+  <p style="font-family:Arial,sans-serif;font-size:32px;letter-spacing:.3em;font-weight:600;margin:0 0 22px;color:#2b2622">{{ .Token }}</p>
+  <p style="margin:0 0 24px">Or simply tap the button:</p>
+  <p style="margin:0 0 28px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#7a5c43;color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:13px 26px;border-radius:24px">Sign in</a></p>
+  <p style="font-size:14px;color:#7d746c;margin:0">The code works for one hour. If you didn't ask to sign in, you can ignore this email.</p>
+  <p style="font-family:Arial,sans-serif;font-size:12px;color:#a0978e;margin:28px 0 0">Daily Bread Online · dailybread.study · Published by Ariel Media</p>
+</div>
