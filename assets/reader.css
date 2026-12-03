@@ -911,6 +911,7 @@ a.sref:hover { color: var(--accent-deep); text-decoration-color: var(--accent-so
   body.panel-open .tools { display: none; }   /* sheets have their own close button */
   .tools { transition: opacity 0.25s ease, transform 0.25s ease; transform: translateZ(0); will-change: opacity, transform; }
   html.tools-tucked .tools { opacity: 0; transform: translateY(24px); pointer-events: none; }   /* scrolling down: out of the way */
+  html.pod-docked .tools { bottom: calc(var(--dock-h, 120px) + 24px + var(--tools-lift, 0px)); }   /* above the audio player */
   body { padding-bottom: 5.5rem; }
 }
 @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }

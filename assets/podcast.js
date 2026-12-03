@@ -325,7 +325,14 @@
       dock.hidden = false;
       document.documentElement.classList.add('pod-docked');
     }
+    dockHeight();
     return true;
+  }
+  // The player's height, for the floating buttons on phones to sit just above it (reader.css: html.pod-docked .tools)
+  function dockHeight() {
+    if (!dock || dock.hidden) return;
+    document.documentElement.style.setProperty('--dock-h', dock.offsetHeight + 'px');
+    if (!dock._ro && window.ResizeObserver) { dock._ro = new ResizeObserver(dockHeight); dock._ro.observe(dock); }
   }
   function mediaHandlers() {
     navigator.mediaSession.setActionHandler('play', start);
@@ -507,6 +514,7 @@
       dock.hidden = false;
       document.documentElement.classList.add('pod-docked');
     }
+    dockHeight();
   }
   // A reading that ends inside a chapter stops at an estimate, so its last second fades out to show the cut is
   // approximate. timeupdate comes only about four times a second, so near the end a short timer runs the fade smoothly.

@@ -91,6 +91,19 @@ html.pod-docked body { padding-bottom: 10rem; }
   .pd-multi .pd-rate { grid-row: 2; grid-column: 6; }
   .pd-multi .pd-close { grid-row: 2; grid-column: 7; }
   .pd-multi .pd-skip { min-width: 34px; }
+  /* Dec 2026: larger controls with play in the middle — back 15 · previous · PLAY · next · speed; close at the top right */
+  .pod-dock.pd-multi { grid-template-columns: 1fr 1fr auto 1fr 1fr; row-gap: 8px; padding: 10px 10px 10px 12px; }
+  .pd-multi .pd-main { padding-inline-end: 34px; }
+  .pd-multi .pd-back { grid-column: 1; justify-self: center; }
+  .pd-multi .pd-prev { grid-column: 2; justify-self: center; }
+  .pd-multi .pd-play { grid-column: 3; width: 58px; height: 58px; margin: 0 6px; }
+  .pd-multi .pd-play svg { width: 22px; height: 22px; }
+  .pd-multi .pd-next { grid-column: 4; justify-self: center; }
+  .pd-multi .pd-rate { grid-column: 5; justify-self: center; }
+  .pd-multi .pd-icon { height: 46px; min-width: 46px; }
+  .pd-multi .pd-icon svg { width: 22px; height: 22px; }
+  .pd-multi .pd-rate { font-size: 0.95rem; }
+  .pd-multi .pd-close { position: absolute; grid-row: auto; grid-column: auto; top: 4px; right: 4px; height: 38px; min-width: 38px; }
 }
 @media print { .pod-dock { display: none; } }
 
