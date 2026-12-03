@@ -33,7 +33,7 @@
   // ── Swedish ──
   var SV = {
     // top bar and footer
-    'Today': 'Idag', 'Progress': 'Framsteg', 'Listen': 'Lyssna', 'Learn': 'Lär', 'About': 'Om', 'Kids': 'Barn', 'Give': 'Ge',
+    'Today': 'Idag', 'Progress': 'Framsteg', 'Listen': 'Lyssna', 'Learn': 'Lär', 'About': 'Om', 'Kids': 'Junior', 'Daily Bread for Kids': 'Dagligt bröd Junior', 'Give': 'Ge',
     'Sign in': 'Logga in', 'Daily Bread Online': 'Dagligt bröd online', 'Loading today’s readings…': 'Hämtar dagens läsningar…',
     'About Daily Bread': 'Om Dagligt bröd', 'Support this ministry': 'Stöd tjänsten', 'Privacy': 'Integritet', 'more': 'mer',
     // the day
