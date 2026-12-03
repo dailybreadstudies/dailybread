@@ -627,7 +627,7 @@
     if (page !== 'about.html') return;
     document.title = 'Om Dagligt bröd online';
     var me = document.querySelector('meta[name="description"]');
-    if (me) me.setAttribute('content', 'Vi hjälper Messias lärjungar att disciplinerat studera hela Guds Ord. Dagligt bröd är en messiansk genomläsningsplan av hela Bibeln på ett år som följer veckans Toratext och den bibliska hebreiska kalendern.');
+    if (me) me.setAttribute('content', 'Vi hjälper Messias lärjungar att dagligen studera hela Guds Ord. Dagligt bröd är en messiansk genomläsningsplan av hela Bibeln på ett år som följer veckans Toratext och den bibliska hebreiska kalendern.');
     document.documentElement.classList.add('i18n-swap');   // reader.css keeps the English sections hidden meanwhile
     fetch('data/i18n/about-sv.html').then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (html) {
       var old = document.querySelectorAll('body > section.ab-sec, body > footer.ab-foot');
