@@ -85,6 +85,28 @@
     'Nothing marked yet. Open': 'Inget markerat än. Öppna', 'and mark a chapter complete when you finish it.': 'och markera ett kapitel som läst när du är klar.',
     'Your books, as thick as they are long on the same scale as the Bible above. The Mishnah stands as its six orders. Each spine fills from the bottom as you read; tap a book to open it.':
       'Dina böcker, lika tjocka som de är långa, i samma skala som Bibeln ovan. Mishna står som sina sex ordningar. Varje bokrygg fylls nerifrån när du läser; tryck på en bok för att öppna den.',
+    // The Progress page: the Bible (Dec 2026)
+    'readings complete': 'lästa avsnitt', 'full days': 'hela dagar', 'full day': 'hel dag', 'to catch up': 'att hämta in',
+    'To catch up': 'Att hämta in', 'All caught up.': 'Du är ikapp.', 'Pick up from today': 'Börja om från idag',
+    'Older readings will no longer count as missed.': 'Äldre läsningar räknas inte längre som missade.',
+    'Catch up from the beginning': 'Hämta in från början', 'Day by day': 'Dag för dag', 'Your Bible': 'Din Bibel',
+    'Every reading you mark complete, and every chapter you mark read in the Bible reader, fills in its verses here. The circle is the whole Bible, each part drawn to the length of its text, so you can watch the Scriptures fill in as the year goes by. Touch a part of the circle to see that book.':
+      'Varje läsning du markerar som läst, och varje kapitel du markerar som läst i Bibeln, fyller i sina verser här. Cirkeln är hela Bibeln, där varje del är ritad efter textens längd, så att du kan se Skriften fyllas i under året. Tryck på en del av cirkeln för att se den boken.',
+    'of the Bible': 'av Bibeln', 'By book': 'Bok för bok',
+    'From Obadiah’s single chapter to the hundred and fifty Psalms, each bar is drawn to the length of its book and fills in as you read.':
+      'Från Obadjas enda kapitel till Psaltarens hundrafemtio psalmer är varje stapel ritad efter bokens längd och fylls i när du läser.',
+    'Hide the books': 'Dölj böckerna', 'On the shelf': 'På bokhyllan',
+    'Every book of the Bible as it stands on the shelf, as thick as it is long. Each spine fills from the bottom as you read it. Tap a book to open it.':
+      'Bibelns alla böcker som de står i bokhyllan, lika tjocka som de är långa. Varje bokrygg fylls nerifrån när du läser. Tryck på en bok för att öppna den.',
+    'PROPHETS': 'PROFETERNA', 'WRITINGS': 'SKRIFTERNA', 'APOSTLES': 'APOSTLARNA',
+    'Former Prophets': 'Tidigare profeter', 'Latter Prophets': 'Senare profeter', 'The Twelve': 'De tolv', 'Five Megillot': 'De fem bokrullarna',
+    'Gospels': 'Evangelierna', 'General Letters': 'De allmänna breven', 'Paul’s Letters': 'Paulus brev',
+    'Clear this year’s progress': 'Rensa årets framsteg', 'Past years': 'Tidigare år', 'Your progress will appear here.': 'Dina framsteg visas här.',
+    'At the end of each reading, tap': 'I slutet av varje läsning trycker du på', 'and so on.': 'och så vidare.',
+    'and so on. This page then shows what you have read, section by section, and anything left to catch up.': 'och så vidare. Den här sidan visar sedan vad du har läst, del för del, och vad som återstår att hämta in.',
+    'Go to today’s reading': 'Gå till dagens läsning',
+    'If Daily Bread is helping you, you can help keep it free for others.': 'Om Dagligt bröd är till hjälp för dig kan du hjälpa till att hålla det gratis för andra.',
+    'Clement': 'Klemens', '1 Clement': '1 Klemens', 'Hermas': 'Hermas',
     // Study tracks on the Progress page (titles stay in English inside the books themselves)
     'Devotional': 'Andakt', 'DEVOTIONAL': 'ANDAKT', 'School of Prayer': 'Bönens skola', 'SCHOOL OF PRAYER': 'BÖNENS SKOLA', 'With Christ in the School of Prayer': 'Med Kristus i bönens skola', 'WITH CHRIST IN THE SCHOOL OF PRAYER': 'MED KRISTUS I BÖNENS SKOLA', 'Second Temple Literature': 'Litteratur från andra templets tid', 'SECOND TEMPLE LITERATURE': 'LITTERATUR FRÅN ANDRA TEMPLETS TID', '1 Enoch': '1 Henok', '1 ENOCH': '1 HENOK', '1 Maccabees': '1 Mackabeerboken', '1 MACCABEES': '1 MACKABEERBOKEN', '2 Maccabees': '2 Mackabeerboken', '2 MACCABEES': '2 MACKABEERBOKEN', 'Rabbinics': 'Rabbinsk litteratur', 'RABBINICS': 'RABBINSK LITTERATUR', 'The Mishnah': 'Mishna', 'THE MISHNAH': 'MISHNA', 'Early Christian Writings': 'Tidiga kristna skrifter', 'EARLY CHRISTIAN WRITINGS': 'TIDIGA KRISTNA SKRIFTER', '1 Clement': '1 Klemens', '1 CLEMENT': '1 KLEMENS', 'First Clement': 'Första Klemensbrevet', 'FIRST CLEMENT': 'FÖRSTA KLEMENSBREVET', 'Odes of Solomon': 'Salomos oden', 'ODES OF SOLOMON': 'SALOMOS ODEN', 'The Odes of Solomon': 'Salomos oden', 'THE ODES OF SOLOMON': 'SALOMOS ODEN', 'The Shepherd of Hermas': 'Hermas Herden', 'THE SHEPHERD OF HERMAS': 'HERMAS HERDEN', 'Polycarp': 'Polykarpos', 'POLYCARP': 'POLYKARPOS', 'Polycarp to the Philippians': 'Polykarpos brev till filipperna', 'POLYCARP TO THE PHILIPPIANS': 'POLYKARPOS BREV TILL FILIPPERNA', 'The Didache': 'Didache', 'THE DIDACHE': 'DIDACHE',
     // Reading settings, Hebrew (Dec 2026)
@@ -163,6 +185,7 @@
     'Daily Bread Online, today’s reading': 'Dagligt bröd online, dagens läsning', 'Main': 'Huvudmeny',
     'Sign in to sync your progress across devices': 'Logga in för att synka dina framsteg mellan enheter',
     'Your account · progress synced on all your devices': 'Ditt konto · framstegen synkas på alla dina enheter',
+    'The books of the Bible on four shelves': 'Bibelns böcker på fyra hyllor',
     'Go to a Bible passage, for example Genesis 1 or John 3:16': 'Gå till ett bibelställe, till exempel 1 Mos 1 eller Joh 3:16',
     'Go to … Gen 1': 'Gå till … 1 Mos 1', 'Go to a passage': 'Gå till ett bibelställe', 'Go to… e.g. John 3:16': 'Gå till… t.ex. Joh 3:16',
     'Previous day': 'Föregående dag', 'Next day': 'Nästa dag', 'Today’s readings': 'Dagens läsningar',
@@ -189,7 +212,8 @@
     'Vowels only': 'Endast vokaler', 'Hebrew font': 'Hebreiskt typsnitt', 'Verse markers in the Hebrew text': 'Versmarkeringar i den hebreiska texten',
     'Hebrew letters': 'Hebreiska bokstäver', 'Numerals': 'Siffror', 'Suggested gifts': 'Förslag på gåvor', 'Close': 'Stäng',
     'Your email address': 'Din e-postadress', 'Six-digit code': 'Sexsiffrig kod', 'Account': 'Konto',
-    'Your account · progress synced on all your devices': 'Ditt konto · framstegen synkas på alla dina enheter'
+    'Your account · progress synced on all your devices': 'Ditt konto · framstegen synkas på alla dina enheter',
+    'The books of the Bible on four shelves': 'Bibelns böcker på fyra hyllor'
   };
   // The Torah portions' meanings, from the journal where it has them
   var SV_PARASHA = {
@@ -214,6 +238,9 @@
     'Rosh Chodesh': 'Rosh Chodesh', Synagogue: 'Synagogan', Morning: 'Morgon', Afternoon: 'Eftermiddag', Evening: 'Kväll' };
   function lab(x) { return LABEL[x] || x; }
   // Texts with a changing part
+  var SV_WD = { Mon: 'mån', Tue: 'tis', Wed: 'ons', Thu: 'tor', Fri: 'fre', Sat: 'lör', Sun: 'sön' };
+  function sp(n) { return String(n).replace(/,/g, '\u00a0'); }   // 31,102 → 31 102
+  function svName(x) { return SV[x] || x.replace(/ \(Mishnah\)$/, ' (Mishna)'); }
   var SV_PATTERNS = [
     [/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?$/, function (m, d, mo) { return d + ' ' + MON_SHORT[mo]; }],
     [/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, function (m, mo, y) { return MON_LONG[mo] + ' ' + y; }],
@@ -227,9 +254,24 @@
     [/^(\d{4}) · Day (\d+) of (\d+)$/, '$1 · Dag $2 av $3'],
     [/^(\d+)% of the year$/, '$1 % av året'],
     [/^Listen to (.+)$/, 'Lyssna på $1 (engelska)'],
-    [/^(.+) · not started$/, '$1 · inte påbörjad'],
-    [/^(.+) · coming$/, '$1 · kommer'],
-    [/^(.+) · ([<\d.]+)% read$/, '$1 · $2 % läst'],
+    [/^(.+) · not started$/, function (m, x) { return svName(x) + ' · inte påbörjad'; }],
+    [/^(.+) · coming$/, function (m, x) { return svName(x) + ' · kommer'; }],
+    [/^(.+) · ([<\d.]+)% read$/, function (m, x, n) { return svName(x) + ' · ' + n + ' % läst'; }],
+    // the Progress page (Dec 2026)
+    [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/, function (m, w, d, mo) { return SV_WD[w] + ' ' + d + ' ' + MON_SHORT[mo].toLowerCase(); }],
+    [/^Mark all of (\w+) (\d{1,2}) (\w+) as read$/, function (m, w, d, mo) { return 'Markera hela ' + (SV_WD[w] || w) + ' ' + d + ' ' + (MON_SHORT[mo] || mo).toLowerCase() + ' som läst'; }],
+    [/^([\d,]+) of ([\d,]+) verses$/, function (m, a, b) { return sp(a) + ' av ' + sp(b) + ' verser'; }],
+    [/^([\d,]+) of ([\d,]+) verses · (\d+) books$/, function (m, a, b, n) { return sp(a) + ' av ' + sp(b) + ' verser · ' + n + ' böcker'; }],
+    [/^(\d{4}) · by length of text$/, '$1 · efter textens längd'],
+    [/^Show all (\d+) books$/, 'Visa alla $1 böcker'],
+    [/^under 1% of the Bible read$/, 'under 1 % av Bibeln läst'],
+    [/^([\d.]+)% of the Bible read$/, '$1 % av Bibeln läst'],
+    [/^Show all (\d+) days$/, 'Visa alla $1 dagar'],
+    [/^(\d+) started$/, '$1 påbörjade'],
+    [/^(.+): (\d+) chapters?, ([\d,]+) verses?$/, function (m, x, c, v) { return x + ': ' + c + ' kapitel, ' + sp(v) + ' verser'; }],
+    [/^· Count every reading since the study year began on (\d+) (\w+)(?: \((\d+) more to catch up\))?\.$/, function (m, d, mo, n) {
+      return '· Räkna med varje läsning sedan läsåret började den ' + d + ' ' + (MON_LONG[mo] || mo) + (n ? ' (' + n + ' till att hämta in)' : '') + '.'; }],
+    [/^(Torah|Prophets|Writings|Apostles|Haftarah|Gospels): (.+)$/, function (m, x, r) { return lab(x) + ': ' + r; }],
     [/^Signed in(?: as (\S+))?\. Your progress is kept with your account, so it is the same on every device where you sign in and is not lost if you clear your browser data\. We keep only your email address and your reading progress\.$/,
       function (m, e) { return 'Inloggad' + (e ? ' som ' + e : '') + '. Dina framsteg sparas med ditt konto, så de är desamma på varje enhet där du loggar in och försvinner inte om du rensar webbläsarens data. Vi sparar bara din e-postadress och dina läsframsteg.'; }],
     [/^Signed in as (\S+) · your progress is kept in step on all your devices\.$/, 'Inloggad som $1 · dina framsteg hålls i takt på alla dina enheter.'],

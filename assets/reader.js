@@ -661,6 +661,14 @@
     '1PE': '1 Petrusbrevet', '2PE': '2 Petrusbrevet', '1JN': '1 Johannesbrevet', '2JN': '2 Johannesbrevet',
     '3JN': '3 Johannesbrevet', JUD: 'Judasbrevet', REV: 'Uppenbarelseboken'
   };
+  // Shorter Swedish names for the spines on the Progress shelves (the full names stay everywhere else)
+  var SV_SPINE = {
+    '1SA+2SA': 'Samuel 1 & 2', '1KI+2KI': 'Kungaboken 1 & 2', '1CH+2CH': 'Krönikeboken 1 & 2', PRO: 'Ordspråken',
+    ACT: 'Apostla-|gärningarna', ROM: 'Romarbrevet', '1CO': '1 Korinthier', '2CO': '2 Korinthier', GAL: 'Galater', EPH: 'Efesier',
+    PHP: 'Filipper', COL: 'Kolosser', '1TH': '1 Thessaloniker', '2TH': '2 Thessaloniker', '1TI': '1 Timotheos',
+    '2TI': '2 Timotheos', TIT: 'Titus', PHM: 'Filemon', HEB: 'Hebreer', JAS: 'Jakob', '1PE': '1 Petrus', '2PE': '2 Petrus',
+    '1JN': '1 Johannes', '2JN': '2 Johannes', '3JN': '3 Johannes', JUD: 'Judas', REV: 'Uppenbarelsen'
+  };
   function useSfb() { return sfbOk && !!sweVer(); }
   function sfbCheck() {   // may this reader see the choice?
     var a = null;
@@ -2078,7 +2086,14 @@
   function weekdayDate(iso) {
     return new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/,/g, '');
   }
-  function refLabel(ref) { var r = parseRef(ref); return r ? displayRef(r) : ref; }
+  function refLabel(ref) {
+    var r = parseRef(ref);
+    if (!r) return ref;
+    var t = displayRef(r), en = bookLabel(r.book);
+    // Progress in Swedish: Swedish book names, whatever text is chosen ("Psalm 10" is Swedish too)
+    if (PAGE === 'progress' && uiLang() === 'sv' && SV_BOOKS[r.book] && t.indexOf(en) === 0 && !/^Psalm /.test(t)) t = SV_BOOKS[r.book] + t.slice(en.length);
+    return t;
+  }
   var CHECK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   // At the end of every reading: mark it as read; after the last one, the day's summary and the journal line
@@ -2377,9 +2392,9 @@
         b.runs.forEach(function (run) {
           svg += '<path class="bb-read bb-s' + sec.n + '" d="' + arc(at + bspan * run[0] / b.words, at + bspan * run[1] / b.words, R) + '"/>';
         });
-        hits += '<path class="bb-hit" data-label="' + escapeAttr(bookLabel(b.id)) + '" data-pct="' + pctText(b.wordsRead, b.words) +
+        hits += '<path class="bb-hit" data-label="' + escapeAttr(pgLabel(b.id)) + '" data-pct="' + pctText(b.wordsRead, b.words) +
           '" data-sub="' + num(b.versesRead) + ' of ' + num(b.verses) + ' verses" d="' + arc(at, at + bspan, R) + '"><title>' +
-          escapeAttr(bookLabel(b.id)) + ' · ' + pctText(b.wordsRead, b.words).replace('&lt;', '<') + '</title></path>';
+          escapeAttr(pgLabel(b.id)) + ' · ' + pctText(b.wordsRead, b.words).replace('&lt;', '<') + '</title></path>';
         at += bspan;
       });
       a += span + GAP;
@@ -2392,6 +2407,8 @@
       '<g fill="none" stroke-width="' + W + '">' + svg + '</g><g class="bb-hits" fill="none" stroke-width="' + (W + 14) + '">' + hits + '</g>' +
       '<g class="bb-centre" data-pct="' + pctText(t.all.wordsRead, t.all.words) + '" data-sub="' + num(t.all.versesRead) + ' of ' + num(t.all.verses) + ' verses">' + mid + '</g></svg>';
   }
+  // On the Progress page the book names follow the interface: Swedish names in Swedish, whatever text is chosen
+  function pgLabel(id) { return uiLang() === 'sv' && SV_BOOKS[id] ? SV_BOOKS[id] : bookLabel(id); }
   function bibleProgressHtml() {
     var t = bibleTally(), max = t.maxWords;
     var html = (KIDS
@@ -2424,8 +2441,8 @@
           ' <span class="he">' + sec.he + '</span></span><span class="bb-pct">' + pctText(sec.wordsRead, sec.words) + '</span></p>' +
           sec.books.map(function (b) {
             var len = 100 * b.words / max, done = b.words ? 100 * b.wordsRead / b.words : 0;
-            return '<div class="bb-book" title="' + escapeAttr(bookLabel(b.id) + ': ' + b.chapters + ' chapters, ' + num(b.verses) + ' verses') + '">' +
-              '<span class="bb-bname">' + escapeAttr(bookLabel(b.id)) + '</span>' +
+            return '<div class="bb-book" title="' + escapeAttr(pgLabel(b.id) + ': ' + b.chapters + ' chapters, ' + num(b.verses) + ' verses') + '">' +
+              '<span class="bb-bname">' + escapeAttr(pgLabel(b.id)) + '</span>' +
               '<span class="bb-lane"><span class="bb-bbar" style="width:' + len.toFixed(2) + '%"><span style="width:' + done.toFixed(2) + '%"></span></span></span>' +
               '<span class="bb-bpct' + (b.wordsRead ? '' : ' is-zero') + '">' + pctText(b.wordsRead, b.words) + '</span></div>';
           }).join('') + '</div>';
@@ -2471,8 +2488,8 @@
       '<span class="bb-pct">' + pctText(allRead, all) + '</span></p>' +
       '<p class="bb-extra-note">Passages from other books, read on Shabbat and holidays. Each bar shows the verses this year’s plan reads in that book.</p>' +
       rows.map(function (b) {
-        return '<div class="bb-book" title="' + escapeAttr(bookLabel(b.id) + ': ' + b.n + (b.n === 1 ? ' verse' : ' verses') + ' in this year’s plan') + '">' +
-          '<span class="bb-bname">' + escapeAttr(bookLabel(b.id)) + '</span>' +
+        return '<div class="bb-book" title="' + escapeAttr(pgLabel(b.id) + ': ' + b.n + (b.n === 1 ? ' verse' : ' verses') + ' in this year’s plan') + '">' +
+          '<span class="bb-bname">' + escapeAttr(pgLabel(b.id)) + '</span>' +
           '<span class="bb-lane"><span class="bb-bbar" style="width:' + Math.max(3, 100 * b.n / max).toFixed(2) + '%"><span style="width:' +
           (100 * b.r / b.n).toFixed(2) + '%"></span></span></span>' +
           '<span class="bb-bpct' + (b.r ? '' : ' is-zero') + '">' + b.r + '/' + b.n + '</span></div>';
@@ -2501,7 +2518,8 @@
     SHELVES.forEach(function (sh) { sh[1].forEach(function (bd) { bd[1].forEach(function (key) {
       var ids = key.split('+'), v = { key: key, ids: ids, words: 0, wordsRead: 0 };
       ids.forEach(function (id) { var b = byId[id] || {}; v.words += b.words || 0; v.wordsRead += b.wordsRead || 0; });
-      v.name = ids.length > 1 ? bookLabel(ids[0]).replace(/^1 /, '') + ' 1 & 2' : bookLabel(ids[0]);   // "Samuel 1 & 2"
+      v.name = ids.length > 1 ? pgLabel(ids[0]).replace(/^1 /, '') + ' 1 & 2' : pgLabel(ids[0]);   // "Samuel 1 & 2"
+      if (uiLang() === 'sv' && SV_SPINE[key]) v.name = SV_SPINE[key];   // shorter Swedish names on the spines
       maxWords = Math.max(maxWords, v.words);
       vols[key] = v;
     }); }); });
@@ -2509,8 +2527,9 @@
     var out = '', y = 46;
     SHELVES.forEach(function (sh, si) {
       var g = GROUPS[sh[0]];
-      out += '<text class="bs-label" x="' + PAD + '" y="' + (y - 16) + '">' + g[0].toUpperCase() + '</text>' +
-        '<text class="bs-he" x="' + (PAD + g[0].length * 15.4 + 12) + '" y="' + (y - 15) + '">' + noNikud(g[1]) + '</text>';   // no count: the books are counted in different ways
+      var gname = uiLang() === 'sv' ? ({ Torah: 'Torah', Prophets: 'Profeterna', Writings: 'Skrifterna', Apostles: 'Apostlarna' }[g[0]] || g[0]) : g[0];
+      out += '<text class="bs-label" x="' + PAD + '" y="' + (y - 16) + '">' + gname.toUpperCase() + '</text>' +
+        '<text class="bs-he" x="' + (PAD + gname.length * 15.4 + 12) + '" y="' + (y - 15) + '">' + noNikud(g[1]) + '</text>';   // no count: the books are counted in different ways
       var base = y + BASE_H, x = PAD + 2, prevH = BASE_H, i = 0, spans = [];
       sh[1].forEach(function (bd, bi) {
         bd[1].forEach(function (key, k) {
@@ -2525,11 +2544,11 @@
           if (leans) { px = x + Math.min(prevH, h * Math.cos(rad)) * Math.tan(rad); tf = 'translate(' + px.toFixed(2) + ' ' + base + ') rotate(' + (-LEAN) + ')'; }
           else tf = 'translate(' + x.toFixed(2) + ' ' + base + ')';
           // one line up the spine; a two-book volume has "1 & 2" on a line of its own after the name
-          var lines = v.ids.length > 1 ? [v.name.replace(/ 1 & 2$/, ''), '1 & 2'] : [v.name];
+          var lines = v.ids.length > 1 ? [v.name.replace(/ 1 & 2$/, ''), '1 & 2'] : v.name.split('|');   // '|': a second line (Swedish spines)
           lines = lines.map(function (l) { return l.toUpperCase(); });
           var longest = Math.max.apply(null, lines.map(function (l) { return l.length; }));
           var fs = Math.min(9.5, (w - 4) / lines.length - 1.5, (h - 30) / (longest * 0.78));
-          var tip = v.name + (dim ? '' : ' · ' + (v.wordsRead ? pctText(v.wordsRead, v.words).replace('&lt;', '<') + ' read' : 'not started'));
+          var tip = v.name.replace(/-?\|/, '') + (dim ? '' : ' · ' + (v.wordsRead ? pctText(v.wordsRead, v.words).replace('&lt;', '<') + ' read' : 'not started'));
           out += '<g transform="' + tf + '"><a class="bs-bk' + (done ? ' done' : '') + (dim ? ' dim' : '') + (ten ? ' ten' : '') + '" href="./?r=' + v.ids[0] + '.1" style="--c:var(--bb' + sh[0] + ')"' +
             ' aria-label="' + escapeAttr(tip) + '"><title>' + escapeAttr(tip) + '</title><g class="bs-lift">' +
             '<rect class="bs-body" x="0" y="' + (-h) + '" width="' + w.toFixed(2) + '" height="' + h + '" rx="1.5"/>' +
