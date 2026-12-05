@@ -3271,7 +3271,7 @@
   var CATEGORY_SKIP = { hebdate: 1, parashat: 1, mevarchim: 1 };
   var WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbat'];
   // "This Shabbat, special prayers are said in synagogue asking for God's blessing on the new month of Tevet,
-  //  which starts next week with Rosh Chodesh on Thursday and Friday." Days from Hebcal's own Rosh Chodesh entries.
+  //  which starts next week with Rosh Chodesh (New Moon) on Thursday and Friday." Days from Hebcal's own Rosh Chodesh entries.
   function mevarchimLine(iso, month) {
     var d = new Date(iso + 'T12:00:00'), nx = new Date(d); nx.setDate(nx.getDate() + 8);
     var months = [hebcalMonth(d.getFullYear(), d.getMonth() + 1)];
@@ -3289,7 +3289,7 @@
       }
       if (!days.length) return null;   // cannot be sure of the day: say nothing
       return 'This Shabbat, special prayers are said in synagogue asking for God\u2019s blessing on the new month of ' + month +
-        ', which starts next week ' + (days.length > 1 ? 'with Rosh Chodesh on ' + days.join(' and ') : 'on ' + days[0]) + '.';
+        ', which starts next week ' + (days.length > 1 ? 'with Rosh Chodesh (New Moon) on ' + days.join(' and ') : 'on ' + days[0]) + '.';
     });
   }
 
