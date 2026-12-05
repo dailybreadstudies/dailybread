@@ -245,16 +245,24 @@
   /* Inline (narrow screens: iPad, phones): the words fold into two short paragraphs under one title line, so the
      card takes far less room — caption, credit, verses and description in one; the key facts in the other. */
   function stop(t) { return /[.!?…”’)]$/.test(t) ? t : t + '.'; }
+  function creditHTML(im) {
+    var lic = im.licence ? (licenceURL(im.licence) ? '<a href="' + esc(licenceURL(im.licence)) + '" target="_blank" rel="noopener license">' + esc(im.licence) + '</a>' : esc(im.licence)) : '';
+    var who = im.credit ? 'Photo: <bdi>' + esc(im.credit) + '</bdi>, via Wikimedia Commons' : 'Photo: Wikimedia Commons';
+    return '<a href="' + esc(im.page) + '" target="_blank" rel="noopener">' + who + '</a>' + (lic ? ' (' + lic + ')' : '') + '.';
+  }
   function compactHTML(f, imgs) {
     var h = '<div class="dbf-compact">';
-    h += '<h3 class="dbf-title">' + esc(f.title) + (f.subtitle ? ' <span class="dbf-csub">(' + esc(f.subtitle) + ')</span>' : '') + '</h3>';
-    var one = imgs.map(function (im, i) { return '<span class="dbf-ccap" data-i="' + i + '">' + captionHTML(im) + '</span> '; }).join('');
-    if (f.verse) one += '<span class="dbf-cverse">' + esc(stop(f.verse.trim())) + '</span> ';
+    h += '<h3 class="dbf-title">' + esc(f.title) + '</h3>';
+    if (f.subtitle) h += '<p class="dbf-csub">' + esc(f.subtitle) + '</p>';
+    var one = imgs.map(function (im, i) { return im.caption ? '<span class="dbf-ccap" data-i="' + i + '">' + esc(stop(im.caption.trim())) + ' </span>' : ''; }).join('');
+    if (f.verse) one += esc(stop(f.verse.trim())) + ' ';
     one += (f.p || []).join(' ');
     h += '<p class="dbf-cp">' + one + '</p>';
-    var two = (f.facts || []).map(function (x) { return '<span class="dbf-cfact"><b>' + esc(x[0]) + ':</b> ' + esc(stop(String(x[1]).trim())) + '</span>'; }).join(' ');
-    if (f.links && f.links.length) two += ' ' + f.links.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join(' ');
-    if (two.trim()) h += '<p class="dbf-cp dbf-cfacts">' + two + '</p>';
+    var two = (f.facts || []).map(function (x) { return '<b>' + esc(x[0]) + ':</b> ' + esc(stop(String(x[1]).trim())); }).join(' ');
+    two += imgs.map(function (im, i) { return ' <span class="dbf-ccap" data-i="' + i + '">' + creditHTML(im) + '</span>'; }).join('');
+    if (f.links && f.links.length) two += ' ' + f.links.map(function (l) { return '<a class="dbf-clink" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join(' ');
+    if (two.trim()) h += '<p class="dbf-cp">' + two.trim() + '</p>';
+    h += '<div class="dbf-cfoot"><button type="button" class="dbf-close" data-dbf-close>' + CLOSE + 'Close</button></div>';
     return h + '</div>';
   }
 
