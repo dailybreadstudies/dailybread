@@ -3267,7 +3267,8 @@
     return shabbatCache[key];
   }
 
-  var CATEGORY_SKIP = { hebdate: 1, parashat: 1 };
+  // mevarchim: "Mevarchim Chodesh Tevet … Molad Tevet: …" (Shabbat Mevarchim announcement) is kept off Today for now
+  var CATEGORY_SKIP = { hebdate: 1, parashat: 1, mevarchim: 1 };
 
   // ── Special days beside the weekday: "Monday, Rosh Chodesh Day 2" (tap for Hebcal's explanation) ──
   var dayEvents = [];
