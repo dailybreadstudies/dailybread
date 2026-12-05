@@ -1465,6 +1465,11 @@ html[data-rtl] :is(.sub-reading, .parsha-name, .parsha-name em, .chapter-sub:has
 /* Today in History is English for now: left out of the Hebrew interface until it is translated */
 html[data-rtl] .history-box { display: none !important; }
 html[data-rtl] .page-parsha[data-he] .parsha-name { display: inline; }   /* "פרשת וישלח" on one line, also on phones */
+/* The wordmark in Hebrew: לחם חוקנו (the Hebrew journal's title) in Shofar Demi-Bold, in the key blue, instead of the
+   DAILY BREAD drawing — the same height on the page (John, Dec 2026) */
+html[data-rtl] .tb-logo-img { display: none; }
+html[data-rtl] .tb-logo::after { content: 'לחם חוקנו'; font-family: 'Shofar', var(--hebrew); font-size: 25px; line-height: 1; white-space: nowrap; }
+@media (max-width: 700px) { html[data-rtl] .tb-logo::after { font-size: 28px; } }
 /* The section labels: Hebrew only (the English label is translated, the pointed Hebrew beside it is left out) */
 html[data-rtl] .division-label .he { display: none; }
 /* Blessings: the Hebrew is the blessing (not only with Original Languages on) */

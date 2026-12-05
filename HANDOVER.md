@@ -313,8 +313,10 @@ New King James Version (NKJV), New American Standard (NAS95), Hebrew (עברית
 - **Hebrew Font setting** (`heFont`, html[data-hefont]): Shofar · SBL — in the Hebrew text's rows and beside Hebrew Marks
   under Original Languages (only SFB_READERS for now). Not chosen: Shofar for the Hebrew text and Hebrew blessings, SBL
   under the English verses (as before). A choice applies to all three.
+- Wordmark in Hebrew: **לחם חוקנו** in Shofar Demi-Bold, key blue, replacing the DAILY BREAD SVG (CSS only:
+  `html[data-rtl] .tb-logo::after`; 25px, 28px on phones ≈ the SVG's height). Dec 2026.
 - Not yet in Hebrew: Progress page details, Dig deeper, About/Learn, account pages, the "Go deeper into … Messiah in the
-  Torah" line, the day-complete box's longer texts, the DAILY BREAD wordmark (an SVG; a לחם חוקנו mark would be new art).
+  Torah" line, the day-complete box's longer texts.
 
 ## Settings menu (A/א)
 Redesigned Nov 2026 (a live preview at the top was tried and removed at John's request): Display (Text Size, Appearance as colour swatches, Font row = typeface Aa/Aa + alignment icons, setting `justify`),
