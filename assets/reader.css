@@ -1079,10 +1079,10 @@ html.no-verses .scripture .verse-num { font-size: 0; margin: 0; }
 
 /* ── Progress: the whole Bible (circle, sections, books) ──
    Section colours checked for colour-blind separation (Light/Sepia and Dark sets); every colour also has its name beside it. */
-:root { --bb0: #a8452e; --bb1: #2f7a62; --bb2: #b48a12; --bb3: #80507f; }   /* warm set: no second blue beside the brand blue */
-:root[data-theme="dark"] { --bb0: #c75a48; --bb1: #3c9a7c; --bb2: #c39a2b; --bb3: #a877a6; }
+:root { --bb0: #9e2f33; --bb1: #14305a; --bb2: #946a33; --bb3: #1b72ad; }   /* alternating warm/cool from the brand blue: Torah deep red, Prophets navy, Writings Jerusalem stone, Apostles blue */
+:root[data-theme="dark"] { --bb0: #d2605f; --bb1: #5b86cf; --bb2: #c49a5f; --bb3: #6dbbec; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="sepia"]) { --bb0: #c75a48; --bb1: #3c9a7c; --bb2: #c39a2b; --bb3: #a877a6; }
+  :root:not([data-theme="light"]):not([data-theme="sepia"]) { --bb0: #d2605f; --bb1: #5b86cf; --bb2: #c49a5f; --bb3: #6dbbec; }
 }
 .bb-s0 { --bb: var(--bb0); } .bb-s1 { --bb: var(--bb1); } .bb-s2 { --bb: var(--bb2); } .bb-s3 { --bb: var(--bb3); }
 .bb-wrap { display: grid; grid-template-columns: 240px 1fr; gap: 28px; align-items: center; }
