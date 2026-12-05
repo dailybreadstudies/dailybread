@@ -461,6 +461,7 @@ html.orig-off .blessing .hebrew-blessing { display: none; }
   text-align: center; font-size: 1.02rem; font-style: italic; color: var(--muted);
   margin-bottom: 2rem; font-weight: 300;
 }
+@media (min-width: 701px) { .chapter-sub { margin-inline: 5%; } }   /* desktop + iPad: section titles inset from both margins */
 .chapter-head + .scripture { margin-top: 1.7rem; }
 
 /* ── Scripture (BSB) ── */
