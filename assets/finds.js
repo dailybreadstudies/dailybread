@@ -127,6 +127,7 @@
       bs.setProperty('--dbf-photos-left', split.mapLeft + 'px'); bs.setProperty('--dbf-photos-w', split.mapW + 'px');
       bs.setProperty('--dbf-info-left', split.infoLeft + 'px'); bs.setProperty('--dbf-info-w', split.infoW + 'px');
       document.body.classList.add('dbf-split');
+      root.classList.remove('dbf-inline');
       if (root.parentNode !== sp) sp.appendChild(root);
       // the photo runs from the window's left edge to just before the verse buttons, fading out on the way
       var r = readerEl(), textL = r ? r.getBoundingClientRect().left : split.mapLeft + split.mapW + 70;
@@ -135,6 +136,7 @@
       return;
     }
     document.body.classList.remove('dbf-split');
+    root.classList.remove('dbf-inline');
     var w = sideSpace();
     if (w) {
       var panel = document.querySelector('.dbf-panel') || document.body.appendChild(el('aside', 'dbf-panel'));
@@ -146,6 +148,7 @@
       var pin = pinFor(state.open);
       var block = pin && (pin.closest('.dbf-anchor') || pin.parentNode);
       if (block && root.previousSibling !== block) block.after(root);
+      root.classList.add('dbf-inline');
       var p = document.querySelector('.dbf-panel'); if (p) p.remove();
       state.mode = 'inline';
     }
@@ -224,6 +227,7 @@
     html += (f.p || []).map(function (p) { return '<p class="dbf-p">' + p + '</p>'; }).join('');
     html += '<dl class="dbf-facts">' + (f.facts || []).map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
     if (f.links && f.links.length) html += '<p class="dbf-links">' + f.links.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</p>';
+    html += compactHTML(f, imgs);
     html += '</div>';
     root.innerHTML = html;
     root._images = imgs; root._find = f;
@@ -238,11 +242,28 @@
     headTo(root, state.mode === 'split');
   }
 
+  /* Inline (narrow screens: iPad, phones): the words fold into two short paragraphs under one title line, so the
+     card takes far less room — caption, credit, verses and description in one; the key facts in the other. */
+  function stop(t) { return /[.!?…”’)]$/.test(t) ? t : t + '.'; }
+  function compactHTML(f, imgs) {
+    var h = '<div class="dbf-compact">';
+    h += '<h3 class="dbf-title">' + esc(f.title) + (f.subtitle ? ' <span class="dbf-csub">(' + esc(f.subtitle) + ')</span>' : '') + '</h3>';
+    var one = imgs.map(function (im, i) { return '<span class="dbf-ccap" data-i="' + i + '">' + captionHTML(im) + '</span> '; }).join('');
+    if (f.verse) one += '<span class="dbf-cverse">' + esc(stop(f.verse.trim())) + '</span> ';
+    one += (f.p || []).join(' ');
+    h += '<p class="dbf-cp">' + one + '</p>';
+    var two = (f.facts || []).map(function (x) { return '<span class="dbf-cfact"><b>' + esc(x[0]) + ':</b> ' + esc(stop(String(x[1]).trim())) + '</span>'; }).join(' ');
+    if (f.links && f.links.length) two += ' ' + f.links.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join(' ');
+    if (two.trim()) h += '<p class="dbf-cp dbf-cfacts">' + two + '</p>';
+    return h + '</div>';
+  }
+
   /* One column: which photo is showing */
   function show(root, i) {
     if (!root._images[i]) return;
     root.querySelectorAll('.dbf-fig').forEach(function (fg) { fg.classList.toggle('dbf-on', +fg.getAttribute('data-i') === i); });
     root.querySelectorAll('[data-dbf-img]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-dbf-img') === i)); });
+    root.querySelectorAll('.dbf-ccap').forEach(function (c) { c.hidden = +c.getAttribute('data-i') !== i; });
     boxed(root);
   }
   /* Photos narrower than this (in pixels) are not stretched over the margin */

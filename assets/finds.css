@@ -124,4 +124,22 @@ body.dbf-split .dbf-photos.dbf-boxed .dbf-hint { top: auto; left: auto; }
 .dbf-links { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.9rem 0 0; font: 600 0.72rem/1.4 var(--sans); }
 .dbf-links a { color: var(--accent); }
 
+/* ── Inline (iPad, phones): consolidated — head, photo, one title line, then two short paragraphs ── */
+.dbf-compact { display: none; }
+.dbf.dbf-inline .dbf-compact { display: block; }
+.dbf.dbf-inline .dbf-info > :not(.dbf-head):not(.dbf-compact),
+.dbf.dbf-inline figcaption { display: none; }
+.dbf.dbf-inline .dbf-frame { aspect-ratio: 4 / 3; }
+.dbf.dbf-inline .dbf-frame img { object-position: var(--dbf-focus, 50% 40%); }
+.dbf.dbf-inline .dbf-photos + .dbf-info { margin-top: 0.8rem; }
+.dbf-compact .dbf-title { margin: 0 0 0.45rem; }
+.dbf-csub { font-weight: 400; color: var(--ink-soft); }
+.dbf .dbf-cp { font: 400 0.76rem/1.6 var(--sans); color: var(--ink-soft); margin: 0 0 0.55rem; text-indent: 0; }
+.dbf-ccap, .dbf-ccap a { color: var(--muted); }
+.dbf-ccap a { text-underline-offset: 2px; }
+.dbf-cverse { font-style: italic; color: var(--accent); }
+.dbf .dbf-cfacts { font-size: 0.72rem; margin-top: 0.7rem; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+.dbf-cfacts b { font-weight: 600; color: var(--ink); }
+.dbf-cfacts a { color: var(--accent); font-weight: 600; white-space: nowrap; }
+
 @media print { .dbf-pin, .dbf-panel, .scripture .dbf { display: none !important; } }
