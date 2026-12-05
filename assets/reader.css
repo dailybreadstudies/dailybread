@@ -1017,6 +1017,20 @@ html:not(.kids) .tb-logo:hover { color: var(--done); }
 .pg-h span { font-weight: 400; letter-spacing: 0.04em; text-transform: none; color: var(--muted); margin-inline-start: 0.4em; }
 #progress-page .pr-sections, #progress-page .pr-missed, #progress-page .pr-days, #progress-page .pr-skip { font-family: var(--sans); font-size: 0.86rem; }
 #progress-page .pr-days { max-height: none; }
+/* Cards beside the text (maps, family trees, archaeology, illustrations): a round × at the top right,
+   and at the end a rule with "Close ×" as a brown link whose underline runs on the same line */
+.db-x { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line-strong);
+  border-radius: 13px; background: var(--surface-glass); color: var(--muted); cursor: pointer; }
+.db-x svg { width: 10px; height: 10px; }
+.db-x:hover { color: var(--accent-deep); border-color: var(--accent-soft); }
+.db-x:focus-visible, .db-foot-close:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.db-foot { display: flex; align-items: flex-end; gap: 0.6rem; margin-top: 0.75rem; text-indent: 0; }
+.db-foot::before { content: ""; flex: 1; border-bottom: 1px solid var(--rule); }
+.db-foot-close { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0 0 1px; border: 0; border-bottom: 1px solid currentColor;
+  background: none; border-radius: 0; cursor: pointer; color: var(--accent); font: 600 0.74rem/1.2 var(--sans); letter-spacing: 0; text-transform: none; }
+.db-foot-close svg { width: 0.55rem; height: 0.55rem; }
+.db-foot-close:hover { color: var(--accent-deep); }
+
 /* Day by day: four rows showing, the rest faded behind "more" (reader.js; .src-more opens it), as in the footer */
 #progress-page .pr-days-fold { position: relative; max-height: calc(4 * (1.4em + 8px) + 3 * 2px); overflow: hidden; }
 #progress-page .pr-days-fold .pr-day { line-height: 1.4; }

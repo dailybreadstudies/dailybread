@@ -28,13 +28,6 @@ body.dbm-margin .dbf-pin.dbf-second { left: -98px; }
   display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem;
   font: 600 0.62rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
 }
-.dbf-close {
-  display: inline-flex; align-items: center; gap: 0.35rem; flex: none; white-space: nowrap;
-  border: 1px solid var(--accent-line); background: var(--surface); border-radius: 999px; padding: 0.35rem 0.7rem;
-  cursor: pointer; color: var(--ink-soft); font: 500 0.6rem/1 var(--sans); letter-spacing: 0; text-transform: none;
-}
-.dbf-close svg { width: 0.6rem; height: 0.6rem; }
-.dbf-close:hover { border-color: var(--accent); color: var(--accent); }
 .dbf-msg { font-size: 0.75rem; color: var(--muted); }
 
 .dbf-photos { margin: 0; }
@@ -127,7 +120,7 @@ body.dbf-split .dbf-photos.dbf-boxed .dbf-hint { top: auto; left: auto; }
 /* ── Inline (iPad, phones): consolidated — head, photo, one title line, then two short paragraphs ── */
 .dbf-compact { display: none; }
 .dbf.dbf-inline .dbf-compact { display: block; }
-.dbf.dbf-inline .dbf-info > :not(.dbf-head):not(.dbf-compact),
+.dbf.dbf-inline .dbf-info > :not(.dbf-head):not(.dbf-compact):not(.db-foot),
 .dbf.dbf-inline figcaption { display: none; }
 .dbf.dbf-inline .dbf-frame img { object-position: var(--dbf-focus, 50% 40%); }
 .dbf.dbf-inline .dbf-frame { aspect-ratio: 4 / 3; }
@@ -143,15 +136,7 @@ body.dbf-split .dbf-photos.dbf-boxed .dbf-hint { top: auto; left: auto; }
 .dbf-cp a.dbf-plain:hover { text-decoration: underline; }
 .dbf-cp a.dbf-clink { color: var(--accent); font-weight: 600; white-space: nowrap; }
 .dbf-compact .dbf-cp:last-of-type { margin-bottom: 0; }
-/* the closing rule: as much air above it as under the subtitle; "Close ×" at the right as a brown link whose
-   underline runs on the same line as the rule */
-.dbf-cfoot { display: flex; align-items: flex-end; gap: 0.6rem; margin-top: 0.75rem; }
-.dbf-cfoot::before { content: ""; flex: 1; border-bottom: 1px solid var(--rule); }
-.dbf-cfoot .dbf-cclose { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0 0 1px; border: 0; border-bottom: 1px solid currentColor;
-  background: none; border-radius: 0; cursor: pointer; color: var(--accent); font: 600 0.74rem/1.2 var(--sans); }
-.dbf-cfoot .dbf-cclose svg { width: 0.55rem; height: 0.55rem; }
-.dbf-cfoot .dbf-cclose:hover { color: var(--accent-deep); }
 /* the Bible text picks up soon after the card */
-.scripture .dbf.dbf-inline { margin-bottom: 1rem; }
+.scripture .dbf { margin-bottom: 1rem; }
 
 @media print { .dbf-pin, .dbf-panel, .scripture .dbf { display: none !important; } }

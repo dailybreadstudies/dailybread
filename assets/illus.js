@@ -113,12 +113,13 @@
     var card = state.card = el('figure', 'dbi');
     card.setAttribute('aria-label', 'Illustration: ' + x.title);
     card.innerHTML = '<div class="dbi-head"><span>Illustration · ' + esc(x.title) + ' <em>' + esc(x.ref) + '</em></span>' +
-      '<button type="button" class="dbi-close" data-dbi-close aria-label="Close illustration">' + CLOSE + '</button></div>' +
+      '<button type="button" class="dbi-close db-x" data-dbi-close aria-label="Close illustration">' + CLOSE + '</button></div>' +
       '<button type="button" class="dbi-img" data-dbi-zoom aria-label="Enlarge: ' + esc(x.title) + '">' +
         '<img src="' + esc(ROOT + (x.small || x.src)) + '" alt="' + esc(x.alt || x.title) + '"' + (x.width ? ' width="' + x.width + '" height="' + x.height + '"' : '') + '>' +
         '<span class="dbi-hint">' + ENLARGE + 'Enlarge</span></button>' +
       (x.caption ? '<figcaption>' + esc(x.caption) + (x.credit ? ' <span class="dbi-credit">' + esc(x.credit) + '</span>' : '') +
-        (x.links && x.links.length ? '<span class="dbi-links">' + x.links.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</span>' : '') + '</figcaption>' : '');
+        (x.links && x.links.length ? '<span class="dbi-links">' + x.links.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</span>' : '') + '</figcaption>' : '') +
+      '<div class="db-foot"><button type="button" class="db-foot-close" data-dbi-close>Close' + CLOSE + '</button></div>';
     place();
     setPins();
   }

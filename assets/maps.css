@@ -80,19 +80,12 @@ body.dbm-split .dbm-big .dbm-info { display: none; }
 
 /* ── The map plate ── */
 .dbm { font-family: var(--sans); color: var(--ink); line-height: 1.5; text-align: left; text-indent: 0; }
-.scripture .dbm { margin: 1.4rem 0 2rem; font-size: 1rem; }
+.scripture .dbm { margin: 1.4rem 0 1rem; font-size: 1rem; }
 .dbm-head {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.5rem;
   font: 600 0.62rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
 }
 .dbm-head em { font-style: normal; color: var(--muted); letter-spacing: 0.04em; text-transform: none; font-weight: 500; margin-left: 0.4rem; }
-.dbm-close {
-  display: inline-flex; align-items: center; gap: 0.35rem; flex: none; white-space: nowrap;
-  border: 1px solid var(--accent-line); background: var(--surface); border-radius: 999px; padding: 0.35rem 0.7rem;
-  cursor: pointer; color: var(--ink-soft); font: 500 0.6rem/1 var(--sans); letter-spacing: 0; text-transform: none;
-}
-.dbm-close svg { width: 0.6rem; height: 0.6rem; }
-.dbm-close:hover { border-color: var(--accent); color: var(--accent); }
 
 .dbm-frame {
   position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 100%;

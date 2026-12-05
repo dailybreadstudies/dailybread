@@ -161,8 +161,8 @@
     if (window.DBTrees && /(^| )dbt-split( |$)/.test(document.body.className)) { try { window.DBTrees.close(); } catch (e) { /* ignore */ } }
     state.open = id;
     setPins();
-    var root = state.root = el('article', 'dbf', '<div class="dbf-head"><span>Archaeology</span><button type="button" class="dbf-close" data-dbf-close>' +
-      '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2 2 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Close</button></div>' +
+    var root = state.root = el('article', 'dbf', '<div class="dbf-head"><span>Archaeology</span><button type="button" class="dbf-close db-x" data-dbf-close aria-label="Close">' +
+      '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2 2 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>' +
       '<p class="dbf-msg">Loading…</p>');
     root.addEventListener('click', function (e) {
       if (e.target.closest('[data-dbf-close]')) { close(); return; }
@@ -219,8 +219,8 @@
       }
       html += '</div>';
     }
-    html += '<div class="dbf-info"><div class="dbf-head"><span>Archaeology · ' + esc(f.kind || 'Find') + '</span><button type="button" class="dbf-close" data-dbf-close>' +
-      CLOSE + 'Close</button></div>';
+    html += '<div class="dbf-info"><div class="dbf-head"><span>Archaeology · ' + esc(f.kind || 'Find') + '</span><button type="button" class="dbf-close db-x" data-dbf-close aria-label="Close">' +
+      CLOSE + '</button></div>';
     html += '<h3 class="dbf-title">' + esc(f.title) + '</h3>';
     if (f.subtitle) html += '<p class="dbf-sub">' + esc(f.subtitle) + '</p>';
     if (f.verse) html += '<p class="dbf-verse">' + esc(f.verse) + '</p>';
@@ -228,6 +228,7 @@
     html += '<dl class="dbf-facts">' + (f.facts || []).map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
     if (f.links && f.links.length) html += '<p class="dbf-links">' + f.links.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</p>';
     html += compactHTML(f, imgs);
+    html += '<div class="db-foot"><button type="button" class="db-foot-close" data-dbf-close>Close' + CLOSE + '</button></div>';
     html += '</div>';
     root.innerHTML = html;
     root._images = imgs; root._find = f;
@@ -263,7 +264,6 @@
     two += imgs.map(function (im, i) { return ' <span class="dbf-ccap" data-i="' + i + '">' + creditHTML(im) + '</span>'; }).join('');
     if (f.links && f.links.length) two += ' ' + f.links.map(function (l) { return '<a class="dbf-clink" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join(' ');
     if (two.trim()) h += '<p class="dbf-cp">' + two.trim() + '</p>';
-    h += '<div class="dbf-cfoot"><button type="button" class="dbf-cclose" data-dbf-close>Close' + CLOSE + '</button></div>';
     return h + '</div>';
   }
 

@@ -419,10 +419,10 @@
   function buildAtlas(id) {
     var root = el('figure', 'dbm');
     root.setAttribute('aria-label', 'Map');
-    root.innerHTML = '<div class="dbm-head"><span data-dbm-title>Map</span><button type="button" class="dbm-close" data-dbm-close>' +
-      '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2 2 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Close map</button></div>' +
+    root.innerHTML = '<div class="dbm-head"><span data-dbm-title>Map</span><button type="button" class="dbm-close db-x" data-dbm-close aria-label="Close map">' +
+      '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2 2 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>' +
       '<div class="dbm-frame"><div class="dbm-map"></div><div class="dbm-msg">Loading the map…</div></div>' +
-      '<div class="dbm-info"><div class="dbm-keyunder"><div class="dbm-key" data-dbm-key></div></div><div class="dbm-notes"></div></div>';
+      '<div class="dbm-info"><div class="dbm-keyunder"><div class="dbm-key" data-dbm-key></div></div><div class="dbm-notes"></div><div class="db-foot"><button type="button" class="db-foot-close" data-dbm-close>Close<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2 2 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div>';
     var ctx = { id: id, root: root, frame: root.querySelector('.dbm-frame'), map: null, ready: false, queue: [], shown: null, marks: {}, big: false,
       citiesOn: !(window.matchMedia && matchMedia('(max-width: 760px)').matches) };   // phones start without the cities layer
     wireAtlas(ctx);

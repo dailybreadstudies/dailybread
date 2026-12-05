@@ -15,15 +15,11 @@ body:not(.dbm-margin) .dbi-pin { width: 32px; height: 32px; vertical-align: -9px
 body.dbm-margin .dbi-pin { position: absolute; left: -54px; margin: -1px 0 0; }
 
 /* The illustration: beside the verse in the right margin (wide screens), or below it */
-.dbi { margin: 1.2rem 0 1.8rem; font-family: var(--sans); color: var(--ink); text-align: left; text-indent: 0; line-height: 1.5; }
+.dbi { margin: 1.2rem 0 1rem; font-family: var(--sans); color: var(--ink); text-align: left; text-indent: 0; line-height: 1.5; }
 .dbi.dbi-side { position: absolute; top: -4px; margin: 0; z-index: 20; }
 .dbi-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.55rem;
   font: 600 0.62rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .dbi-head em { font-style: normal; font-weight: 400; letter-spacing: 0.04em; text-transform: none; color: var(--muted); margin-left: 0.35rem; font-size: 0.72rem; }
-.dbi-close { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line-strong);
-  border-radius: 13px; background: var(--surface-glass); color: var(--muted); cursor: pointer; }
-.dbi-close svg { width: 10px; height: 10px; }
-.dbi-close:hover { color: var(--accent-deep); border-color: var(--accent-soft); }
 .dbi-img { position: relative; display: block; width: 100%; padding: 6px; border: 0; border-radius: 4px;
   background: #fff; cursor: zoom-in; overflow: hidden; }   /* no frame: the picture's white runs into the card */
 .dbi-img img { display: block; width: 100%; height: auto; }

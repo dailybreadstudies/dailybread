@@ -255,7 +255,7 @@
     closeOthers();
     state.open = id; state.sel = null; state.hidden = {};
     setPins();
-    var root = state.root = el('article', 'dbt', '<div class="dbt-head"><span>Family tree</span><button type="button" class="dbt-close" data-dbt-close>' + CLOSE + 'Close</button></div><p class="dbt-msg">Loading…</p>');
+    var root = state.root = el('article', 'dbt', '<div class="dbt-head"><span>Family tree</span><button type="button" class="dbt-close db-x" data-dbt-close aria-label="Close family tree">' + CLOSE + '</button></div><p class="dbt-msg">Loading…</p>');
     root.addEventListener('click', onTreeClick);
     place();
     return Promise.all([loadTree(id), hebrewNames()]).then(function (res) {
@@ -278,7 +278,7 @@
   }
 
   function fill(root, t) {
-    var html = '<div class="dbt-head"><span>Family tree · ' + esc(t.ref) + '</span><button type="button" class="dbt-close" data-dbt-close>' + CLOSE + 'Close</button></div>';
+    var html = '<div class="dbt-head"><span>Family tree · ' + esc(t.ref) + '</span><button type="button" class="dbt-close db-x" data-dbt-close aria-label="Close family tree">' + CLOSE + '</button></div>';
     html += '<div class="dbt-info"><h3 class="dbt-title">' + esc(t.title) + '</h3>';
     html += (t.intro || []).map(function (p) { return '<p class="dbt-p">' + nm(p) + '</p>'; }).join('') + '</div>';
     if (t.branches) {
@@ -302,6 +302,7 @@
     html += '<div class="dbt-info-end">';                      // below the tree; in the right-hand column on very wide screens
     if (t.countNote) html += '<p class="dbt-note">' + nm(t.countNote) + '</p>';
     if (t.sources) html += '<p class="dbt-sources src-fold"><b>Sources.</b> ' + t.sources + '</p><button type="button" class="src-more" aria-expanded="false">more</button>';
+    html += '<div class="db-foot"><button type="button" class="db-foot-close" data-dbt-close>Close' + CLOSE + '</button></div>';
     html += '</div>';
     root.innerHTML = html;
     var src = root.querySelector('.dbt-sources');                 // no "more" when the sources fit in three lines
