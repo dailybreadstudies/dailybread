@@ -191,7 +191,7 @@
     // split the title into its wrapped lines
     var words = m.getAttribute('data-t').split(/\s+/);
     m.style.marginTop = '0';
-    m.innerHTML = words.map(function (w) { return '<span>' + w + '</span>'; }).join(' ');
+    m.innerHTML = words.map(function (w) { return '<span style="white-space:nowrap">' + w + '</span>'; }).join(' ');   // nowrap: a hyphenated name (Bar-Timai) must not break inside its word, or two lines are measured as one
     var rows = [];
     [].forEach.call(m.children, function (sp) {
       var top = sp.offsetTop, row = rows[rows.length - 1];

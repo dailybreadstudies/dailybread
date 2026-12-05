@@ -506,7 +506,8 @@ html.orig-off .blessing .hebrew-blessing { display: none; }
 
 .verse-num {
   font-size: 0.7em; vertical-align: super; line-height: 0;
-  color: var(--accent-soft);   /* same colour as the footnote markers (b, c …) */
+  color: var(--verse);
+  color: color-mix(in srgb, var(--verse) 66%, transparent);   /* 66% tone: grey, a step back from the Bible text */
   font-weight: 400; margin-inline-end: 0.3em; font-family: var(--sans); text-indent: 0;
 }
 @media (max-width: 700px) { .verse-num { position: relative; top: 0.05em; } }   /* phones: sit a touch lower against the line */
