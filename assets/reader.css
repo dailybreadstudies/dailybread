@@ -1017,6 +1017,14 @@ html:not(.kids) .tb-logo:hover { color: var(--done); }
 .pg-h span { font-weight: 400; letter-spacing: 0.04em; text-transform: none; color: var(--muted); margin-inline-start: 0.4em; }
 #progress-page .pr-sections, #progress-page .pr-missed, #progress-page .pr-days, #progress-page .pr-skip { font-family: var(--sans); font-size: 0.86rem; }
 #progress-page .pr-days { max-height: none; }
+/* Day by day: four rows showing, the rest faded behind "more" (reader.js; .src-more opens it), as in the footer */
+#progress-page .pr-days-fold { position: relative; max-height: calc(4 * (1.4em + 8px) + 3 * 2px); overflow: hidden; }
+#progress-page .pr-days-fold .pr-day { line-height: 1.4; }
+#progress-page .pr-days-fold::after { content: ''; position: absolute; inset-inline-start: 0; inset-inline-end: 0; bottom: 0; height: calc(1.4em + 8px);
+  background: linear-gradient(to bottom, transparent, var(--paper)); pointer-events: none; }
+#progress-page .pr-days-fold.is-open { max-height: none; }
+#progress-page .pr-days-fold.is-open::after, #progress-page .pr-days-fold.is-short::after { display: none; }
+#progress-page .pr-days-more { font-size: 0.78rem; margin-top: 0.4rem; }
 .pg-note { font: 400 0.86rem/1.6 var(--sans); color: var(--muted); margin: 0; }
 .pg-privacy { margin-top: 2.8rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-size: 0.78rem; }
 .pg-clear { margin: 0.6rem 0 0; font: 400 0.78rem var(--sans); }

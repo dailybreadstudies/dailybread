@@ -2336,16 +2336,24 @@
         ' <span>· Count every reading since the study year began on ' + longDate(PLAN_START) + (extra ? ' (' + extra + ' more to catch up)' : '') + '.</span></p>';
     }
 
-    html += '<h2 class="pg-h">Day by day</h2><ol class="pr-days">' + days.slice().reverse().map(function (d) {
+    // Day by day: four rows showing, the rest faded behind "more", as in the footer (stays open while the page redraws)
+    var daysOpen = box.getAttribute('data-days-open') === '1';
+    html += '<h2 class="pg-h">Day by day</h2><ol class="pr-days pr-days-fold' + (daysOpen ? ' is-open' : '') + '">' + days.slice().reverse().map(function (d) {
       return '<li><a class="pr-day" href="./?d=' + d + '"><span class="pr-d-date">' + weekdayDate(d) + '</span><span class="pr-dots">' +
         plan[d].map(function (x, i) {
           if (!counts(d, x) && !isRead(d, i + 1)) return '';   // optional reading before the track was turned on
           var cls = isRead(d, i + 1) ? 'on' : (d < today ? 'miss' : '');
           return '<span class="pr-dot ' + cls + '" title="' + escapeAttr(x[0] + ': ' + refLabel(x[1])) + '"></span>';
         }).join('') + '</span></a></li>';
-    }).join('') + '</ol>';
+    }).join('') + '</ol><button type="button" class="src-more pr-days-more" aria-expanded="' + daysOpen + '">' + (daysOpen ? 'less' : 'more') + '</button>';
     html += bibleProgressHtml();
     box.innerHTML = html + privacyNote(true);
+    var fold = box.querySelector('.pr-days-fold');
+    if (fold && !daysOpen) requestAnimationFrame(function () {   // no "more" when four rows hold every day
+      var short = fold.scrollHeight <= fold.clientHeight + 2;
+      fold.classList.toggle('is-short', short);
+      fold.nextElementSibling.hidden = short;
+    });
   }
   // ── How much of the Bible has been read ─────────────────────
   // Every reading marked complete counts its verses (each passage once, however often it is read).
@@ -3110,6 +3118,10 @@
     p.classList.toggle('is-open', open);
     b.setAttribute('aria-expanded', String(open));
     b.textContent = open ? 'less' : 'more';
+    if (b.classList.contains('pr-days-more')) {   // Progress page: remember it through redraws
+      var pp = document.getElementById('progress-page');
+      if (pp) pp.setAttribute('data-days-open', open ? '1' : '0');
+    }
   });
 
   // Copy the day's readings ("Genesis 18:1-14; Joshua 21; Psalm 20; Matthew 16") from the button beside the last one
