@@ -1078,7 +1078,7 @@ html.no-verses .scripture .verse-num { font-size: 0; margin: 0; }
 .hist-text:last-child { margin-bottom: 0; }
 
 /* ── Progress: the whole Bible (circle, sections, books) ──
-   Section colours checked for colour-blind separation (Light/Sepia and Dark sets); every colour also has its name beside it. */
+   Every section colour also has its name beside it. */
 :root { --bb0: #9e2f33; --bb1: #14305a; --bb2: #946a33; --bb3: #1b72ad; }   /* alternating warm/cool from the brand blue: Torah deep red, Prophets navy, Writings Jerusalem stone, Apostles blue */
 :root[data-theme="dark"] { --bb0: #d2605f; --bb1: #5b86cf; --bb2: #c49a5f; --bb3: #6dbbec; }
 @media (prefers-color-scheme: dark) {
