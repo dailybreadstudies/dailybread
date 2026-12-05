@@ -3180,6 +3180,8 @@
         var byDate = {};
         (data.items || []).forEach(function (ev) {
           var d = String(ev.date).slice(0, 10);
+          if (ev.title) ev.title = niceTitle(ev.title);   // site spellings (Hanukkah, Beresheet) from the start
+          if (ev.memo) ev.memo = niceTitle(ev.memo);
           (byDate[d] = byDate[d] || []).push(ev);
         });
         return byDate;
@@ -3192,8 +3194,8 @@
     return hebcalMonth(+iso.slice(0, 4), +iso.slice(5, 7)).then(function (m) { return m ? (m[iso] || []) : null; });
   }
 
-  function niceTitle(t) {           // Hebcal spells it Bereshit; this site uses Beresheet
-    return String(t).replace(/\bBereshit\b/g, 'Beresheet');
+  function niceTitle(t) {           // Hebcal spells it Bereshit and Chanukah; this site uses Beresheet and Hanukkah
+    return String(t).replace(/\bBereshit\b/g, 'Beresheet').replace(/\bC?hanu?kk?ah\b/gi, 'Hanukkah');
   }
 
   // ── Shabbat times by location ────────────────────────────────

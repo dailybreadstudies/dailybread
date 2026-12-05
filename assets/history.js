@@ -76,7 +76,7 @@
     { name: 'Second day of Yom Tov', aliases: ['Yom Tov Sheni'], diasporaOnly: true, test: function (i, o) {
       if (o.israel) return false;
       return isDate(i, 16, 'Tishri') || isDate(i, 23, 'Tishri') || isDate(i, 16, 'Nisan') || isDate(i, 22, 'Nisan') || isDate(i, 7, 'Sivan'); } },
-    { name: 'Chanukah', aliases: ['Hanukkah', 'First day of Chanukah'], hebcal: 'Chanukah', test: function (i) { return isDate(i, 25, 'Kislev'); } },
+    { name: 'Hanukkah', aliases: ['Chanukah', 'First day of Hanukkah', 'First day of Chanukah'], hebcal: 'Hanukkah', test: function (i) { return isDate(i, 25, 'Kislev'); } },
     { name: 'Fast of Tevet', aliases: ['Asara BTevet', "Asara B'Tevet", 'Tenth of Tevet'], hebcal: 'Asara B', test: function (i) { return isDate(i, 10, 'Tevet'); } },
     { name: 'Tu BiShvat', aliases: ['Tu Bishvat', "Tu B'Shvat"], hebcal: 'Tu BiShvat', test: function (i) { return isDate(i, 15, 'Shevat'); } },
     { name: 'Shabbat Shirah', hebcal: 'Shabbat Shirah', needsParsha: true, test: function (i, o) {
