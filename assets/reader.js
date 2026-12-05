@@ -2493,6 +2493,7 @@
     // Each book as a bar as long as the book itself (the longest book fills the line); folded away until opened
     var started = 0;
     t.sections.forEach(function (sec) { sec.books.forEach(function (b) { if (b.versesRead) started++; }); });
+    html += shelvesHtml();   // On the shelf, then By book
     html += '<h2 class="pg-h">By book</h2>' +
       '<p class="pg-blurb">' + (KIDS ? 'From Mark, the shortest, to Genesis, the longest, each bar is drawn to the length of its book ' :
         'From Obadiah’s single chapter to the hundred and fifty Psalms, each bar is drawn to the length of its book ') +
@@ -2510,7 +2511,6 @@
               '<span class="bb-bpct' + (b.wordsRead ? '' : ' is-zero') + '">' + pctText(b.wordsRead, b.words) + '</span></div>';
           }).join('') + '</div>';
       }).join('') + (KIDS ? kidsExtraHtml() : '') + '</div></details>';
-    html += shelvesHtml();
     // Earlier Daily Bread years, kept when a new year begins
     var past = Object.keys(progress.archive).sort().reverse();
     if (past.length) {
