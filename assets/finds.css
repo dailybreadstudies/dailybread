@@ -129,7 +129,6 @@ body.dbf-split .dbf-photos.dbf-boxed .dbf-hint { top: auto; left: auto; }
 .dbf.dbf-inline .dbf-compact { display: block; }
 .dbf.dbf-inline .dbf-info > :not(.dbf-head):not(.dbf-compact),
 .dbf.dbf-inline figcaption { display: none; }
-.dbf.dbf-inline .dbf-frame { aspect-ratio: 4 / 3; }
 .dbf.dbf-inline .dbf-frame img { object-position: var(--dbf-focus, 50% 40%); }
 .dbf.dbf-inline .dbf-photos + .dbf-info { margin-top: 0.8rem; }
 .dbf-compact .dbf-title { font: 700 1.1rem/1.4 var(--serif); margin: 0 0 0.2rem; }
@@ -139,6 +138,10 @@ body.dbf-split .dbf-photos.dbf-boxed .dbf-hint { top: auto; left: auto; }
 .dbf-cp b { font-weight: 600; color: var(--ink); }
 .dbf-cp a { color: inherit; text-underline-offset: 2px; }
 .dbf-cp a.dbf-clink { color: var(--accent); font-weight: 600; white-space: nowrap; }
-.dbf-cfoot { display: flex; justify-content: flex-end; margin-top: 0.9rem; padding-top: 0.7rem; border-top: 1px solid var(--rule); }
+.dbf-compact .dbf-cp:last-of-type { margin-bottom: 0; }
+/* the closing rule: as much air above it as under the subtitle; the Close pill sits on the line at the right,
+   with a little space either side of it before the line runs on to the left margin */
+.dbf-cfoot { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; transform: translateY(-0.4rem); margin-bottom: -0.4rem; }
+.dbf-cfoot::before { content: ""; flex: 1; border-top: 1px solid var(--rule); }
 
 @media print { .dbf-pin, .dbf-panel, .scripture .dbf { display: none !important; } }
