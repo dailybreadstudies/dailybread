@@ -1047,8 +1047,7 @@ html.justify .scripture .vo-para[lang="he"], html.justify .scripture .vo-para[la
    Not used with the original text under each verse, which has its own verse-by-verse layout. */
 html:is(.lay-indent, .lay-verses) .scripture :is(p.p, p.m, p.pmo, p.pi1, p.pc) { margin-bottom: 0; }
 html:is(.lay-indent, .lay-verses) .scripture p:not(.q1, .q2, .qr, .li1, .li2, .qa):has(+ :is(.q1, .q2, .qr, .li1, .li2, .qa, .stanza)) { margin-bottom: 1.05rem; }
-html.lay-indent .scripture p.p { text-indent: 1.6em; }
-html.lay-indent .scripture p.p:is(:first-child, .poetry-end + p, .d + p, .stanza + p, :has(> .msub)) { text-indent: 0; }   /* not after a section title */
+html.lay-indent .scripture p.p { text-indent: 1.6em; }   /* every paragraph, including the first after a section title */
 html:is(.lay-indent, .lay-verses) .orig-only .vo-para { margin-top: 0 !important; margin-bottom: 0 !important; }
 html.lay-indent .orig-only .vo-para { text-indent: 1.6em; }
 html.lay-indent .orig-only .vo-para:first-child, html.lay-indent .orig-only .vo-label + .vo-para { text-indent: 0; }
