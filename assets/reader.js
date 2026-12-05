@@ -3267,7 +3267,7 @@
     return shabbatCache[key];
   }
 
-  // mevarchim (Shabbat Mevarchim, "… Molad Tevet: …") is not shown as Hebcal gives it; Today says it in its own words (mevarchimLine)
+  // mevarchim (Shabbat Mevarchim, "… Molad Tevet: …") is not shown as Hebcal gives it; Today says it in its own words, inline (mevarchimLine)
   var CATEGORY_SKIP = { hebdate: 1, parashat: 1, mevarchim: 1 };
   var WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbat'];
   // "This Shabbat, special prayers are said in synagogue asking for God's blessing on the new month of Tevet,
@@ -3424,10 +3424,11 @@
       // Shabbat/havdalah times run on in the same paragraph as the last Today line (no line break)
       var shabbatSpan = '<span class="shabbat-line" id="shabbat-line" hidden></span>';
       var lastP = html.lastIndexOf('</p>');
-      html = lastP >= 0 ? html.slice(0, lastP) + ' ' + shabbatSpan + html.slice(lastP)
-        : '<p>' + shabbatSpan + '</p>';
-      if (mevarchim) html += heUI ? (mevarchim.he ? '<p><span class="today-title">' + escapeAttr(mevarchim.he) + '</span>.</p>' : '')
-        : '<p class="mevarchim-line" data-month="' + escapeAttr(mevarchim.month) + '" hidden></p>';
+      // Shabbat Mevarchim runs on in the same paragraph too, before the Shabbat times
+      var mevSpan = !mevarchim ? '' : heUI ? (mevarchim.he ? '<span class="today-title">' + escapeAttr(mevarchim.he) + '</span>. ' : '')
+        : '<span class="mevarchim-line" data-month="' + escapeAttr(mevarchim.month) + '" hidden></span> ';
+      html = lastP >= 0 ? html.slice(0, lastP) + ' ' + mevSpan + shabbatSpan + html.slice(lastP)
+        : '<p>' + mevSpan + shabbatSpan + '</p>';
       // Shabbat / Yom Tov: how the Haftarah and the Apostles reading connect (day file "about"), then any note
       if (day.about && day.about.length && !heUI) {
         html += day.about.map(function (para) { return '<p class="today-about">' + richText(para) + '</p>'; }).join('');
