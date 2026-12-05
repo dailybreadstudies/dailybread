@@ -3267,8 +3267,31 @@
     return shabbatCache[key];
   }
 
-  // mevarchim: "Mevarchim Chodesh Tevet … Molad Tevet: …" (Shabbat Mevarchim announcement) is kept off Today for now
+  // mevarchim (Shabbat Mevarchim, "… Molad Tevet: …") is not shown as Hebcal gives it; Today says it in its own words (mevarchimLine)
   var CATEGORY_SKIP = { hebdate: 1, parashat: 1, mevarchim: 1 };
+  var WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbat'];
+  // "This Shabbat, special prayers are said in synagogue asking for God's blessing on the new month of Tevet,
+  //  which starts next week with Rosh Chodesh on Thursday and Friday." Days from Hebcal's own Rosh Chodesh entries.
+  function mevarchimLine(iso, month) {
+    var d = new Date(iso + 'T12:00:00'), nx = new Date(d); nx.setDate(nx.getDate() + 8);
+    var months = [hebcalMonth(d.getFullYear(), d.getMonth() + 1)];
+    if (nx.getMonth() !== d.getMonth()) months.push(hebcalMonth(nx.getFullYear(), nx.getMonth() + 1));
+    return Promise.all(months).then(function (maps) {
+      var days = [];
+      for (var k = 1; k <= 8; k++) {
+        var t = new Date(d); t.setDate(t.getDate() + k);
+        var key = isoOf(t.getFullYear(), t.getMonth() + 1, t.getDate());
+        maps.forEach(function (m) {
+          ((m && m[key]) || []).forEach(function (ev) {
+            if (ev.category === 'roshchodesh' && niceTitle(ev.title) === 'Rosh Chodesh ' + month && days.indexOf(WEEKDAYS_EN[t.getDay()]) < 0) days.push(WEEKDAYS_EN[t.getDay()]);
+          });
+        });
+      }
+      if (!days.length) return null;   // cannot be sure of the day: say nothing
+      return 'This Shabbat, special prayers are said in synagogue asking for God\u2019s blessing on the new month of ' + month +
+        ', which starts next week ' + (days.length > 1 ? 'with Rosh Chodesh on ' + days.join(' and ') : 'on ' + days[0]) + '.';
+    });
+  }
 
   // ── Special days beside the weekday: "Monday, Rosh Chodesh Day 2" (tap for Hebcal's explanation) ──
   var dayEvents = [];
@@ -3327,8 +3350,13 @@
         for (var k = 0; k < notes.length; k++) if (notes[k].hebcal && t.indexOf(notes[k].hebcal) === 0) return notes[k];
         return null;
       }
-      var items = [];
+      var items = [], mevarchim = null;
       (events || []).forEach(function (ev) {
+        if (ev.category === 'mevarchim' && isShabbat) {
+          var mm = String(ev.title).match(/^Mevarchim Chodesh\s+(.+)$/);
+          if (mm) mevarchim = { month: mm[1], he: ev.hebrew || '' };   // own paragraph after the Shabbat times
+          return;
+        }
         if (CATEGORY_SKIP[ev.category] && !(isShabbat && ev.category === 'parashat')) return;
         items.push({ title: niceTitle(ev.title), he: ev.hebrew || '', memo: ev.memo || '', parasha: ev.category === 'parashat' });
       });
@@ -3398,11 +3426,19 @@
       var lastP = html.lastIndexOf('</p>');
       html = lastP >= 0 ? html.slice(0, lastP) + ' ' + shabbatSpan + html.slice(lastP)
         : '<p>' + shabbatSpan + '</p>';
+      if (mevarchim) html += heUI ? (mevarchim.he ? '<p><span class="today-title">' + escapeAttr(mevarchim.he) + '</span>.</p>' : '')
+        : '<p class="mevarchim-line" data-month="' + escapeAttr(mevarchim.month) + '" hidden></p>';
       // Shabbat / Yom Tov: how the Haftarah and the Apostles reading connect (day file "about"), then any note
       if (day.about && day.about.length && !heUI) {
         html += day.about.map(function (para) { return '<p class="today-about">' + richText(para) + '</p>'; }).join('');
       }
       box.innerHTML = html;
+      Array.prototype.forEach.call(box.querySelectorAll('.mevarchim-line'), function (p) {
+        mevarchimLine(day.date, p.getAttribute('data-month')).then(function (text) {
+          if (!text || !document.body.contains(p)) return;
+          p.textContent = text; p.hidden = false;
+        });
+      });
       applyDivineName(box);
       box.hidden = !items.length && !(day.about && day.about.length && !heUI);
       drawShabbat(day.date);
