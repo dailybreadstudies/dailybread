@@ -139,6 +139,8 @@ body.dbf-split .dbf-photos.dbf-boxed .dbf-hint { top: auto; left: auto; }
 .dbf .dbf-cp { font: 400 0.74rem/1.7 var(--sans); color: color-mix(in srgb, var(--ink) 80%, transparent); margin: 0 0 0.6rem; text-indent: 0; }
 .dbf-cp b { font-weight: 600; }
 .dbf-cp a { color: inherit; text-underline-offset: 2px; }
+.dbf-cp a.dbf-plain { text-decoration: none; }
+.dbf-cp a.dbf-plain:hover { text-decoration: underline; }
 .dbf-cp a.dbf-clink { color: var(--accent); font-weight: 600; white-space: nowrap; }
 .dbf-compact .dbf-cp:last-of-type { margin-bottom: 0; }
 /* the closing rule: as much air above it as under the subtitle; "Close ×" at the right as a brown link whose

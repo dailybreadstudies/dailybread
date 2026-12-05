@@ -246,9 +246,10 @@
      card takes far less room — caption, credit, verses and description in one; the key facts in the other. */
   function stop(t) { return /[.!?…”’)]$/.test(t) ? t : t + '.'; }
   function creditHTML(im) {
-    var lic = im.licence ? (licenceURL(im.licence) ? '<a href="' + esc(licenceURL(im.licence)) + '" target="_blank" rel="noopener license">' + esc(im.licence) + '</a>' : esc(im.licence)) : '';
-    var who = im.credit ? 'Photo: <bdi>' + esc(im.credit) + '</bdi>, via Wikimedia Commons' : 'Photo: Wikimedia Commons';
-    return '<a href="' + esc(im.page) + '" target="_blank" rel="noopener">' + who + '</a>' + (lic ? ' (' + lic + ')' : '') + '.';
+    // only the name and source are underlined; the licence stays a link (CC asks for one) but without the line
+    var lic = im.licence ? (licenceURL(im.licence) ? '<a class="dbf-plain" href="' + esc(licenceURL(im.licence)) + '" target="_blank" rel="noopener license">' + esc(im.licence) + '</a>' : esc(im.licence)) : '';
+    var who = im.credit ? '<bdi>' + esc(im.credit) + '</bdi>, via Wikimedia Commons' : 'Wikimedia Commons';
+    return 'Photo: <a href="' + esc(im.page) + '" target="_blank" rel="noopener">' + who + '</a>' + (lic ? ' (' + lic + ')' : '') + '.';
   }
   function compactHTML(f, imgs) {
     var h = '<div class="dbf-compact">';
