@@ -572,7 +572,7 @@
   function menuHtml() {
     return LANGS.map(function (l) {
       return '<button type="button" role="menuitemradio" data-lang="' + l[0] + '" aria-checked="' + (lang === l[0]) + '"' +
-        (l[0] === 'he' ? ' lang="he" dir="rtl"' : '') + '>' + l[1] + '</button>';
+        (l[0] === 'he' ? ' lang="he"' : '') + '>' + l[1] + '</button>';
     }).join('');
   }
   // The globe with the language's initials and its menu: in the top bar, and at the foot of Reading settings
