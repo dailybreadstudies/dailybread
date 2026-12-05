@@ -45,6 +45,9 @@
     'Traditional Blessings': 'Traditionella välsignelser',
     'Torah studies (all Scripture included) is of even higher importance than prayer and should be done daily. Since it is a commandment (see Dt. 6:6–7) and a spiritual undertaking, it is customary in Israel to first pray and bless God before reading. These blessings are considered to cover all Scripture reading and studies for the rest of the day.':
       'Torastudier (hela Skriften inkluderad) är till och med viktigare än bön och bör göras varje dag. Eftersom det är ett bud och en andlig gärning att studera Skriften (se 5 Mos. 6:6–7) är det sed i Israel att först be och välsigna Gud innan man läser. Dessa välsignelser anses gälla för all skriftläsning och alla studier under resten av dagen.',
+    'Maftir means “concluding.” It is a closing reading from the Torah, often a special passage for Shabbat, a feast or another special day.':
+      'Maftir betyder ”avslutande”. Det är en avslutande läsning ur Toran, ofta ett särskilt avsnitt för sabbaten, en högtid eller en annan särskild dag.',
+    'About Maftir': 'Om maftir',
     'The Apostle Shaul (Paul) writes, “Then what advantage has the Jew? Or what is the benefit of circumcision? Great in every respect. First of all, that they were entrusted with the oracles of God” (Rom. 3:1–2). Jews therefore pray this blessing.':
       'Aposteln Shaul (Paulus) skriver: ”Vilket företräde har då juden, eller vilken nytta har omskärelsen? Ett stort företräde på allt sätt. Först och främst att Guds ord har anförtrotts åt dem” (Rom. 3:1–2). Judar ber därför denna välsignelse.',
     'Translation Notes': 'Översättningsnoter', '← Previous': '← Föregående', 'Next →': 'Nästa →',
@@ -339,6 +342,9 @@
     'Traditional Blessings': 'ברכות', 'Blessings': 'ברכות',
     'Torah studies (all Scripture included) is of even higher importance than prayer and should be done daily. Since it is a commandment (see Dt. 6:6–7) and a spiritual undertaking, it is customary in Israel to first pray and bless God before reading. These blessings are considered to cover all Scripture reading and studies for the rest of the day.':
       'ללימוד התורה (כל הכתובים בכלל זה) יש חשיבות גדולה יותר אפילו מזו של התפילה, ויש ללמוד מדי יום. הואיל וזוהי מצווה (ראה דברים ו 6–7) ועבודה רוחנית, נהוג בישראל להתפלל ולברך את ה׳ לפני הקריאה. ברכות אלה מתייחסות לכל הקריאה והלימוד בכתובים במשך היום כולו.',
+    'Maftir means “concluding.” It is a closing reading from the Torah, often a special passage for Shabbat, a feast or another special day.':
+      'מפטיר פירושו ״המסיים״. זוהי קריאה מסיימת מן התורה, לרוב קטע מיוחד לשבת, לחג או ליום מיוחד אחר.',
+    'About Maftir': 'על המפטיר',
     'The Apostle Shaul (Paul) writes, “Then what advantage has the Jew? Or what is the benefit of circumcision? Great in every respect. First of all, that they were entrusted with the oracles of God” (Rom. 3:1–2). Jews therefore pray this blessing.':
       'שאול השליח כותב: ״אם כן, מה יתרונו של היהודי או מה התועלת אשר במילה? הרבה, על כל פנים; ראשית כל, בידיהם הופקדו דברי אלוהים״ (אל הרומים ג 1–2). משום כך מתפללים היהודים ברכה זו.',
     'Translation Notes': 'הערות תרגום', '← Previous': '→ הקודם', 'Next →': 'הבא ←',

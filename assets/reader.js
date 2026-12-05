@@ -1761,7 +1761,9 @@
           '<button type="button" class="dp-check" data-read="' + (i + 1) + '" aria-pressed="false" aria-label="Mark ' + p.label + ' complete">' +
           '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' +
           '<a class="dp-row" href="#' + (i + 1) + '" data-n="' + (i + 1) + '">' +
-          '<span class="dp-label">' + p.label + '</span><span class="dp-ref"' + (i === refs.length - 1 ? ' style="grid-row:' + (i + 1) + ';grid-column:3;padding-inline-end:34px"' : '') + '>' + displayRef(r) + '</span></a>' +
+          '<span class="dp-label">' + p.label + '</span><span class="dp-ref"' + (i === refs.length - 1 ? ' style="grid-row:' + (i + 1) + ';grid-column:3;padding-inline-end:34px"' : '') + '>' + displayRef(r) +
+          (p.label === 'Maftir' ? '<button type="button" class="info-btn" data-info="maftir" aria-label="About Maftir" aria-expanded="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg></button>' : '') +
+          '</span></a>' +
           (i === refs.length - 1 ? '<button type="button" class="dp-copy" style="grid-row:' + (i + 1) + '" title="Copy the day’s readings" aria-label="Copy all of today’s Scripture readings">' +
             '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
             '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg></button>' : '') + '</li>';
@@ -2741,13 +2743,14 @@
     if (jump) openReading(jump.getAttribute('data-day'), +jump.getAttribute('data-n') || 0);
   });
 
-  // Information bubbles (ⓘ) beside the prayer line and the Jewish blessing
+  // Information bubbles (ⓘ) beside the prayer line, the Jewish blessing and Maftir in the day's readings
   var INFO_TEXT = {
     pray: 'Torah studies (all Scripture included) is of even higher importance than prayer and should be done daily. ' +
       'Since it is a commandment (see Dt. 6:6–7) and a spiritual undertaking, it is customary in Israel to first pray and ' +
       'bless God before reading. These blessings are considered to cover all Scripture reading and studies for the rest of the day.',
     jewish: 'The Apostle Shaul (Paul) writes, “Then what advantage has the Jew? Or what is the benefit of circumcision? ' +
-      'Great in every respect. First of all, that they were entrusted with the oracles of God” (Rom. 3:1–2). Jews therefore pray this blessing.'
+      'Great in every respect. First of all, that they were entrusted with the oracles of God” (Rom. 3:1–2). Jews therefore pray this blessing.',
+    maftir: 'Maftir means “concluding.” It is a closing reading from the Torah, often a special passage for Shabbat, a feast or another special day.'
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.info-btn');
@@ -2806,7 +2809,7 @@
     var go = e.target.closest('[data-go]');
     if (go) { goTo(+go.getAttribute('data-go')); return; }
     var link = e.target.closest('.day-plan a.dp-row');
-    if (link) { e.preventDefault(); goTo(+link.getAttribute('href').slice(1)); return; }
+    if (link && !e.target.closest('.info-btn')) { e.preventDefault(); goTo(+link.getAttribute('href').slice(1)); return; }
     var back = e.target.closest('.fn-label');
     if (back) {
       e.preventDefault();

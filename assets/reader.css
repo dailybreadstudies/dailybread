@@ -444,6 +444,7 @@ html.orig-off .blessing .hebrew-blessing { display: none; }
 .blessing-jewish { margin-inline-start: 1.6rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--rule); }
 .blessing-who { margin: 0 0 0.4rem; font: 600 0.72rem/1.4 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-soft); }
 .blessing-who .info-btn { vertical-align: -3px; }
+.dp-ref .info-btn { vertical-align: -1px; margin-inline-start: 4px; }
 .blessings-divider { border: none; border-top: 1px solid var(--rule); margin: 2.5rem auto; max-width: 180px; }
 
 /* ── Portion heading ── */
