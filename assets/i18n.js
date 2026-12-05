@@ -461,6 +461,13 @@
       el.setAttribute('data-he', '');
       el.innerHTML = 'פרשת <span class="parsha-name">' + (HE_PARASHA[name] || name) + '</span>';
     });
+    // the reading's subtitle: "הקריאה השביעית בפרשת וישב" (the Hebrew name only, no gloss)
+    all(base, '.sr-parsha:not([data-he])').forEach(function (el) {
+      var name = el.getAttribute('data-name'), what = el.parentNode.querySelector('.sr-what');
+      el.setAttribute('data-he', '');
+      if (what) what.textContent = what.textContent.replace(/ בפרשת השבוע$/, ' בפרשת');
+      el.textContent = HE_PARASHA[name] || name;
+    });
     all(base, '.division-label:not([data-he])').forEach(function (el) {
       var t = el.firstChild;
       if (t && t.nodeType === 3 && HE_LABEL[t.nodeValue.trim()]) { t.nodeValue = HE_LABEL[t.nodeValue.trim()] + ' '; el.setAttribute('data-he', ''); }

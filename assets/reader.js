@@ -1822,7 +1822,10 @@
       html += '<h2 class="chapter-head">' + displayRef(r) + '</h2>';
       var sub = p.title || passage.titles.join(' &middot; ');
       if (p.reading && READING_ORDINALS[p.reading]) {      // "… · Fourth reading from the Torah Portion" (the section titles first)
-        sub = (sub ? sub + ' &middot; ' : '') + '<span class="sub-reading">' + READING_ORDINALS[p.reading] + ' reading from the Torah Portion</span>';
+        // … and the portion by name: "Seventh reading from the Torah Portion Vayeshev (He Settled)"
+        var pn = day.parsha && day.parsha.name ? ' <span class="sr-parsha" data-name="' + escapeAttr(day.parsha.name) + '">' + day.parsha.name +
+          (day.parsha.meaning ? ' (<span class="sr-mean">' + day.parsha.meaning + '</span>)' : '') + '</span>' : '';
+        sub = (sub ? sub + ' &middot; ' : '') + '<span class="sub-reading"><span class="sr-what">' + READING_ORDINALS[p.reading] + ' reading from the Torah Portion</span>' + pn + '</span>';
       }
       if (sub) html += '<p class="chapter-sub">' + sub + '</p>';
       html += scriptureDiv(passage) + passage.html + '</div>';
