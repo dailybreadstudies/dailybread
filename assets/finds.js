@@ -262,7 +262,7 @@
     two += imgs.map(function (im, i) { return ' <span class="dbf-ccap" data-i="' + i + '">' + creditHTML(im) + '</span>'; }).join('');
     if (f.links && f.links.length) two += ' ' + f.links.map(function (l) { return '<a class="dbf-clink" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join(' ');
     if (two.trim()) h += '<p class="dbf-cp">' + two.trim() + '</p>';
-    h += '<div class="dbf-cfoot"><button type="button" class="dbf-close" data-dbf-close>' + CLOSE + 'Close</button></div>';
+    h += '<div class="dbf-cfoot"><button type="button" class="dbf-cclose" data-dbf-close>Close' + CLOSE + '</button></div>';
     return h + '</div>';
   }
 

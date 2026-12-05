@@ -130,18 +130,26 @@ body.dbf-split .dbf-photos.dbf-boxed .dbf-hint { top: auto; left: auto; }
 .dbf.dbf-inline .dbf-info > :not(.dbf-head):not(.dbf-compact),
 .dbf.dbf-inline figcaption { display: none; }
 .dbf.dbf-inline .dbf-frame img { object-position: var(--dbf-focus, 50% 40%); }
+.dbf.dbf-inline .dbf-frame { aspect-ratio: 4 / 3; }
 .dbf.dbf-inline .dbf-photos + .dbf-info { margin-top: 0.8rem; }
 .dbf-compact .dbf-title { font: 700 1.1rem/1.4 var(--serif); margin: 0 0 0.2rem; }
 @media (max-width: 700px) { .dbf-compact .dbf-title { font-size: 1.04rem; } }   /* same size as the Bible text */
 .dbf-csub { font: 600 0.62rem/1.4 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0 0 0.75rem; }
-.dbf .dbf-cp { font: 400 0.76rem/1.6 var(--sans); color: var(--ink-soft); margin: 0 0 0.6rem; text-indent: 0; }
-.dbf-cp b { font-weight: 600; color: var(--ink); }
+/* same size and leading as the copyright lines in the reader's footer; the ink at about 80% */
+.dbf .dbf-cp { font: 400 0.74rem/1.7 var(--sans); color: color-mix(in srgb, var(--ink) 80%, transparent); margin: 0 0 0.6rem; text-indent: 0; }
+.dbf-cp b { font-weight: 600; }
 .dbf-cp a { color: inherit; text-underline-offset: 2px; }
 .dbf-cp a.dbf-clink { color: var(--accent); font-weight: 600; white-space: nowrap; }
 .dbf-compact .dbf-cp:last-of-type { margin-bottom: 0; }
-/* the closing rule: as much air above it as under the subtitle; the Close pill sits on the line at the right,
-   with a little space either side of it before the line runs on to the left margin */
-.dbf-cfoot { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; transform: translateY(-0.4rem); margin-bottom: -0.4rem; }
-.dbf-cfoot::before { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+/* the closing rule: as much air above it as under the subtitle; "Close ×" at the right as a brown link whose
+   underline runs on the same line as the rule */
+.dbf-cfoot { display: flex; align-items: flex-end; gap: 0.6rem; margin-top: 0.75rem; }
+.dbf-cfoot::before { content: ""; flex: 1; border-bottom: 1px solid var(--rule); }
+.dbf-cfoot .dbf-cclose { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0 0 1px; border: 0; border-bottom: 1px solid currentColor;
+  background: none; border-radius: 0; cursor: pointer; color: var(--accent); font: 600 0.74rem/1.2 var(--sans); }
+.dbf-cfoot .dbf-cclose svg { width: 0.55rem; height: 0.55rem; }
+.dbf-cfoot .dbf-cclose:hover { color: var(--accent-deep); }
+/* the Bible text picks up soon after the card */
+.scripture .dbf.dbf-inline { margin-bottom: 1rem; }
 
 @media print { .dbf-pin, .dbf-panel, .scripture .dbf { display: none !important; } }
