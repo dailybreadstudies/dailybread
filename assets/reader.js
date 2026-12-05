@@ -77,7 +77,7 @@
 
   // Which page this is: 'today' (index.html) or 'progress' (progress.html)
   var PAGE = document.body.getAttribute('data-page') || 'today';
-  var settings = { size: 1, font: 'serif', theme: 'system', divineName: 'lord', messianic: true, hebrewNames: false, location: null, original: 'off', cantillation: false, blessingsOpen: false, justify: true, verseNumbers: true, apostlesTwice: false, apostlesSince: null, ntOrig: 'grc', heNT: 'delitzsch', otOrig: 'he', showOG: false, marginTitles: true, version: 'bsb', heDivine: 'pointed', heFont: '', heVerseNums: 'letters' };
+  var settings = { size: 1, font: 'serif', theme: 'system', divineName: 'lord', messianic: true, hebrewNames: false, location: null, original: 'off', cantillation: false, blessingsOpen: false, justify: true, layout: 'spaced', verseNumbers: true, apostlesTwice: false, apostlesSince: null, ntOrig: 'grc', heNT: 'delitzsch', otOrig: 'he', showOG: false, marginTitles: true, version: 'bsb', heDivine: 'pointed', heFont: '', heVerseNums: 'letters' };
   var DEFAULTS = JSON.parse(JSON.stringify(settings));   // for "Reset to defaults" in the A/א menu
   try {
     var saved = JSON.parse(localStorage.getItem(KEY + 'settings') || '{}');
@@ -92,7 +92,26 @@
   function msubHtml(t) { return '<span class="msub" aria-hidden="true">' + t + '</span>'; }
   var PIN_RE = /(^| )(dbm-pin|dbf-pin|dbt-pin|dbi-pin)( |$)/;
   var msubSig = '', msubObs = null, msubFontsReady = 0, MSUB_PIN = 44;
+  // Paragraphs → Verse by verse: a verse number with Bible text before it in its paragraph starts a new line (.vn-mid)
+  function markVerseStarts() {
+    if (settings.layout !== 'verses') return;
+    [].forEach.call(document.querySelectorAll('.scripture .verse-num:not([data-vs])'), function (v) {
+      v.setAttribute('data-vs', '');
+      var mid = false, at = v;
+      while (at && !mid) {
+        var n = at.previousSibling;
+        for (; n && !mid; n = n.previousSibling) {
+          if (n.nodeType === 3) mid = /\S/.test(n.nodeValue);
+          else if (n.nodeType === 1 && !(typeof n.className === 'string' && (PIN_RE.test(n.className) || /(^| )(msub|chapter-num)( |$)/.test(n.className)))) mid = /\S/.test(n.textContent);
+        }
+        at = at.parentElement;
+        if (!at || /^(P|DIV|LI|SECTION)$/.test(at.tagName)) break;
+      }
+      if (mid) v.classList.add('vn-mid');
+    });
+  }
   function layoutMsub() {
+    markVerseStarts();
     var r = document.getElementById('reader');
     if (!r) return;
     var open = document.querySelector(':is(.dbm-pin,.dbf-pin,.dbt-pin,.dbi-pin)[aria-pressed="true"], .dbm-panel, .dbf-panel, .dbt-panel, .dbt-sheet, .scripture .dbm') ||
@@ -253,6 +272,9 @@
     document.documentElement.style.fontSize = SIZES[settings.size] + '%';
     document.documentElement.classList.toggle('font-sans', settings.font === 'sans');
     document.documentElement.classList.toggle('justify', !!settings.justify);
+    var lay = settings.original === 'under' ? 'spaced' : settings.layout;   // the original under each verse has its own layout
+    document.documentElement.classList.toggle('lay-indent', lay === 'indent');
+    document.documentElement.classList.toggle('lay-verses', lay === 'verses');
     document.documentElement.classList.toggle('no-verses', settings.verseNumbers === false);
     document.documentElement.classList.toggle('orig-off', settings.original === 'off');   // Hebrew blessings only with Original Text on
     document.documentElement.classList.toggle('show-og', !!settings.showOG);   // Daniel: Old Greek under Theodotion
@@ -2964,6 +2986,8 @@
     pressed('data-theme-opt', settings.theme);
     pressed('data-font', settings.font);
     pressed('data-justify', settings.justify ? 'on' : 'off');
+    pressed('data-layout', settings.layout);
+    hide(panel.querySelector('.sp-layout-row'), settings.original === 'under');   // verse by verse already, with the original under each verse
     // The original-language choices open only while original text is shown; Hebrew Marks only while Hebrew is shown
     var sub = panel.querySelector('[data-orig-sub]');
     if (sub) {
@@ -3041,6 +3065,9 @@
       applyLook();
     } else if (t.hasAttribute('data-justify')) {
       settings.justify = t.getAttribute('data-justify') === 'on';
+      applyLook();
+    } else if (t.hasAttribute('data-layout')) {
+      settings.layout = t.getAttribute('data-layout');
       applyLook();
     } else if (t.hasAttribute('data-reset')) {
       // Back to the defaults for how the text looks and reads; the reading plan, place and open/closed states are kept

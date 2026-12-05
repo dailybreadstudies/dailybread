@@ -58,7 +58,7 @@
     'Daily Bread journal': 'dagboken Dagligt bröd', 'follows this plan day by day.': 'följer den här planen dag för dag.',
     '← Back to today’s Daily Bread': '← Tillbaka till dagens Dagligt bröd', 'Bible': 'Bibeln', 'Go': 'Gå',
     // settings
-    'Reading settings': 'Läsinställningar', 'Display': 'Visning', 'Text Size': 'Textstorlek', 'Font': 'Typsnitt',
+    'Reading settings': 'Läsinställningar', 'Display': 'Visning', 'Text Size': 'Textstorlek', 'Font': 'Typsnitt', 'Paragraphs': 'Stycken',
     'Appearance': 'Utseende', 'Light': 'Ljust', 'Dark': 'Mörkt', 'Bible Text': 'Bibeltext', 'Translation': 'Översättning',
     'Adapted from the Berean Standard Bible (BSB).': 'Bearbetad från Berean Standard Bible (BSB).', 'Verse Numbers': 'Versnummer', 'Margin Subtitles': 'Rubriker i marginalen',
     'Divine Name': 'Guds namn', 'Lord': 'Herren', 'Original Languages': 'Grundtext', 'Show': 'Visa', 'Off': 'Av', 'Below': 'Under',
@@ -199,6 +199,7 @@
     'Reading settings: text, appearance, divine name and wording': 'Läsinställningar: text, utseende, Guds namn och ordval',
     'Reading settings': 'Läsinställningar', 'Close settings': 'Stäng inställningarna', 'Smaller text': 'Mindre text', 'Larger text': 'Större text',
     'Typeface': 'Typsnitt', 'Serif': 'Antikva', 'Sans serif': 'Sanserif', 'Text alignment': 'Textjustering', 'Align left': 'Vänsterjustera',
+    'Paragraph layout': 'Styckeformat', 'Spaced paragraphs': 'Stycken med mellanrum', 'Indented paragraphs': 'Indragna stycken', 'Verse by verse': 'Vers för vers',
     'Justified': 'Marginaljustera', 'Appearance': 'Utseende', 'Follows your device': 'Följer din enhet', 'Divine name': 'Guds namn',
     'Original language text': 'Grundtext', 'Under each verse': 'Under varje vers', 'Original language only': 'Bara grundtexten',
     'Original language of the Hebrew Bible readings': 'Grundtext för läsningarna ur Tanach',
@@ -357,7 +358,7 @@
     'Daily Bread journal': 'לחם חוקנו', 'follows this plan day by day.': 'מלווה את התוכנית הזו יום אחר יום.',
     '← Back to today’s Daily Bread': '→ חזרה לקריאות היום', 'Bible': 'הכתובים', 'Go': 'עבור',
     // settings
-    'Reading settings': 'הגדרות קריאה', 'Display': 'תצוגה', 'Text Size': 'גודל טקסט', 'Font': 'גופן',
+    'Reading settings': 'הגדרות קריאה', 'Display': 'תצוגה', 'Text Size': 'גודל טקסט', 'Font': 'גופן', 'Paragraphs': 'פסקאות',
     'Appearance': 'מראה', 'Light': 'בהיר', 'Dark': 'כהה', 'Sepia': 'ספיה', 'Auto': 'אוטומטי', 'Bible Text': 'נוסח הכתובים', 'Translation': 'תרגום',
     'Adapted from the Berean Standard Bible (BSB).': 'מעובד מתוך Berean Standard Bible (BSB).', 'Verse Numbers': 'מספרי פסוקים', 'Margin Subtitles': 'כותרות בשוליים',
     'Divine Name': 'שם ה׳', 'Lord': 'Lord', 'Original Languages': 'שפות המקור', 'Show': 'הצגה', 'Off': 'כבוי', 'Below': 'מתחת',
@@ -388,6 +389,7 @@
     'Reading settings: text, appearance, divine name and wording': 'הגדרות קריאה: טקסט, מראה, שם ה׳ וניסוח',
     'Close settings': 'סגירת ההגדרות', 'Smaller text': 'טקסט קטן יותר', 'Larger text': 'טקסט גדול יותר',
     'Typeface': 'גופן', 'Serif': 'סריף', 'Sans serif': 'ללא סריף', 'Text alignment': 'יישור טקסט', 'Align left': 'יישור לצד',
+    'Paragraph layout': 'פריסת פסקאות', 'Spaced paragraphs': 'פסקאות מרווחות', 'Indented paragraphs': 'פסקאות מוזחות', 'Verse by verse': 'פסוק אחר פסוק',
     'Justified': 'יישור לשני הצדדים', 'Follows your device': 'לפי המכשיר', 'Divine name': 'שם ה׳',
     'Bible translation': 'תרגום', 'Previous chapter': 'הפרק הקודם', 'Next chapter': 'הפרק הבא', 'Close': 'סגירה',
     'Previous month': 'החודש הקודם', 'Next month': 'החודש הבא', 'Close calendar': 'סגירת לוח השנה', 'Interface language': 'שפת הממשק',
