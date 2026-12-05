@@ -506,6 +506,7 @@ html.orig-off .blessing .hebrew-blessing { display: none; }
 
 .verse-num {
   font-size: 0.7em; vertical-align: super; line-height: 0; color: var(--verse);
+  color: color-mix(in srgb, var(--verse) 77%, transparent);   /* 77% tone: a touch greyer than the text */
   font-weight: 400; margin-inline-end: 0.3em; font-family: var(--sans); text-indent: 0;
 }
 @media (max-width: 700px) { .verse-num { position: relative; top: 0.05em; } }   /* phones: sit a touch lower against the line */
