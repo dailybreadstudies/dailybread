@@ -325,6 +325,56 @@
    "note": "A small Aramean kingdom below Mount Hermon, which sent a thousand men to help the Ammonites (2 Samuel 10:6–8)."
   },
   {
+   "n": "Shalishah",
+   "label": "Shalishah",
+   "ll": [
+    35.07,
+    32.07
+   ],
+   "r": 3,
+   "note": "Saul and his servant searched \"the hill country of Ephraim\" and \"the land of Shalishah\" for his father's donkeys (1 Samuel 9:4). Not identified; it is often linked with Baal-shalishah (2 Kings 4:42), in the western foothills of Ephraim. The label shows only a likely area."
+  },
+  {
+   "n": "Shaalim",
+   "label": "Shaalim",
+   "ll": [
+    35.21,
+    32.0
+   ],
+   "r": 3,
+   "note": "The next district of Saul's search (1 Samuel 9:4). Not identified; some take it to be the same as \"the land of Shual\" near Ophrah (13:17). The label shows only a likely area."
+  },
+  {
+   "n": "Zuph",
+   "label": "Zuph",
+   "ll": [
+    35.16,
+    31.875
+   ],
+   "r": 3,
+   "note": "The district of Samuel's family, named after his ancestor Zuph (1 Samuel 1:1). Here Saul's servant remembered \"a man of God in this city\" (9:5–6), so the land of Zuph lay around Samuel's town, Ramah (Ramathaim-zophim)."
+  },
+  {
+   "n": "Shual",
+   "label": "Shual",
+   "ll": [
+    35.35,
+    31.95
+   ],
+   "r": 3,
+   "note": "One company of Philistine raiders went from Michmash \"toward Ophrah, to the land of Shual\" (1 Samuel 13:17), north of Michmash. Not identified."
+  },
+  {
+   "n": "Valley of Zeboim",
+   "ll": [
+    35.37,
+    31.84
+   ],
+   "hide": true,
+   "z": 10,
+   "note": "A third company of raiders went \"toward the border overlooking the Valley of Zeboim facing the wilderness\" (1 Samuel 13:18): one of the valleys falling east from Michmash to the Jordan Valley, perhaps Wadi Abu Daba'."
+  },
+  {
    "n": "Valley of Elah",
    "ll": [
     34.965,
@@ -459,6 +509,14 @@
   "Ziklag",
   "Ziphites",
   "Ziph",
+  "hill country of Ephraim",
+  "land of Benjamin",
+  "border of Benjamin",
+  "tribe of Benjamin",
+  "land of Judah",
+  "territory of Judah",
+  "land of Gad",
+  "land of the Philistines",
   "Negev",
   "Wilderness of Paran",
   "Wilderness of Ziph",
@@ -468,6 +526,11 @@
   "Gilead",
   "Moab",
   "Zobah",
+  "land of Shalishah",
+  "region of Shaalim",
+  "land of Zuph",
+  "land of Shual",
+  "Valley of Zeboim",
   "Valley of Elah",
   "Brook of Besor",
   "Jordan"
@@ -478,7 +541,19 @@
   "Gilboa": "Mount Gilboa",
   "Ramathaim-zophim": "Ramah",
   "Ziphites": "Ziph",
-  "wilderness of En-gedi": "Wilderness of En-gedi"
+  "hill country of Ephraim": "Ephraim",
+  "land of Benjamin": "Benjamin",
+  "border of Benjamin": "Benjamin",
+  "tribe of Benjamin": "Benjamin",
+  "land of Judah": "Judah",
+  "territory of Judah": "Judah",
+  "land of Gad": "Gad",
+  "land of the Philistines": "Land of the Philistines",
+  "wilderness of En-gedi": "Wilderness of En-gedi",
+  "land of Shalishah": "Shalishah",
+  "region of Shaalim": "Shaalim",
+  "land of Zuph": "Zuph",
+  "land of Shual": "Shual"
  },
  "need": {},
  "except": {

@@ -203,16 +203,16 @@ REGIONS = [
     {'n': 'Zebulun', 'll': [35.27, 32.78], 'r': 1, 'link': False, 'note': 'Lower Galilee, north of the Jezreel Valley.'},
     {'n': 'Issachar', 'll': [35.45, 32.62], 'r': 1, 'link': False, 'note': 'The eastern Jezreel Valley, where the Philistines camped at Shunem before Gilboa (1 Samuel 28:4).'},
     {'n': 'Manasseh', 'll': [35.15, 32.4], 'r': 1, 'link': False, 'note': 'The hill country north of Shechem to the Jezreel Valley.'},
-    {'n': 'Ephraim', 'll': [35.2, 32.1], 'r': 1, 'link': False, 'note': 'The central hill country. Samuel\'s family came from the hill country of Ephraim (1 Samuel 1:1), and Shiloh lay in it. Sheba son of Bichri was "from the hill country of Ephraim" (2 Samuel 20:21).'},
-    {'n': 'Benjamin', 'll': [35.31, 31.84], 'r': 1, 'link': False, 'note': 'Saul\'s tribe (1 Samuel 9:1–2), the small hill country between Judah and Ephraim, with Gibeah, Geba, Michmash, Mizpah, Ramah and Gibeon. Much of Saul\'s war with the Philistines was fought here.'},
+    {'n': 'Ephraim', 'll': [35.2, 32.1], 'r': 1, 'link': False, 'phrases': ['hill country of Ephraim'], 'note': 'The central hill country. Samuel\'s family came from the hill country of Ephraim (1 Samuel 1:1), and Shiloh lay in it. Sheba son of Bichri was "from the hill country of Ephraim" (2 Samuel 20:21).'},
+    {'n': 'Benjamin', 'll': [35.31, 31.84], 'r': 1, 'link': False, 'phrases': ['land of Benjamin', 'border of Benjamin', 'tribe of Benjamin', 'territory of Benjamin'], 'note': 'Saul\'s tribe (1 Samuel 9:1–2), the small hill country between Judah and Ephraim, with Gibeah, Geba, Michmash, Mizpah, Ramah and Gibeon. Much of Saul\'s war with the Philistines was fought here.'},
     {'n': 'Tribe of Dan', 'label': 'Dan', 'll': [34.85, 31.93], 'r': 1, 'link': False, 'note': 'Dan\'s first allotment, west of Benjamin. Most of the tribe had moved north and taken Laish, which they named Dan (Judges 18).'},
-    {'n': 'Judah', 'll': [35.13, 31.42], 'r': 1, 'link': False, 'note': 'David\'s tribe. He hid from Saul in its wildernesses, and reigned over Judah at Hebron for seven and a half years before all Israel made him king (2 Samuel 2:1–11; 5:1–5).'},
+    {'n': 'Judah', 'll': [35.13, 31.42], 'r': 1, 'link': False, 'phrases': ['land of Judah', 'territory of Judah', 'towns of Judah'], 'note': 'David\'s tribe. He hid from Saul in its wildernesses, and reigned over Judah at Hebron for seven and a half years before all Israel made him king (2 Samuel 2:1–11; 5:1–5).'},
     {'n': 'Simeon', 'll': [34.78, 31.17], 'r': 1, 'link': False, 'note': 'Towns within Judah in the Negev. Ziklag had been allotted to Simeon (Joshua 19:5).'},
     {'n': 'Reuben', 'll': [35.8, 31.62], 'r': 1, 'link': False, 'note': 'The plateau east of the Salt Sea, north of the Arnon. David\'s census began at Aroer on the Arnon (2 Samuel 24:5).'},
-    {'n': 'Gad', 'll': [35.7, 32.0], 'r': 1, 'link': False, 'note': 'Gilead east of the Jordan. When the Philistines gathered at Michmash, some Hebrews crossed the Jordan "into the land of Gad and Gilead" (1 Samuel 13:7).'},
+    {'n': 'Gad', 'll': [35.7, 32.0], 'r': 1, 'link': False, 'phrases': ['land of Gad'], 'note': 'Gilead east of the Jordan. When the Philistines gathered at Michmash, some Hebrews crossed the Jordan "into the land of Gad and Gilead" (1 Samuel 13:7).'},
     {'n': 'East Manasseh', 'label': 'Manasseh', 'll': [35.95, 32.62], 'r': 1, 'link': False, 'note': 'The half-tribe east of the Jordan, in northern Gilead and Bashan.'},
     # lands and regions
-    {'n': 'Land of the Philistines', 'label': 'Land of the\nPhilistines', 'll': [34.48, 31.45], 'r': 2, 'link': False,
+    {'n': 'Land of the Philistines', 'label': 'Land of the\nPhilistines', 'll': [34.48, 31.45], 'r': 2, 'link': False, 'phrases': ['land of the Philistines', 'territory of the Philistines'],
      'note': 'The coast of the five Philistine cities, Gaza, Ashdod, Ashkelon, Gath and Ekron (1 Samuel 6:17). The Philistines were Israel\'s great enemy through Samuel\'s and Saul\'s days, until David subdued them (2 Samuel 5:17–25; 8:1).'},
     {'n': 'Amalek', 'label': 'Amalekites', 'll': [34.55, 30.7], 'r': 2, 'link': False,
      'note': 'Raiding nomads of the Negev and Sinai. Saul fought them and spared Agag (1 Samuel 15); they burned Ziklag, and David pursued and struck them (30).'},
@@ -226,11 +226,24 @@ REGIONS = [
     {'n': 'Gilead', 'aka': ['Gileadite'], 'll': [35.85, 32.3], 'r': 2, 'note': 'The hill country east of the Jordan, with Jabesh-gilead and Mahanaim. Ish-bosheth was made king over Gilead (2 Samuel 2:9); Absalom\'s army camped in the land of Gilead (17:26).'},
     {'n': 'Moab', 'll': [35.85, 31.25], 'r': 2, 'note': 'David took his parents to the king of Moab at "Mizpeh of Moab" while he hid from Saul (1 Samuel 22:3–4); Ruth, his great-grandmother, was a Moabite. Saul fought Moab (14:47), and David later made it subject (2 Samuel 8:2).'},
     {'n': 'Edom', 'll': [35.55, 30.55], 'r': 2, 'note': 'South-east of the Salt Sea. Saul fought Edom (1 Samuel 14:47); David put garrisons throughout Edom (2 Samuel 8:14).'},
-    {'n': 'Ammon', 'label': 'Ammonites', 'll': [36.12, 31.95], 'r': 2, 'link': False, 'note': 'The land around Rabbah. Nahash the Ammonite besieged Jabesh-gilead (1 Samuel 11); his son Hanun shamed David\'s envoys, which led to the war in which Uriah was killed (2 Samuel 10–12).'},
+    {'n': 'Ammon', 'label': 'Ammonites', 'll': [36.12, 31.95], 'r': 2, 'link': False, 'phrases': ['land of the Ammonites'], 'note': 'The land around Rabbah. Nahash the Ammonite besieged Jabesh-gilead (1 Samuel 11); his son Hanun shamed David\'s envoys, which led to the war in which Uriah was killed (2 Samuel 10–12).'},
     {'n': 'Aram', 'll': [36.55, 33.25], 'r': 2, 'note': 'The Aramean kingdoms north-east of Israel. David defeated Hadadezer and "Aram of Damascus," and put garrisons there (2 Samuel 8:3–6).'},
     {'n': 'Zobah', 'll': [36.25, 33.95], 'r': 2, 'note': 'The Aramean kingdom of Hadadezer son of Rehob, in the Beqaa Valley and beyond, reaching toward the Euphrates. Saul fought its kings (1 Samuel 14:47); David defeated Hadadezer twice (2 Samuel 8:3–8; 10:6–19).'},
     {'n': 'Geshur', 'll': [35.72, 32.92], 'r': 3, 'note': 'A small Aramean kingdom east of the Sea of Chinnereth. David married Maacah, daughter of Talmai king of Geshur; their son Absalom fled to his grandfather here for three years (2 Samuel 3:3; 13:37–38).'},
     {'n': 'Maacah', 'aka': ['Maacathite'], 'll': [35.75, 33.18], 'r': 3, 'note': 'A small Aramean kingdom below Mount Hermon, which sent a thousand men to help the Ammonites (2 Samuel 10:6–8).'},
+    # districts of Saul's search for the donkeys (1 Samuel 9:4–5) and of the Philistine raids (13:17–18): none is identified
+    {'n': 'Shalishah', 'label': 'Shalishah', 'll': [35.07, 32.07], 'r': 3, 'link': False, 'phrases': ['land of Shalishah'],
+     'note': 'Saul and his servant searched "the hill country of Ephraim" and "the land of Shalishah" for his father\'s donkeys (1 Samuel 9:4). '
+             'Not identified; it is often linked with Baal-shalishah (2 Kings 4:42), in the western foothills of Ephraim. The label shows only a likely area.'},
+    {'n': 'Shaalim', 'label': 'Shaalim', 'll': [35.21, 32.0], 'r': 3, 'link': False, 'phrases': ['region of Shaalim'],
+     'note': 'The next district of Saul\'s search (1 Samuel 9:4). Not identified; some take it to be the same as "the land of Shual" near Ophrah (13:17). The label shows only a likely area.'},
+    {'n': 'Zuph', 'label': 'Zuph', 'll': [35.16, 31.875], 'r': 3, 'link': False, 'phrases': ['land of Zuph'],
+     'note': 'The district of Samuel\'s family, named after his ancestor Zuph (1 Samuel 1:1). Here Saul\'s servant remembered "a man of God in this city" (9:5–6), '
+             'so the land of Zuph lay around Samuel\'s town, Ramah (Ramathaim-zophim).'},
+    {'n': 'Shual', 'label': 'Shual', 'll': [35.35, 31.95], 'r': 3, 'link': False, 'phrases': ['land of Shual'],
+     'note': 'One company of Philistine raiders went from Michmash "toward Ophrah, to the land of Shual" (1 Samuel 13:17), north of Michmash. Not identified.'},
+    {'n': 'Valley of Zeboim', 'll': [35.37, 31.84], 'hide': True, 'z': 10,
+     'note': 'A third company of raiders went "toward the border overlooking the Valley of Zeboim facing the wilderness" (1 Samuel 13:18): one of the valleys falling east from Michmash to the Jordan Valley, perhaps Wadi Abu Daba\'.'},
     # valleys and streams: tappable, not labelled
     {'n': 'Valley of Elah', 'll': [34.965, 31.692], 'hide': True, 'z': 11, 'note': 'The valley where Israel faced the Philistines and David killed Goliath (1 Samuel 17:2–52; 21:9). Wadi es-Sunt, below Socoh and Azekah.'},
     {'n': 'Valley of Rephaim', 'll': [35.2, 31.755], 'hide': True, 'z': 11, 'note': 'South-west of Jerusalem. The Philistines spread out here twice and David defeated them (2 Samuel 5:18–25); the three mighty men broke through their camp here for water from Bethlehem (23:13–17).'},
@@ -317,7 +330,7 @@ def build(b):
     places[twin_n] = {'n': twin_n, 'll': twin_ll, 'c': 2, 'm': twin_m, 'u': twin_u, 'k': '', 'aka': [], 'note': NOTES[twin_n],
                       'in': {twin_b: twin_f}}
 
-    forms = {f for q in list(places.values()) + REGIONS for f in [q['n']] + q.get('aka', [])}
+    forms = {f for q in list(places.values()) + REGIONS for f in [q['n']] + q.get('aka', []) + q.get('phrases', [])}
     found = {bk: make_finder(bk, forms) for bk in BOOKS}
 
     def where(q, bk):
@@ -357,12 +370,12 @@ def build(b):
     regs = []
     for r in REGIONS:
         regs.append({k: r[k] for k in ('n', 'label', 'll', 'r', 'hide', 'z', 'note') if k in r})
-        if r.get('link', True):
-            for f in [r['n']] + r.get('aka', []):
-                if f in found[b] and f not in links:
-                    links.append(f)
-                    if f != r['n']:
-                        aliases[f] = r['n']
+        # a tribe or district name alone is not tapped, but a phrase such as "the land of Benjamin" is
+        for f in ([r['n']] + r.get('aka', []) if r.get('link', True) else []) + r.get('phrases', []):
+            if f in found[b] and f not in links:
+                links.append(f)
+                if f != r['n']:
+                    aliases[f] = r['n']
     if dropped:
         print('  not named in either book (left out):', ', '.join(dropped))
     name, oname = BOOKS[b], BOOKS[other]
