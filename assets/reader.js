@@ -3420,7 +3420,13 @@
           '<span class="today-title">' + escapeAttr(it.title) + '</span>' +
           (it.he ? ' <span class="he today-he">' + escapeAttr(it.he) + '</span>' : '') +
           (it.memo ? ' — ' + escapeAttr(it.memo.replace(/\s+$/, '')) + (/[.!?][\s"”’')\]]*$/.test(it.memo.trim()) ? '' : '.') : '') + '</p>';
-      }).join('');
+      });
+      // All the Today lines run on as one paragraph; the Haftarah/Apostles "about" paragraphs below stay separate
+      html = html.filter(Boolean).map(function (h) {
+        return h.replace(/^<p class="own-note">([\s\S]*)<\/p>$/, '<span class="own-note-inline">$1</span>').replace(/^<p>([\s\S]*)<\/p>$/, '$1');
+      });
+      html = html.length ? '<p>' + html.join(' ') + '</p>' : '';
+
       // Shabbat/havdalah times run on in the same paragraph as the last Today line (no line break)
       var shabbatSpan = '<span class="shabbat-line" id="shabbat-line" hidden></span>';
       var lastP = html.lastIndexOf('</p>');
