@@ -995,7 +995,8 @@
       lines = cpLines(document.querySelectorAll('#cm-eyebrow, #cm-hero-title, #cm-hero-from'));
       lines = lines.concat(cpLines(document.querySelectorAll('#cm-body > *')));
     }
-    return lines.filter(Boolean).join('\n');
+    var out = lines.filter(Boolean).join('\n');
+    return window.DBSpeakable ? window.DBSpeakable(out) : out.replace(/\bYeshua\b/g, 'Yeshúa').replace(/\bJeshua\b/g, 'Jeshúa');   // stress marked for text-to-speech (see reader.js)
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.cp-btn');

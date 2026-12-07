@@ -3194,6 +3194,7 @@
       var body = readingText(sec);
       return body ? ref + '\n\n' + body : '';
     }).filter(Boolean).join('\n\n\n');
+    text = speakable(text);
     function done() {
       var t = document.querySelector('.dp-copied') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dp-copied', role: 'status' }));
       t.textContent = 'The day’s readings copied';
@@ -3223,7 +3224,12 @@
       '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M12 6.5C10.3 5.2 7.9 4.6 4.5 4.7v12.6c3.4-.1 5.8.5 7.5 1.8 1.7-1.3 4.1-1.9 7.5-1.8V4.7c-3.4-.1-5.8.5-7.5 1.8z"/><path d="M12 6.5v12.6"/></svg></button>';
   }
-  function xesc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // For text-to-speech apps (ElevenReader etc.): the copied text and the ebook mark the stress in Yeshua (Yeshúa, and
+  // Jeshúa in Swedish) so the voices say it right; the site itself is unchanged. One place to change the spelling.
+  var SAY = [[/\bYeshua\b/g, 'Yeshúa'], [/\bYESHUA\b/g, 'YESHÚA'], [/\bJeshua\b/g, 'Jeshúa'], [/\bJESHUA\b/g, 'JESHÚA']];
+  function speakable(t) { t = String(t); SAY.forEach(function (x) { t = t.replace(x[0], x[1]); }); return t; }
+  window.DBSpeakable = speakable;
+  function xesc(t) { t = speakable(t); return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function frameParts(url, extraWait) {
     return new Promise(function (resolve) {
       var f = document.createElement('iframe');
