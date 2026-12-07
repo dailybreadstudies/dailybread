@@ -566,7 +566,14 @@
     });
     window.addEventListener('hashchange', function () { var m = location.hash.match(/^#(\d)$/); if (m && IX) show(+m[1], false); });
     // Signed in or synced on another device: draw again
-    var redraw = function () { if (!IX) studyPage(); else IX.tracks.forEach(function (t, k) { drawSection(k + 1); }); };
+    var redraw = function () {   // marks arrived from another device: move each track on to where the reader is now
+      if (!IX) return studyPage();
+      var done = marks(), qt = new URLSearchParams(location.search).get('t');
+      IX.tracks.forEach(function (t, k) {
+        if (t.id !== qt) view[k + 1] = doneToday(IX, t, done) || position(IX, t, done);   // a track opened from a Progress link stays put
+        drawSection(k + 1);
+      });
+    };
     document.addEventListener('dbs-account-changed', function () { if (!IX) studyPage(); });
     window.addEventListener('dbs-tracks-synced', redraw);
     studyPage();

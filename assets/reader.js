@@ -3354,8 +3354,12 @@
     if (b.classList.contains('is-busy')) return;
     b.classList.add('is-busy');
     ebookToast(b, 'Making the day’s ebook…', 0);
+    // First bring the progress up to date from the account (Your study's place in each track comes from it)
+    var synced = window.DBAccount && DBAccount.sync ? Promise.race([DBAccount.sync().catch(function () { }), new Promise(function (r) { setTimeout(r, 8000); })]) : Promise.resolve();
     var larsDone = function (d) { var body = d.getElementById('cm-body'), only = d.querySelector('.cm-only'); return (body && body.children.length) || (only && only.hidden); };
-    Promise.all([frameParts('deeper.html?d=' + day.date, larsDone), frameParts('study.html')]).then(function (res) {
+    synced.then(function () {
+      return Promise.all([frameParts('deeper.html?d=' + day.date, larsDone), frameParts('study.html')]);
+    }).then(function (res) {
       var dObj = new Date(day.date + 'T12:00:00');
       var title = 'Daily Bread · ' + dObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
         (day.hebrewDate ? ' · ' + day.hebrewDate : '');
