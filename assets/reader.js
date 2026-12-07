@@ -1819,7 +1819,7 @@
           document.getElementById('blessings-template').innerHTML + '</details>';
       }
       html += '<p class="division-label">' + p.label + (p.he ? ' <span class="he">' + noNikud(p.he) + '</span>' : '') + '</p>';
-      html += '<h2 class="chapter-head">' + displayRef(r) + '</h2>';
+      html += '<h2 class="chapter-head">' + (sfbOk && !KIDS ? '<span class="ch-ref">' + displayRef(r) + COPY_TEXT_BTN + '</span>' : displayRef(r)) + '</h2>';   // John's account: copy the text
       var sub = p.title || passage.titles.join(' &middot; ');
       if (p.reading && READING_ORDINALS[p.reading]) {      // "… · Fourth reading from the Torah Portion" (the section titles first)
         // … and the portion by name: "Seventh reading from the Torah Portion Vayeshev (He Settled)"
@@ -3140,6 +3140,65 @@
       var r = b.getBoundingClientRect();
       t.style.top = (r.top + window.scrollY - 40) + 'px';
       t.style.left = Math.max(12, Math.min(r.right + window.scrollX - 230, document.documentElement.clientWidth - 242)) + 'px';
+      t.classList.add('on');
+      clearTimeout(done.timer);
+      done.timer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (err) { /* nothing more to try */ }
+      ta.remove(); done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  // John's account only (SFB_READERS, Dec 2026): a copy button beside each reading's heading copies the whole day's
+  // Bible text as shown (chosen translation, filters, divine name), each reading under its reference
+  // ("Genesis 41:15–38"), with no verse numbers, footnotes, section titles or margin titles.
+  var COPY_TEXT_BTN = '<button type="button" class="ch-copy" title="Copy the text of the day’s readings" aria-label="Copy the full text of today’s readings">' +
+    '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg></button>';
+  var COPY_DROP = 'button, sup, svg, img, figure, aside, div, .msub, .chapter-num, .qa, .vo-label, .lxx-ref, .lxx-alt-note, .lxx-plus, .tcm, .fn-ref';
+  function readingText(sec) {
+    var scr = sec.querySelector('.scripture');
+    if (!scr) return '';
+    var parallel = !!scr.querySelector('.vp-en');
+    var out = '', prevPoetic = false;
+    Array.prototype.forEach.call(scr.children, function (el) {
+      if (el.classList.contains('stanza')) { if (out) out += '\n'; prevPoetic = false; return; }
+      if (el.classList.contains('part-ref')) { out += (out ? '\n\n' : '') + el.textContent.trim() + '\n\n'; prevPoetic = false; return; }
+      if (el.matches('.qa, .vo-label, .lxx-plus, .lxx-alt-note, .msub') || el.tagName === 'FIGURE' || el.tagName === 'ASIDE') return;
+      var src = parallel ? el.querySelector('.vp-en') : el;
+      if (!src) return;
+      var c = src.cloneNode(true);
+      c.querySelectorAll(COPY_DROP).forEach(function (x) { x.remove(); });
+      var t = c.textContent.replace(/ /g, ' ').replace(/[ \t\r\n]+/g, ' ').trim();
+      if (!t) return;
+      var poetic = parallel ? false : (/\b(q1|q2|qr|li1|li2|vo-line)\b/.test(el.className));
+      if (!out || /\n$/.test(out)) out += t;
+      else if (parallel && !el.classList.contains('vp-title')) out += ' ' + t;
+      else out += (poetic && prevPoetic ? '\n' : '\n\n') + t;
+      prevPoetic = poetic;
+    });
+    return out.replace(/\n{3,}/g, '\n\n').trim();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.ch-copy');
+    if (!b) return;
+    e.preventDefault();
+    var text = Array.prototype.map.call(document.querySelectorAll('#portions section.portion'), function (sec) {
+      var h = sec.querySelector('.chapter-head');
+      var ref = h ? (h.querySelector('.ch-ref') || h).textContent.replace(/\s+/g, ' ').trim() : '';
+      var body = readingText(sec);
+      return body ? ref + '\n\n' + body : '';
+    }).filter(Boolean).join('\n\n\n');
+    function done() {
+      var t = document.querySelector('.dp-copied') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dp-copied', role: 'status' }));
+      t.textContent = 'The day’s readings copied';
+      var r = b.getBoundingClientRect();
+      t.style.top = (r.top + window.scrollY - 40) + 'px';
+      t.style.left = Math.max(12, Math.min(r.left + window.scrollX - 101, document.documentElement.clientWidth - 242)) + 'px';
       t.classList.add('on');
       clearTimeout(done.timer);
       done.timer = setTimeout(function () { t.classList.remove('on'); }, 2200);
