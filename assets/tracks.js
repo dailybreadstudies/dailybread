@@ -294,6 +294,7 @@
     var tools = [];
     if (canFilter) tools.push('<button type="button" class="st-toggle" data-st="filter" aria-pressed="' + filterOn + '">Messianic Filter</button>');
     if (track.hebrew) tools.push('<button type="button" class="st-toggle" data-st="hebrew" aria-pressed="' + hebrew + '">Hebrew</button>');
+    if (reader === JOHN) tools.push(COPY_BTN('study'));   // John's account: copy the section
     if (tools.length) html += '<div class="st-tools">' + tools.join('') + '</div>';
     if (u.note) html += '<p class="st-note">' + esc(u.note) + '</p>';
     html += '<div class="scripture st-text' + (filterOn ? ' st-filter' : '') + '">' + blocksHtml(u, hebrew) + '</div>' +
@@ -704,6 +705,7 @@
       '<p class="ab-p">' + (who === 'ryle' ? 'From J. C. Ryle’s <em>Expository Thoughts on the Gospels</em>, on today’s reading from the Apostles.'
         : 'From Matthew Henry’s <em>Concise Commentary</em>, on today’s reading from the ' + esc(c.label) + '.') +
       ' <button type="button" class="st-toggle cmx-pill" data-cmx="filter" aria-pressed="' + !!siteSettings().messianic + '">Messianic Filter</button>' +
+      (reader === JOHN ? COPY_BTN('cmx') : '') +
       '</p></div></section>';
     var body = '', lastC = null, multi = data.parts.some(function (p) { return p.c !== data.parts[0].c; });
     data.parts.forEach(function (p) {
@@ -942,6 +944,82 @@
     }).catch(function () { host.hidden = true; });
   }
 
+  // ── Copy (John's account only, Dec 2026): a quiet copy button beside the Messianic Filter (or where it would be) on
+  // each commentary and on Your study's sections. It copies the titles and the text as shown, with the filter, one
+  // line per heading or paragraph; verse numbers, note markers and buttons are left out.
+  function COPY_BTN(kind) {
+    return '<button type="button" class="cp-btn" data-cp="' + kind + '" title="Copy the title and text" aria-label="Copy the title and text">' +
+      '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg></button>';
+  }
+  function cpLine(el) {
+    if (!el) return '';
+    var c = el.cloneNode(true);
+    c.querySelectorAll('button, svg, sup, .verse-num, .dc, .st-fn, .fn-ref').forEach(function (x) { x.remove(); });
+    c.querySelectorAll('br').forEach(function (x) { x.replaceWith('\n'); });
+    return c.textContent.replace(/ /g, ' ').split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); })
+      .filter(Boolean).join('\n');
+  }
+  function cpLines(els) {
+    return Array.prototype.map.call(els, cpLine).filter(Boolean);
+  }
+  function copyFor(b) {
+    var kind = b.getAttribute('data-cp'), lines = [];
+    if (kind === 'study') {
+      var sec = b.closest('section') || b.closest('[id^="portion-"]');
+      lines = cpLines(sec.querySelectorAll('.division-label, .chapter-head, .chapter-sub, .st-where, .st-note'));
+      lines = lines.concat(cpLines(sec.querySelectorAll('.st-text > *')));
+      var by = cpLine(sec.querySelector('.st-by')); if (by) lines.push(by);
+    } else if (kind === 'cmx') {
+      var hero = b.closest('.cmx-hero'), body = hero && hero.nextElementSibling;
+      lines = cpLines(hero.querySelectorAll('.ab-eyebrow, .ab-h, .ab-p'));
+      if (body) Array.prototype.forEach.call(body.querySelectorAll('.cmx-text > *'), function (el) {
+        if (el.matches('details')) {      // Ryle's notes: only when opened and loaded
+          if (!el.open || !el.getAttribute('data-done')) return;
+          lines.push(cpLine(el.querySelector('summary')));
+          lines = lines.concat(cpLines(el.querySelectorAll('.cmx-notes-body > p')));
+          return;
+        }
+        var t = cpLine(el); if (t) lines.push(t);
+      });
+    } else if (kind === 'lars') {
+      lines = cpLines(document.querySelectorAll('#cm-eyebrow, #cm-hero-title, #cm-hero-from'));
+      lines = lines.concat(cpLines(document.querySelectorAll('#cm-body > *')));
+    }
+    return lines.filter(Boolean).join('\n');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.cp-btn');
+    if (!b) return;
+    e.preventDefault();
+    var text = copyFor(b);
+    function done() {
+      var t = document.querySelector('.dp-copied') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dp-copied', role: 'status' }));
+      t.textContent = 'Copied';
+      var r = b.getBoundingClientRect();
+      t.style.top = (r.top + window.scrollY - 40) + 'px';
+      t.style.left = Math.max(12, Math.min(r.left + window.scrollX - 101, document.documentElement.clientWidth - 242)) + 'px';
+      t.classList.add('on');
+      clearTimeout(done.timer);
+      done.timer = setTimeout(function () { t.classList.remove('on'); }, 1800);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (err) { /* nothing more to try */ }
+      ta.remove(); done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+  // Lars Enarson's weekly commentary (filled in by deeper.js): the button at the end of the "An excerpt from …" line
+  function larsCopy() {
+    var f = document.getElementById('cm-hero-from');
+    if (!f) return;
+    var put = function () { if (f.textContent.trim() && !f.querySelector('.cp-btn')) f.insertAdjacentHTML('beforeend', ' ' + COPY_BTN('lars')); };
+    put();
+    if (window.MutationObserver) new MutationObserver(put).observe(f, { childList: true });
+  }
+
   // ── Start: only for the readers listed above ──
   function start() {
     allowed().then(function (ok) {
@@ -953,7 +1031,7 @@
         return;
       }
       seedPreRead();
-      if (PAGE === 'deeper') { deeperSection(); commentaries(); }
+      if (PAGE === 'deeper') { deeperSection(); commentaries(); if (reader === JOHN) larsCopy(); }
       if (PAGE === 'progress') progressSection();
       if (PAGE === 'today') {
         todayBox();

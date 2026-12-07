@@ -195,3 +195,13 @@ body.banner-on :is(.st-date, .st-title, .st-tabs, .division-label, .chapter-head
 .cmx-text > .cmx-vv:first-child + .cm-first, .cmx-text .cmx-ch + .cmx-vv + .cm-first { margin-top: 0.4rem; }
 /* Right to left (Hebrew interface): the toggle knob slides the other way */
 html[dir="rtl"] .st-toggle[aria-pressed="true"]::after { transform: translateX(-10px); }
+
+/* John's account: a quiet copy button beside the Messianic Filter, or where it would be (commentaries, Your study) */
+.cp-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; vertical-align: middle;
+  border: 1px solid transparent; border-radius: 50%; background: none; color: var(--accent-faint); cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.cp-btn:hover { color: var(--accent-deep); border-color: var(--line-strong); background: var(--tint); }
+.cp-btn:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.st-tools .cp-btn { align-self: center; }
+.ab-photo .cp-btn { color: rgba(255,255,255,0.7); margin-inline-start: 0.2em; }
+.ab-photo .cp-btn:hover { color: #fff; border-color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.08); }
