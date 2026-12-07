@@ -3197,6 +3197,20 @@
     return hebcalMonth(+iso.slice(0, 4), +iso.slice(5, 7)).then(function (m) { return m ? (m[iso] || []) : null; });
   }
 
+  // Hanukkah in the Today box, in the site's own words instead of Hebcal's "Hanukkah: 4 Candles — Hanukkah, the Jewish festival …".
+  // Hebcal's "N Candles" falls on the day whose evening lights the Nth candle (the Nth day begins); "8th Day" is the last day.
+  var HANUKKAH_ABOUT = 'the Festival of Dedication, also known as the Festival of Lights. The eight-day festival is observed by lighting ' +
+    'the candles of a hanukkiah (menorah) in memory of the rededication of the Temple after it was defiled by the Greeks in the second century BCE.';
+  function ordinal(n) { return n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'); }
+  function hanukkahText(title) {
+    var t = String(title || '');
+    var m = t.match(/^Hanukkah:\s*(\d)\s+Candles?\b/i);
+    if (m) return +m[1] === 1 ? 'Hanukkah begins in the evening, ' + HANUKKAH_ABOUT
+      : 'the ' + ordinal(+m[1]) + ' day of Hanukkah begins in the evening, ' + HANUKKAH_ABOUT;
+    if (/^Hanukkah:\s*8th Day\b/i.test(t)) return 'is the 8th and last day of Hanukkah, ' + HANUKKAH_ABOUT;
+    return '';
+  }
+
   function niceTitle(t) {           // Hebcal spells it Bereshit and Chanukah; this site uses Beresheet and Hanukkah
     return String(t).replace(/\bBereshit\b/g, 'Beresheet').replace(/\bC?hanu?kk?ah\b/gi, 'Hanukkah');
   }
@@ -3393,7 +3407,9 @@
           var t = niceTitle(ev.title);
           if (plan0 && /\bDay \d\b/.test(plan0.title) && t.toLowerCase().indexOf(plan0.title.split(' Day')[0].toLowerCase()) === 0) t = plan0.title;
           var own = noteFor(t);
-          special.push({ title: t, he: ev.hebrew || '', memo: own ? own.text : (ev.memo || ''), link: own ? '' : (ev.link || '') });
+          var hk0 = own ? '' : hanukkahText(t);   // the tap-for-more note beside the weekday says it the same way
+          if (hk0) hk0 = /^is /.test(hk0) ? 'Today ' + hk0 : hk0.charAt(0).toUpperCase() + hk0.slice(1);
+          special.push({ title: t, he: ev.hebrew || '', memo: own ? own.text : (hk0 || ev.memo || ''), link: own ? '' : (ev.link || '') });
           if (ev.yomtov) {
             ['page-date', 'page-weekday'].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add('is-holy'); });
           }
@@ -3425,6 +3441,12 @@
         }
         var lead = i === 0 ? '<span class="lead">' + label + '</span> ' : '';
         if (it.own) return '<p class="own-note">' + lead + richText(i === 0 ? afterLead(it.own) : it.own) + '</p>';
+        // "Today the 4th day of Hanukkah begins in the evening, the Festival of Dedication …"
+        var hk = hanukkahText(it.title);
+        if (hk) {
+          if (!lead) hk = /^is /.test(hk) ? 'It ' + hk : hk.charAt(0).toUpperCase() + hk.slice(1);
+          return '<p>' + lead + hk + '</p>';
+        }
         // "Today the Torah portion Noach (Noah) is read in synagogues around the world."
         if (it.parasha) {
           // Same form as the header: "Torah Portion: Lech Lecha (Go Forth)", name in italics
