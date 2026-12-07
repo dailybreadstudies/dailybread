@@ -1783,12 +1783,13 @@
           '<button type="button" class="dp-check" data-read="' + (i + 1) + '" aria-pressed="false" aria-label="Mark ' + p.label + ' complete">' +
           '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' +
           '<a class="dp-row" href="#' + (i + 1) + '" data-n="' + (i + 1) + '">' +
-          '<span class="dp-label">' + p.label + '</span><span class="dp-ref"' + (i === refs.length - 1 ? ' style="grid-row:' + (i + 1) + ';grid-column:3;padding-inline-end:34px"' : '') + '>' + displayRef(r) +
+          '<span class="dp-label">' + p.label + '</span><span class="dp-ref"' + (i === refs.length - 1 ? ' style="grid-row:' + (i + 1) + ';grid-column:3;padding-inline-end:' + (sfbOk && !KIDS ? 66 : 34) + 'px"' : '') + '>' + displayRef(r) +
           (p.label === 'Maftir' ? '<button type="button" class="info-btn" data-info="maftir" aria-label="About Maftir" aria-expanded="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg></button>' : '') +
           '</span></a>' +
           (i === refs.length - 1 ? '<button type="button" class="dp-copy" style="grid-row:' + (i + 1) + '" title="Copy the day’s readings" aria-label="Copy all of today’s Scripture readings">' +
             '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
-            '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg></button>' : '') + '</li>';
+            '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg></button>' +
+            (sfbOk && !KIDS ? EBOOK_BTN(i + 1) : '') : '') + '</li>';
       }).join('') + '</ol>';
     document.getElementById('day-header').innerHTML = header;
     var dayAudio = { title: 'Today’s readings', items: [] };
@@ -3210,6 +3211,163 @@
       ta.remove(); done();
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  // ── The day as an ebook (John's account only, Dec 2026) ──
+  // One EPUB with the day's Bible readings, Lars Enarson's weekly commentary, the Henry/Ryle commentaries and the Your
+  // study sections, each a chapter (so ElevenReader and other ebook apps list them), with the texts, filters and titles
+  // as shown. The commentaries and study sections are read from deeper.html and study.html, opened in hidden frames.
+  // On a phone the share sheet opens (e.g. ElevenReader); elsewhere the file downloads.
+  function EBOOK_BTN(row) {
+    return '<button type="button" class="dp-ebook" style="grid-row:' + row + '" title="The day as an ebook" aria-label="Make an ebook of the whole day">' +
+      '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 6.5C10.3 5.2 7.9 4.6 4.5 4.7v12.6c3.4-.1 5.8.5 7.5 1.8 1.7-1.3 4.1-1.9 7.5-1.8V4.7c-3.4-.1-5.8.5-7.5 1.8z"/><path d="M12 6.5v12.6"/></svg></button>';
+  }
+  function xesc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function frameParts(url, extraWait) {
+    return new Promise(function (resolve) {
+      var f = document.createElement('iframe');
+      f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+      f.style.cssText = 'position:fixed;left:-12000px;top:0;width:1200px;height:900px;border:0;visibility:hidden';
+      var t0 = Date.now(), finished = false;
+      function finish(parts) { if (finished) return; finished = true; resolve(parts || []); setTimeout(function () { f.remove(); }, 0); }
+      function poll() {
+        if (finished) return;
+        var w = f.contentWindow;
+        if (Date.now() - t0 > 30000) return finish(w && w.DBTracks && w.DBTracks.ebookParts ? w.DBTracks.ebookParts() : []);
+        if (!w || !w.DBTracks || !w.DBTracks.ready) return setTimeout(poll, 200);
+        w.DBTracks.ready.then(function () {
+          (function wait() {
+            if (extraWait && !extraWait(w.document) && Date.now() - t0 < 20000) return setTimeout(wait, 250);
+            setTimeout(function () { finish(w.DBTracks.ebookParts()); }, 300);
+          })();
+        });
+      }
+      f.addEventListener('load', poll);
+      f.src = url;
+      document.body.appendChild(f);
+    });
+  }
+  function bibleParts() {
+    return Array.prototype.map.call(document.querySelectorAll('#portions section.portion'), function (sec) {
+      var lab = sec.querySelector('.division-label'), h = sec.querySelector('.chapter-head');
+      var lc = lab ? lab.cloneNode(true) : null; if (lc) lc.querySelectorAll('.he').forEach(function (x) { x.remove(); });
+      var title = h ? (h.querySelector('.ch-ref') || h).textContent.replace(/\s+/g, ' ').trim() : '';
+      var body = readingText(sec);
+      if (!body) return null;
+      return { nav: title, eyebrow: lc ? lc.textContent.trim() : '', title: title, sub: '',
+        blocks: body.split(/\n\n+/).map(function (t) { return { k: 'p', t: t }; }) };
+    }).filter(Boolean);
+  }
+  // A ZIP with no compression (enough for an EPUB; the mimetype entry must be first and stored)
+  var CRC = (function () { var t = [], c; for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    var enc = new TextEncoder(), chunks = [], central = [], off = 0;
+    function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+    function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    files.forEach(function (f) {
+      var name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+      var common = [].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0));
+      var head = new Uint8Array([].concat(u32(0x04034b50), common));
+      chunks.push(head, name, data);
+      central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), common, u16(0), u16(0), u16(0), u32(0), u32(off))), name);
+      off += head.length + name.length + data.length;
+    });
+    var cdSize = central.reduce(function (a, c) { return a + c.length; }, 0);
+    var end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cdSize), u32(off), u16(0)));
+    return new Blob(chunks.concat(central, [end]), { type: 'application/epub+zip' });
+  }
+  function epub(bookTitle, parts) {
+    var id = 'urn:uuid:' + ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, function (c) { return (c ^ Math.random() * 16 >> c / 4).toString(16); });
+    var modified = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    var css = 'body{font-family:serif;line-height:1.5;margin:0 4%}h1{font-size:1.5em;margin:0.2em 0 0.4em;text-align:center}' +
+      '.eyebrow{text-align:center;font-size:0.8em;letter-spacing:0.08em;text-transform:uppercase;color:#7a6a55;margin-top:2em}' +
+      '.sub{text-align:center;font-style:italic;color:#555;margin-bottom:1.6em}h2{font-size:1.2em;margin-top:1.4em}h3{font-size:1em;margin-top:1.2em}' +
+      'blockquote{margin:1em 1.5em;font-style:italic}.by{font-size:0.85em;color:#666;font-style:italic}.he{direction:rtl;text-align:right}';
+    function xhtml(title, inner) {
+      return '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en" lang="en">' +
+        '<head><meta charset="utf-8"/><title>' + xesc(title) + '</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body>' + inner + '</body></html>';
+    }
+    var files = [{ name: 'mimetype', data: 'application/epub+zip' },
+      { name: 'META-INF/container.xml', data: '<?xml version="1.0" encoding="UTF-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' },
+      { name: 'OEBPS/style.css', data: css }];
+    var manifest = '', spine = '', navLis = '', ncx = '';
+    parts.forEach(function (p, k) {
+      var fn = 'c' + (k < 9 ? '0' : '') + (k + 1) + '.xhtml';
+      var inner = '<section epub:type="chapter">' + (p.eyebrow ? '<p class="eyebrow">' + xesc(p.eyebrow) + '</p>' : '') +
+        '<h1>' + xesc(p.title) + '</h1>' + (p.sub ? '<p class="sub">' + xesc(p.sub) + '</p>' : '') +
+        p.blocks.map(function (b) {
+          var t = xesc(b.t).replace(/\n/g, '<br/>');
+          return b.k === 'h2' ? '<h2>' + t + '</h2>' : b.k === 'h3' ? '<h3>' + t + '</h3>' : b.k === 'q' ? '<blockquote><p>' + t + '</p></blockquote>' :
+            b.k === 'by' ? '<p class="by">' + t + '</p>' : b.k === 'he' ? '<p class="he" dir="rtl" xml:lang="he" lang="he">' + t + '</p>' : '<p>' + t + '</p>';
+        }).join('') + '</section>';
+      files.push({ name: 'OEBPS/' + fn, data: xhtml(p.nav, inner) });
+      manifest += '<item id="c' + (k + 1) + '" href="' + fn + '" media-type="application/xhtml+xml"/>';
+      spine += '<itemref idref="c' + (k + 1) + '"/>';
+      navLis += '<li><a href="' + fn + '">' + xesc(p.nav) + '</a></li>';
+      ncx += '<navPoint id="n' + (k + 1) + '" playOrder="' + (k + 1) + '"><navLabel><text>' + xesc(p.nav) + '</text></navLabel><content src="' + fn + '"/></navPoint>';
+    });
+    files.push({ name: 'OEBPS/nav.xhtml', data: xhtml('Contents', '<nav epub:type="toc" id="toc"><h1>Contents</h1><ol>' + navLis + '</ol></nav>') });
+    files.push({ name: 'OEBPS/toc.ncx', data: '<?xml version="1.0" encoding="UTF-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="' + id + '"/></head>' +
+      '<docTitle><text>' + xesc(bookTitle) + '</text></docTitle><navMap>' + ncx + '</navMap></ncx>' });
+    files.push({ name: 'OEBPS/content.opf', data: '<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="en">' +
+      '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">' + id + '</dc:identifier><dc:title>' + xesc(bookTitle) + '</dc:title>' +
+      '<dc:creator>Daily Bread Online</dc:creator><dc:language>en</dc:language><meta property="dcterms:modified">' + modified + '</meta></metadata>' +
+      '<manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>' +
+      '<item id="css" href="style.css" media-type="text/css"/>' + manifest + '</manifest><spine toc="ncx">' + spine + '</spine></package>' });
+    return zip(files);
+  }
+  var ebookFile = null;   // the last one made: { date, file }
+  function ebookToast(b, msg, ms) {
+    var t = document.querySelector('.dp-copied') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dp-copied', role: 'status' }));
+    t.textContent = msg;
+    var r = b.getBoundingClientRect();
+    t.style.top = (r.top + window.scrollY - 40) + 'px';
+    t.style.left = Math.max(12, Math.min(r.left + window.scrollX - 101, document.documentElement.clientWidth - 242)) + 'px';
+    t.classList.add('on');
+    clearTimeout(ebookToast.timer);
+    if (ms) ebookToast.timer = setTimeout(function () { t.classList.remove('on'); }, ms);
+  }
+  function ebookDeliver(b, file) {
+    if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: file.name.replace(/\.epub$/, '') }).then(function () {
+        ebookToast(b, 'Ebook shared', 1800);
+      }, function (err) {
+        if (err && err.name === 'AbortError') { document.querySelector('.dp-copied').classList.remove('on'); return; }
+        ebookToast(b, 'Ebook ready: tap again to share', 0);   // the tap was used up while it was being made
+        b.classList.add('is-ready');
+      });
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    ebookToast(b, 'Ebook downloaded', 1800);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.dp-ebook');
+    if (!b || !current || !current.day) return;
+    e.preventDefault();
+    var day = current.day;
+    if (ebookFile && ebookFile.date === day.date && b.classList.contains('is-ready')) { b.classList.remove('is-ready'); ebookDeliver(b, ebookFile.file); return; }
+    if (b.classList.contains('is-busy')) return;
+    b.classList.add('is-busy');
+    ebookToast(b, 'Making the day’s ebook…', 0);
+    var larsDone = function (d) { var body = d.getElementById('cm-body'), only = d.querySelector('.cm-only'); return (body && body.children.length) || (only && only.hidden); };
+    Promise.all([frameParts('deeper.html?d=' + day.date, larsDone), frameParts('study.html')]).then(function (res) {
+      var dObj = new Date(day.date + 'T12:00:00');
+      var title = 'Daily Bread · ' + dObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
+        (day.hebrewDate ? ' · ' + day.hebrewDate : '');
+      var blob = epub(title, bibleParts().concat(res[0], res[1]));
+      var file = new File([blob], 'Daily Bread ' + day.date + '.epub', { type: 'application/epub+zip' });
+      ebookFile = { date: day.date, file: file };
+      b.classList.remove('is-busy');
+      ebookDeliver(b, file);
+    }).catch(function () {
+      b.classList.remove('is-busy');
+      ebookToast(b, 'Could not make the ebook just now', 2500);
+    });
   });
 
   // Footer credits: open and close the full paragraph

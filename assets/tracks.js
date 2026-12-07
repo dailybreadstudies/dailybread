@@ -21,6 +21,7 @@
   var JOHN = '301fb8e297be6804fe1d29bf3fc1c0cbc65e92409cb1a8578fc8f880398b1a80';
   var READERS = [JOHN, '1b4429e97297a7aa7497ff8617fe03191fb9af2fe95b4180cdaa9371bf23609f'];   // John, Sofia
   var reader = null;     // the signed-in reader's hash, once allowed() has checked it
+  var readyDone, ready = new Promise(function (r) { readyDone = r; });   // this page's sections drawn (for the day's ebook)
   var TKEY = 'dbs-tracks', PREFS = 'dbs-tracks-prefs';
   var DATA = 'data/tracks/';
   var PAGE = document.body.getAttribute('data-page') || 'today';
@@ -512,7 +513,8 @@
         show(first, false);
         return Promise.all(ix.tracks.map(function (t, k) { return drawSection(k + 1); }));
       });
-    }).catch(function () { main.innerHTML = '<p class="status">Could not load the study tracks. Please check your connection and try again.</p>'; });
+    }).catch(function () { main.innerHTML = '<p class="status">Could not load the study tracks. Please check your connection and try again.</p>'; })
+      .then(function () { readyDone(); });
   }
   function firstOpen() {       // the first track not yet read today
     var done = marks();
@@ -1028,10 +1030,11 @@
         var p = document.getElementById('study-progress'); if (p) p.hidden = true;
         var s = document.getElementById('study'); if (s && PAGE === 'deeper') s.remove();
         var cx = document.getElementById('cmx'); if (cx) cx.remove();
+        readyDone();
         return;
       }
       seedPreRead();
-      if (PAGE === 'deeper') { deeperSection(); commentaries(); if (reader === JOHN) larsCopy(); }
+      if (PAGE === 'deeper') { deeperSection(); commentaries().then(readyDone, readyDone); if (reader === JOHN) larsCopy(); }
       if (PAGE === 'progress') progressSection();
       if (PAGE === 'today') {
         todayBox();
@@ -1050,5 +1053,43 @@
       if (PAGE === 'progress' && document.documentElement.classList.contains('has-study')) progressSection();
     });
   }
-  window.DBTracks = { messianic: messianic };
+  // ── The day's ebook (John's account, Dec 2026): reader.js opens this page in a hidden frame and asks for its
+  // chapters, as shown here (filter included): { nav, eyebrow, title, sub, blocks: [{ k: 'h2'|'h3'|'p'|'q'|'by'|'he', t }] }
+  function ebText(el) { return el ? cpLine(el) : ''; }
+  function ebBlocks(els, kindOf) {
+    var out = [];
+    Array.prototype.forEach.call(els, function (el) { var k = kindOf(el), t = k && ebText(el); if (t) out.push({ k: k, t: t }); });
+    return out;
+  }
+  function ebookParts() {
+    var parts = [];
+    if (PAGE === 'deeper') {
+      var body = document.getElementById('cm-body'), only = document.querySelector('.cm-only');
+      if (body && body.children.length && !(only && only.hidden)) {
+        var lt = ebText(document.getElementById('cm-hero-title'));
+        parts.push({ nav: 'Lars Enarson: ' + lt, eyebrow: ebText(document.getElementById('cm-eyebrow')), title: lt,
+          sub: ebText(document.getElementById('cm-hero-from')),
+          blocks: ebBlocks(body.children, function (el) { return el.tagName === 'BLOCKQUOTE' ? 'q' : el.matches('.cm-p') ? 'p' : null; }) });
+      }
+      document.querySelectorAll('#cmx .cmx-hero').forEach(function (hero) {
+        var t = ebText(hero.querySelector('.ab-h')), txt = hero.nextElementSibling && hero.nextElementSibling.querySelector('.cmx-text');
+        parts.push({ nav: t, eyebrow: ebText(hero.querySelector('.ab-eyebrow')), title: t, sub: ebText(hero.querySelector('.ab-p')),
+          blocks: txt ? ebBlocks(txt.children, function (el) { return el.matches('.cmx-ch') ? 'h2' : el.matches('.cmx-vv') ? 'h3' : el.matches('.cm-p') ? 'p' : null; }) : [] });
+      });
+    } else if (PAGE === 'study') {
+      document.querySelectorAll('#portions .portion').forEach(function (sec) {
+        var text = sec.querySelector('.st-text');
+        if (!text) return;
+        var track = ebText(sec.querySelector('.division-label')), head = ebText(sec.querySelector('.chapter-head'));
+        var blocks = [];
+        var note = ebText(sec.querySelector('.st-note')); if (note) blocks.push({ k: 'by', t: note });
+        blocks = blocks.concat(ebBlocks(text.children, function (el) { return el.matches('.s2') ? 'h2' : el.matches('.st-he') ? 'he' : 'p'; }));
+        var by = ebText(sec.querySelector('.st-by')); if (by) blocks.push({ k: 'by', t: by });
+        parts.push({ nav: track + ': ' + head, eyebrow: track + ' · ' + ebText(sec.querySelector('.st-where')), title: head,
+          sub: ebText(sec.querySelector('.chapter-sub')), blocks: blocks });
+      });
+    }
+    return parts;
+  }
+  window.DBTracks = { messianic: messianic, ready: ready, ebookParts: ebookParts };
 })();

@@ -241,6 +241,14 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: 0.00
 .dp-item.is-current .dp-ref { color: var(--heading); font-weight: 600; }
 .dp-item.is-current .dp-check { border-color: var(--accent-soft); }
 .dp-item.is-read.is-current .dp-check { border-color: var(--done-fill); }
+/* John's account: the day as an ebook, just left of the copy button */
+.dp-ebook { grid-column: 3; justify-self: end; align-self: center; margin-inline-end: 32px; display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 50%; background: none; color: var(--accent-faint);
+  cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.dp-ebook:hover, .dp-ebook.is-ready { color: var(--accent-deep); border-color: var(--line-strong); background: var(--tint); }
+.dp-ebook.is-busy { animation: dp-ebook-pulse 1s ease-in-out infinite; }
+@keyframes dp-ebook-pulse { 50% { opacity: 0.35; } }
+.dp-ebook:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
 /* John's account: copy the day's text, a quiet button just right of each reading's heading (the heading stays centred) */
 .ch-ref { position: relative; }
 .ch-copy { position: absolute; inset-inline-start: 100%; top: 50%; transform: translateY(-50%); margin-inline-start: 8px;
