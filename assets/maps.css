@@ -10,10 +10,10 @@
   --dbm-water: #9dbac1;
   --dbm-water-line: #4f7b85;
   --dbm-label: #3b3027;
-  --dbm-israel: #24577a;
+  --dbm-israel: #1b72ad;        /* the site palette (the Progress shelf): Apostles blue */
   --dbm-ambush: #3f7a2c;
-  --dbm-enemy: #a23a2b;
-  --dbm-other: #6d5a8c;
+  --dbm-enemy: #9e2f33;         /* Torah deep red */
+  --dbm-other: #946a33;         /* Writings, Jerusalem stone */
   --dbm-fire: #d9741c;
   --dbm-road: #8a7660;          /* road names */
   --dbm-road-line: #a8998a;     /* the road lines themselves */
@@ -25,14 +25,14 @@
   :root:not([data-theme="light"]) {
     --dbm-paper: #2a231c; --dbm-shade: #0c0907; --dbm-highlight: #5b4c3d;
     --dbm-water: #2f4a52; --dbm-water-line: #6b939c; --dbm-label: #e3d8ca;
-    --dbm-israel: #7fb3d4; --dbm-ambush: #9cc77c; --dbm-enemy: #e8907c; --dbm-other: #b9a6dc;
+    --dbm-israel: #6dbbec; --dbm-ambush: #9cc77c; --dbm-enemy: #d2605f; --dbm-other: #c49a5f;
     --dbm-fire: #f2a04a; --dbm-badge-ink: #16120e; --dbm-road: #a8977f; --dbm-road-line: #8d8172; --dbm-region: #e8e0d5; --dbm-city: #f5eee4;
   }
 }
 :root[data-theme="dark"] {
   --dbm-paper: #2a231c; --dbm-shade: #0c0907; --dbm-highlight: #5b4c3d;
   --dbm-water: #2f4a52; --dbm-water-line: #6b939c; --dbm-label: #e3d8ca;
-  --dbm-israel: #7fb3d4; --dbm-ambush: #9cc77c; --dbm-enemy: #e8907c; --dbm-other: #b9a6dc;
+  --dbm-israel: #6dbbec; --dbm-ambush: #9cc77c; --dbm-enemy: #d2605f; --dbm-other: #c49a5f;
   --dbm-fire: #f2a04a; --dbm-badge-ink: #16120e; --dbm-road: #a8977f; --dbm-road-line: #8d8172; --dbm-region: #e8e0d5; --dbm-city: #f5eee4;
 }
 
