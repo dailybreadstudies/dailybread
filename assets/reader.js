@@ -1882,8 +1882,13 @@
     // John's account: copy the text of the day's readings, and the day as an ebook — two quiet pills at the very foot of the
     // page, under the credits (Dec 2026; they were icons beside each reading's heading and beside the last reading)
     var foot = document.querySelector('.reader-footer'), tools = document.getElementById('day-tools');
-    if (foot && !tools) { tools = document.createElement('div'); tools.id = 'day-tools'; tools.className = 'day-tools'; foot.appendChild(tools); }
-    if (tools) tools.innerHTML = sfbOk && !KIDS ? COPY_TEXT_BTN + EBOOK_BTN() : '';
+    if (foot && !tools) {   // one row under the credits: "more" at the start, the tools at the end
+      var row = document.createElement('div'); row.className = 'rf-row';
+      var more = foot.querySelector('.credits-more'); if (more) row.appendChild(more);
+      tools = document.createElement('div'); tools.id = 'day-tools'; tools.className = 'day-tools'; row.appendChild(tools);
+      foot.appendChild(row);
+    }
+    if (tools) tools.innerHTML = sfbOk && !KIDS ? COPY_TEXT_BTN + '<span class="dt-sep" aria-hidden="true">&middot;</span>' + EBOOK_BTN() : '';
     var dayAudio = { title: 'Today’s readings', items: [] };
     refs.forEach(function (r, i) {
       dayAudio.items = dayAudio.items.concat(audioItems(r, books[r.book], i + 1, day.portions[i].label + ' · ' + displayRef(r)));
@@ -3243,7 +3248,7 @@
   var COPY_TEXT_BTN = '<button type="button" class="ch-copy" title="Copy the text of the day’s readings" aria-label="Copy the full text of today’s readings">' +
     '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
     '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>' +
-    '<span>Copy the text of the day’s readings</span></button>';
+    '<span>Copy the day’s text</span></button>';
   var COPY_DROP = 'button, sup, svg, img, figure, aside, div, .msub, .chapter-num, .qa, .vo-label, .lxx-ref, .lxx-alt-note, .lxx-plus, .tcm, .fn-ref';
   function readingText(sec) {
     var scr = sec.querySelector('.scripture');

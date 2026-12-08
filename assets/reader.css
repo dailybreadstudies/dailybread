@@ -256,16 +256,19 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: 0.00
   cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
 .dp-copy:hover { color: var(--accent-deep); border-color: var(--line-strong); background: var(--tint); }
 .dp-copy:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
-/* At the very foot of Today, under the credits (John's account): copy the text of the day's readings, and the day as an ebook —
-   two faded pills side by side, in the style of the Mark … Complete buttons (reader.js, #day-tools) */
-.day-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 2.2rem 0 0; }
+/* The foot of Today (Dec 2026): one quiet row under the credits — "more" at the start, and on John's account the tools at the
+   end (copy the day's text · the day as an ebook), set as plain links in the credits' own type (reader.js, .rf-row, #day-tools) */
+.rf-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; margin-top: 0.3rem; }
+.rf-row .credits-more { margin-top: 0; }
+.day-tools { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .day-tools:empty { display: none; }
-.day-tools :is(.ch-copy, .dp-ebook) { position: static; transform: none; width: auto; height: auto; margin: 0; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.1rem; border: 1px solid var(--rule);
-  border-radius: 999px; background: transparent; color: var(--faint-text); font: 500 0.7rem/1.2 var(--sans); letter-spacing: 0.06em;
-  text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
-.day-tools svg { width: 13px; height: 13px; flex: none; }
-.day-tools :is(.ch-copy, .dp-ebook):hover, .day-tools .dp-ebook.is-ready { color: var(--accent-deep); border-color: var(--line-strong); background: var(--tint); }
-.day-tools :is(.ch-copy, .dp-ebook):focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.day-tools :is(.ch-copy, .dp-ebook) { position: static; transform: none; width: auto; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: none; display: inline-flex; align-items: center; gap: 5px; font: inherit; color: var(--faint-text); cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 2px; transition: color 0.2s; }
+.day-tools svg { width: 12px; height: 12px; flex: none; }
+.day-tools :is(.ch-copy, .dp-ebook):hover, .day-tools .dp-ebook.is-ready { color: var(--accent); background: none; border: 0; }
+.day-tools :is(.ch-copy, .dp-ebook):focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; border-radius: 3px; }
+.dt-sep { color: var(--rule); }
 .day-tools .dp-ebook.is-busy { animation: dp-ebook-pulse 1s ease-in-out infinite; }
 @keyframes dp-ebook-pulse { 50% { opacity: 0.35; } }
 .dp-copied { position: absolute; z-index: 300; width: 230px; text-align: center; padding: 7px 12px; border-radius: 16px;
@@ -318,7 +321,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: 0.00
 .day-done { margin: 0.9rem 0 0; text-align: center; }
 .done-next:empty + .day-done { margin-top: 2rem; }   /* clear of the "1 of 4" under the buttons */
 .dd-title { font-family: var(--display); font-size: 1.6rem; font-weight: 400; color: var(--done); margin: 0 0 0.2rem; }
-.dd-text { font: 400 0.8rem/1.6 var(--sans); color: var(--muted); margin: 0 auto; max-width: 30em; }
+.dd-text { font: 400 0.78rem/1.7 var(--sans); color: var(--muted); margin: 0 auto; max-width: 32rem; }
+.dd-text a { color: var(--accent); text-decoration-color: var(--accent-line); text-underline-offset: 2px; }   /* also the journal link (no visited purple) */
+.dd-text a:hover { color: var(--accent-deep); }
 .dd-progress { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 2px; white-space: nowrap; }
 .dd-progress:hover { color: var(--accent-deep); text-decoration-color: currentColor; }
 .dd-deeper { margin: 1.5rem 0 0; padding: 1.3rem 0 0; border-top: 1px solid var(--rule); }
@@ -384,9 +389,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: 0.00
 .dp-back a { font: 500 0.85rem var(--sans); color: var(--accent); text-decoration: none; }
 .dp-back a:hover { text-decoration: underline; }
 
-.journal-line { margin: 1.4rem auto 0; max-width: 30rem; font: 400 0.74rem/1.7 var(--sans); color: var(--faint-text); }
-.journal-line a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 2px; }
-.journal-line a:hover { color: var(--accent); }
+.journal-line { margin: 1.2rem auto 0; max-width: 32rem; font: 400 0.78rem/1.7 var(--sans); color: var(--muted); }
+.journal-line a { color: var(--accent); text-decoration-color: var(--accent-line); text-underline-offset: 2px; }
+.journal-line a:hover { color: var(--accent-deep); }
 
 /* Readings already marked, ticked in the header */
 
