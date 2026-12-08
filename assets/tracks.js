@@ -988,7 +988,7 @@
   // (on a scale of its own: the commentaries run far shorter than the Bible), filling as its sections are marked Studied.
   var COMM_SHELVES = [
     ['Torah', 0, [['', ['GEN', 'EXO', 'LEV', 'NUM', 'DEU']]], 'DEU'],
-    ['Prophets', 1, [['Former Prophets', ['JOS', 'JDG', '1SA+2SA', '1KI+2KI']], ['Latter Prophets', ['ISA', 'JER', 'EZK']],
+    ['Prophets', 1, [['Former', ['JOS', 'JDG', '1SA+2SA', '1KI+2KI']], ['Latter', ['ISA', 'JER', 'EZK']],   // shorter: the commentary spines are thinner
       ['The Twelve', ['HOS', 'JOL', 'AMO', 'OBA', 'JON', 'MIC', 'NAM', 'HAB', 'ZEP', 'HAG', 'ZEC', 'MAL']]], 'MAL'],
     ['Writings', 2, [['', ['PSA', 'PRO', 'JOB']], ['Five Megillot', ['SNG', 'RUT', 'LAM', 'ECC', 'EST']], ['', ['DAN', 'EZR', 'NEH', '1CH+2CH']]], '1CH+2CH'],
     ['Apostles', 3, [['Gospels (Ryle)', ['MAT', 'MRK', 'LUK', 'JHN']], ['', ['ACT']], ['General Letters', ['JAS', '1PE', '2PE', '1JN', '2JN', '3JN', 'JUD']],
