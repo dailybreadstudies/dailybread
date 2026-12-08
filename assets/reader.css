@@ -1091,7 +1091,9 @@ html:not(.lay-verses) .scripture p:is(.open-dc, .open-flush) { text-indent: 0; }
 html:not(.lay-verses) .scripture p.open-dc .vn-dc { font-size: 0; margin: 0; }
 html:not(.lay-verses) .scripture .dc {   /* as Lars Enarson's commentary drop cap (deeper.html #cm-body .dc): heading face, light, accent colour */
   float: left; font-family: var(--display); font-weight: 300; color: var(--accent);
-  font-size: 3.2em; line-height: 0.82; margin: 0.12em 0.09em 0 -0.03em; padding: 0;
+  /* size and place measured from the fonts on screen (reader.js fitDropCaps); the em values are the fallback before that runs */
+  font-size: var(--dc-size, 3.2em); line-height: 1; height: var(--dc-h, auto); overflow: visible;
+  margin: var(--dc-top, 0.12em) 0.09em 0 -0.03em; padding: 0;
 }
 
 /* Show Verse Numbers: off hides the numbers but keeps them in the text, so maps, notes and links still find their verses */

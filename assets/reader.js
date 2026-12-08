@@ -155,9 +155,51 @@
       } else p.classList.add('open-flush');
     });
   }
+  // Size each drop cap from the real fonts on screen: the letter's top on the cap height of the first line, its foot on the
+  // baseline of the second line, whatever the text size, font or browser (font metrics and Merriweather's optical sizes
+  // differ between browsers, so fixed em values do not fit everywhere). Sets --dc-size, --dc-top, --dc-h (reader.css).
+  var dcCanvas = null;
+  function fontMetrics(font, text) {
+    dcCanvas = dcCanvas || document.createElement('canvas').getContext('2d');
+    dcCanvas.font = font;
+    return dcCanvas.measureText(text);
+  }
+  function fitDropCaps() {
+    if (/(^| )lay-verses( |$)/.test(document.documentElement.className)) return;
+    [].forEach.call(document.querySelectorAll('.scripture p.open-dc .dc'), function (dc) {
+      if (!dc.offsetParent) return;
+      var p = dc.closest('p'), after = dc.nextSibling;
+      while (after && !(after.nodeType === 3 && /\S/.test(after.nodeValue))) after = after.nextSibling;
+      if (!after) return;
+      var pcs = getComputedStyle(after.parentElement), fs = parseFloat(pcs.fontSize);
+      var lh = parseFloat(getComputedStyle(p).lineHeight) || fs * 1.85;
+      var bodyFont = pcs.fontStyle + ' ' + pcs.fontWeight + ' 100px ' + pcs.fontFamily;
+      var bodyCap = fontMetrics(bodyFont, 'H').actualBoundingBoxAscent / 100 * fs;
+      var dcs = getComputedStyle(dc), letter = dc.textContent.slice(-1);
+      var dcFont = dcs.fontStyle + ' ' + dcs.fontWeight + ' 100px ' + dcs.fontFamily;
+      var lm = fontMetrics(dcFont, letter), cap = lm.actualBoundingBoxAscent / 100, desc = (lm.fontBoundingBoxDescent || 25) / 100;
+      if (!cap || !bodyCap) return;
+      var size = (lh + bodyCap) / cap;
+      // the first line's baseline, from the text beside the letter
+      var rg = document.createRange(); rg.selectNodeContents(after);
+      var r1 = rg.getClientRects()[0];
+      if (!r1) return;
+      var base1 = r1.bottom - (fontMetrics(bodyFont, 'Hg').fontBoundingBoxDescent || 25) / 100 * fs;
+      var pTop = p.getBoundingClientRect().top;
+      // the letter's own box: font-size `size`, line-height 1, so its baseline sits `ascent` below the box top
+      var asc = (lm.fontBoundingBoxAscent || 90) / 100, half = (1 - asc - desc) / 2;
+      var top = (base1 + lh - pTop) - (half + asc) * size;
+      var h = Math.max(1, 2 * lh - top - 2);   // the float never reaches the third line
+      var v = [size.toFixed(2) + 'px', top.toFixed(2) + 'px', h.toFixed(2) + 'px'];
+      if (dc.style.getPropertyValue('--dc-size') !== v[0] || dc.style.getPropertyValue('--dc-top') !== v[1]) {
+        dc.style.setProperty('--dc-size', v[0]); dc.style.setProperty('--dc-top', v[1]); dc.style.setProperty('--dc-h', v[2]);
+      }
+    });
+  }
   function layoutMsub() {
     markVerseStarts();
     markOpenings();
+    fitDropCaps();
     var r = document.getElementById('reader');
     if (!r) return;
     var open = document.querySelector(':is(.dbm-pin,.dbf-pin,.dbt-pin,.dbi-pin)[aria-pressed="true"], .dbm-panel, .dbf-panel, .dbt-panel, .dbt-sheet, .scripture .dbm') ||
