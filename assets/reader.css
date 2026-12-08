@@ -1085,6 +1085,15 @@ html.lay-indent .orig-only .vo-para:first-child, html.lay-indent .orig-only .vo-
 html.lay-verses .scripture .verse-num.vn-mid::before { content: ""; display: block; height: 1.05rem; }
 html.lay-verses .scripture p.vs-line:not(:first-child, .stanza + p) { margin-top: 1.05rem; }   /* poetry line that begins a new verse */
 
+/* The opening of a reading (reader.js markOpenings): a two-line drop cap where it begins at a chapter's verse 1 in prose,
+   otherwise just a flush first line. Spaced and Indent layouts only; Verse by verse shows the number as usual. */
+html:not(.lay-verses) .scripture p:is(.open-dc, .open-flush) { text-indent: 0; }
+html:not(.lay-verses) .scripture p.open-dc .vn-dc { font-size: 0; margin: 0; }
+html:not(.lay-verses) .scripture .dc {
+  float: left; font-family: var(--serif); font-size: 3.55em; line-height: 0.82; font-weight: 400;
+  color: var(--heading); margin: 0.11em 0.09em 0 -0.02em; padding: 0;
+}
+
 /* Show Verse Numbers: off hides the numbers but keeps them in the text, so maps, notes and links still find their verses */
 html.no-verses .scripture .verse-num { font-size: 0; margin: 0; }
 

@@ -114,8 +114,50 @@
       }
     });
   }
+  // The opening of each reading (Spaced and Indent layouts): when the reading begins at verse 1 of a chapter in prose,
+  // the first verse/chapter number is hidden and the first letter becomes a two-line drop cap (.open-dc, .dc).
+  // Otherwise (a reading that starts mid-chapter, poetry, Hebrew/Greek text) the first line is only set flush (.open-flush).
+  // The number stays in the page (font-size 0), so verse links, maps and anchors still find it. Verse by verse is untouched (CSS).
+  var DC_SKIP = /(^| )(msub|verse-num|chapter-num|fn-ref|vp-orig|dbm-pin|dbf-pin|dbt-pin|dbi-pin)( |$)/;
+  function markOpenings() {
+    [].forEach.call(document.querySelectorAll('div.scripture:not([data-open])'), function (sc) {
+      var p = sc.querySelector(':scope > p');
+      if (!p) return;
+      sc.setAttribute('data-open', '');
+      var mark = p.querySelector('.verse-num, .chapter-num');
+      var poetry = /(^| )(q1|q2|qr|li1|li2|qa|d)( |$)/.test(p.className);
+      var orig = sc.classList.contains('he-text') || sc.querySelector('.orig-only') || /^(he|grc)$/.test(p.getAttribute('lang') || '');
+      var atOne = mark && (mark.classList.contains('chapter-num') || mark.getAttribute('data-v') === '1');
+      var letter = null, node, m;
+      if (atOne && !poetry && !orig) {
+        var tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, { acceptNode: function (t) {
+          for (var e = t.parentElement; e && e !== p; e = e.parentElement) {
+            if (e.tagName === 'SUP' || e.tagName === 'BUTTON' || (typeof e.className === 'string' && DC_SKIP.test(e.className))) return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        } });
+        while ((node = tw.nextNode())) {
+          if (!/\S/.test(node.nodeValue)) continue;
+          m = /^(\s*)([“‘"'(\[«]*[A-Za-zÀ-ɏ])/.exec(node.nodeValue);
+          if (m) letter = node;
+          break;   // the first real text must open with a letter (or quote + letter)
+        }
+      }
+      if (letter) {
+        var rest = letter.splitText(m[1].length);
+        rest.splitText(m[2].length);
+        var dc = document.createElement('span');
+        dc.className = 'dc';
+        rest.parentNode.replaceChild(dc, rest);
+        dc.appendChild(rest);
+        mark.classList.add('vn-dc');
+        p.classList.add('open-dc');
+      } else p.classList.add('open-flush');
+    });
+  }
   function layoutMsub() {
     markVerseStarts();
+    markOpenings();
     var r = document.getElementById('reader');
     if (!r) return;
     var open = document.querySelector(':is(.dbm-pin,.dbf-pin,.dbt-pin,.dbi-pin)[aria-pressed="true"], .dbm-panel, .dbf-panel, .dbt-panel, .dbt-sheet, .scripture .dbm') ||
@@ -177,7 +219,7 @@
     var d = msubCanvas.measureText('Hg').fontBoundingBoxDescent;
     return d === undefined ? size * 0.25 : d;
   }
-  var MSUB_SKIP = 'sup, button, .msub, .chapter-num, .vp-orig, .dbm-pin, .dbf-pin, .dbt-pin, .dbi-pin';
+  var MSUB_SKIP = 'sup, button, .msub, .chapter-num, .dc, .vp-orig, .dbm-pin, .dbf-pin, .dbt-pin, .dbi-pin';
   function bibleLines(sc) {
     var w = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT), nodes = [], t, size = {};
     while ((t = w.nextNode())) {
