@@ -596,7 +596,8 @@
     if (places && spec.named) {                       // the map's own named places are drawn larger; drop their duplicates
       places = { type: 'FeatureCollection', features: places.features.filter(function (f) {
         return !spec.named.some(function (p) {
-          return (p.name === f.properties.n || p.short === f.properties.n) && Math.abs(p.ll[0] - f.geometry.coordinates[0]) < 0.03 && Math.abs(p.ll[1] - f.geometry.coordinates[1]) < 0.03;
+          var dx = Math.abs(p.ll[0] - f.geometry.coordinates[0]), dy = Math.abs(p.ll[1] - f.geometry.coordinates[1]);
+          return ((p.name === f.properties.n || p.short === f.properties.n) && dx < 0.03 && dy < 0.03) || (dx < 0.007 && dy < 0.006);
         });
       }) };
     }
@@ -690,13 +691,14 @@
       started = true;
       try {
         addLayers(ctx, ml, spec);
+        if (map.getLayer('region-label')) map.moveLayer('region-label');   // placed first: the region names keep their room, the minor labels yield
         addMarks(ctx, ml, spec, hn);
         ctx.ready = true;
         setMode(ctx, 'ancient');
         fitDefault(ctx, 0);
         applyVisibility(ctx);
         if (spec.base) baseSetup(ctx);
-        else watchArrows(ctx);
+        else { watchArrows(ctx); watchClutter(ctx); }
         var q = ctx.queue; ctx.queue = [];
         q.forEach(function (fn) { setTimeout(function () { fn(ctx); }, 250); });
       } catch (err) { console.error('Map setup failed', err); }
@@ -718,12 +720,13 @@
     });
     var rz = spec.regionZoom || 7.4;           // from this zoom the second-rank regions fade in (wide maps set their own)
     map.addLayer({ id: 'region-label', type: 'symbol', source: 'regions', minzoom: spec.world ? 2 : 5.5, maxzoom: 11,
-      layout: { 'text-field': ['get', 'n'], 'text-transform': 'uppercase',
+      layout: { 'text-field': ['step', ['zoom'], ['case', ['<=', ['get', 'r'], 1], ['get', 'n'], ''], rz + 0.6, ['case', ['<=', ['get', 'r'], 2], ['get', 'n'], ''], rz + 1.2, ['get', 'n']],
+        'text-transform': 'uppercase',
         // the main regions (rank 1: Judea, Samaria, Galilee…) in bold and a little larger; lesser ones stay light
         'text-font': ['case', ['<=', ['get', 'r'], 1], ['literal', ['Noto Sans Bold']], ['literal', ['Noto Sans Regular']]],
         'text-letter-spacing': ['case', ['<=', ['get', 'r'], 1], 0.5, 0.6],
         'text-size': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['<=', ['get', 'r'], 1], 12, 10.5], 9, ['case', ['<=', ['get', 'r'], 1], 16.5, 14.5]], 'text-max-width': 30, 'text-line-height': 1.55,
-        'text-allow-overlap': true, 'text-ignore-placement': true, 'symbol-sort-key': ['get', 'r'] },
+        'text-allow-overlap': true, 'text-ignore-placement': false, 'symbol-sort-key': ['get', 'r'] },
       // zoomed out, only the main (bold) regions show; the lesser ones fade in as you zoom in (rank 2 from 7.4, rank 3 from 8)
       paint: { 'text-color': css('--dbm-region'), 'text-halo-color': css('--dbm-paper'), 'text-halo-width': 1.2,
         'text-opacity': ['interpolate', ['linear'], ['zoom'],
@@ -757,7 +760,9 @@
         'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 11, 0.8, 14, 1] } });
     map.addLayer({ id: 'places-label', type: 'symbol', source: 'places', minzoom: 7.5,
       layout: {
-        'text-field': ['coalesce', ['get', 'd'], ['get', 'n']],
+        // zoomed out, only the surely located places are named; the possible ones from zoom 9.3, the uncertain (italic) from 10
+        'text-field': ['step', ['zoom'], ['case', ['==', ['get', 'c'], 2], ['coalesce', ['get', 'd'], ['get', 'n']], ''],
+          9.3, ['case', ['>=', ['get', 'c'], 1], ['coalesce', ['get', 'd'], ['get', 'n']], ''], 10, ['coalesce', ['get', 'd'], ['get', 'n']]],
         'text-font': ['case', ['==', ['get', 'c'], 0], ['literal', ['Noto Sans Italic']], ['literal', ['Noto Sans Bold']]],
         'text-size': ['interpolate', ['linear'], ['zoom'], 8, 10.5, 13, 13],
         'text-variable-anchor': ['top', 'right', 'left', 'bottom'], 'text-radial-offset': 0.6, 'text-justify': 'auto', 'text-optional': true,
@@ -938,6 +943,78 @@
     map.on('idle', function () { if (!ctx.arrowsSettled) { ctx.arrowsSettled = true; placeArrows(ctx); } });
   }
 
+  /* Keeping labels out of each other's way. The map's own labels (MapLibre symbols) cannot see the HTML marks
+     drawn over the map (the story's places, the move numbers, the symbols), so each HTML mark gets an invisible
+     stand-in of its own size in a top symbol layer ("blockers"): the map's labels then make room for it, and a minor
+     place's name is left out rather than written under it. The story's places whose names would collide with
+     one another keep their mark, and the later ones in the list drop their name until there is room. */
+  function addBlockers(ctx) {
+    var map = ctx.map, cv = map.getCanvasContainer().getBoundingClientRect(), feats = [], made = {};
+    (ctx.blockers || []).forEach(function (b) {
+      var e = b.marker.getElement();
+      if (!e || e.classList.contains('dbm-off')) return;
+      var r = e.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var p = map.project(b.marker.getLngLat());
+      // the box around the mark and its anchor point, and where in that box the point lies (for icon-anchor)
+      var x0 = Math.min(r.left - cv.left - p.x, 0), x1 = Math.max(r.right - cv.left - p.x, 0);
+      var y0 = Math.min(r.top - cv.top - p.y, 0), y1 = Math.max(r.bottom - cv.top - p.y, 0);
+      var w = Math.ceil(x1 - x0) + 4, h = Math.ceil(y1 - y0) + 2, id = 'dbm-blk-' + w + 'x' + h;
+      var fx = -x0 / (x1 - x0 || 1), fy = -y0 / (y1 - y0 || 1);
+      var v = fy < 0.25 ? 'top' : fy > 0.75 ? 'bottom' : '', hz = fx < 0.25 ? 'left' : fx > 0.75 ? 'right' : '';
+      var anchor = v && hz ? v + '-' + hz : v || hz || 'center';
+      if (!made[id] && !map.hasImage(id)) map.addImage(id, { width: w, height: h, data: new Uint8Array(w * h * 4) });
+      made[id] = 1;
+      var props = { img: id, anchor: anchor };
+      if (b.n != null) props.n = b.n;
+      feats.push({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: b.marker.getLngLat().toArray() } });
+    });
+    var data = { type: 'FeatureCollection', features: feats };
+    if (map.getSource('blockers')) { map.getSource('blockers').setData(data); return; }
+    map.addSource('blockers', { type: 'geojson', data: data });
+    map.addLayer({ id: 'blockers', type: 'symbol', source: 'blockers',
+      layout: { 'icon-image': ['get', 'img'], 'icon-anchor': ['get', 'anchor'], 'icon-allow-overlap': true, 'icon-ignore-placement': false },
+      paint: { 'icon-opacity': 0 } });
+  }
+  function declutterNamed(ctx) {
+    var kept = [];
+    function hit(a, b) { return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }
+    (ctx.namedMarks || []).forEach(function (m) {
+      var e = m.getElement(), l = e.querySelector('.lbl'), d = e.querySelector('.dot');
+      if (d) kept.push(d.getBoundingClientRect());
+    });
+    var dots = kept.slice();
+    kept = [];
+    (ctx.namedMarks || []).forEach(function (m) {
+      var e = m.getElement(), l = e.querySelector('.lbl'), dot = e.querySelector('.dot');
+      if (!l) return;
+      var r = l.getBoundingClientRect(), own = dot && dot.getBoundingClientRect();
+      var clash = kept.some(function (k) { return hit(r, k); }) ||
+        dots.some(function (k) { return k !== own && !(own && k.left === own.left && k.top === own.top) && hit(r, k); });
+      l.style.visibility = clash ? 'hidden' : '';
+      if (!clash) kept.push(r);
+    });
+    // the symbols' small captions ("Hailstones", "Valley of Aijalon") give way to the places and the move numbers
+    var badges = [];
+    (ctx.blockers || []).forEach(function (b) { if (b.n != null) { var e = b.marker.getElement(); if (!e.classList.contains('dbm-off')) badges.push(e.getBoundingClientRect()); } });
+    ctx.root.querySelectorAll('.dbm-sym > span').forEach(function (sp) {
+      sp.style.visibility = '';
+      var r = sp.getBoundingClientRect();
+      var clash = kept.concat(dots, badges).some(function (k) { return hit(r, k); });
+      sp.style.visibility = clash ? 'hidden' : '';
+      if (!clash) kept.push(r);
+    });
+  }
+  function watchClutter(ctx) {
+    var map = ctx.map, t = null;
+    function later() { clearTimeout(t); t = setTimeout(function () { declutterNamed(ctx); }, 60); }
+    var done = false;
+    function first() { if (done) return; done = true; addBlockers(ctx); declutterNamed(ctx); }
+    map.once('idle', first);
+    setTimeout(first, 1500);                         // in case the background tiles never finish loading
+    map.on('zoomend', later); map.on('rotateend', later); map.on('pitchend', later); map.on('resize', later);
+  }
+
   function addMarks(ctx, ml, spec, hn) {
     var map = ctx.map;
     function mk(node, ll, opts) { return new ml.Marker(Object.assign({ element: node }, opts || {})).setLngLat(ll).addTo(map); }
@@ -956,6 +1033,7 @@
       if (s.type === 'fire') { list.push(mk(el('div', 'dbm-glow'), s.at)); list.push(mk(el('div', 'dbm-sym', SYM.fire(color)), s.at, { offset: off || [14, -14] })); }
       else if (['camp', 'captured', 'tabernacle', 'altar', 'tomb', 'stones'].indexOf(s.type) >= 0) list.push(mk(el('div', 'dbm-sym', lbl + SYM[s.type](color)), s.at, { anchor: 'bottom', offset: off || [0, 6] }));
       else list.push(mk(el('div', 'dbm-sym', SYM[s.type](color) + lbl), s.at, { offset: off || (s.type === 'ambush' ? [0, 8] : [0, 0]) }));
+      list.forEach(function (mm) { (ctx.blockers = ctx.blockers || []).push({ marker: mm, sym: i }); });
     });
     (spec.moves || []).forEach(function (m) {
       var lines = linesOf(m), list = ctx.marks.moves[m.n] = [];
@@ -968,7 +1046,11 @@
           (ctx.arrows = ctx.arrows || []).push({ marker: am, line: c });
         }
         var badgeOn = m.badges === 'all' || li === (m.badgeLine || 0);
-        if (badgeOn) list.push(mk(el('div', 'dbm-num', '<span class="dbm-badge" style="background:' + sideColor(m.side) + '">' + m.n + '</span>'), along(c, m.at == null ? 0.5 : m.at)));
+        if (badgeOn) {
+          var bm = mk(el('div', 'dbm-num', '<span class="dbm-badge" style="background:' + sideColor(m.side) + '">' + m.n + '</span>'), along(c, m.at == null ? 0.5 : m.at));
+          list.push(bm);
+          (ctx.blockers = ctx.blockers || []).push({ marker: bm, n: m.n });
+        }
       });
     });
     (spec.named || []).forEach(function (p) {
@@ -976,7 +1058,9 @@
       var node = el('div', 'dbm-pl ' + pos, '<span class="dot"></span><span class="lbl">' + esc(p.short ? p.short : displayName(p.name, hn)) + '</span>');
       node.addEventListener('click', function (ev) { ev.stopPropagation(); showNamed(ctx, p.name); });
       var A = { left: ['right', [7, 0]], right: ['left', [-7, 0]], above: ['bottom', [0, 7]] }[pos] || ['top', [0, -7]];
-      mk(node, p.ll, { anchor: A[0], offset: A[1] });
+      var nm = mk(node, p.ll, { anchor: A[0], offset: A[1] });
+      (ctx.blockers = ctx.blockers || []).push({ marker: nm });
+      (ctx.namedMarks = ctx.namedMarks || []).push(nm);
     });
     ctx.hn = hn;
   }
@@ -1003,6 +1087,7 @@
       (ctx.marks.moves[m.n] || []).forEach(function (mm) { mm.getElement().classList.toggle('dbm-off', !on); });
     });
     ctx.map.setFilter('moves-casing', ['in', ['get', 'n'], ['literal', Array.from(ctx.shown)]]);
+    if (ctx.map.getSource('blockers')) addBlockers(ctx);
     ['places-dot', 'places-mount', 'places-label'].forEach(function (id) { ctx.map.setLayoutProperty(id, 'visibility', ctx.citiesOn ? 'visible' : 'none'); });
     var gl = ['literal', Array.from(ctx.gshown || [])];
     ['garea-fill', 'garea-line', 'garea-label', 'gpoint', 'gpoint-mount', 'gpoint-label'].forEach(function (id) {
