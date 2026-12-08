@@ -225,3 +225,5 @@ body[data-page="study"] { overflow-x: clip; }
 .st-body .st-text p { margin-bottom: 1.2rem; }
 .st-body .st-text .st-he { font-size: 1.3rem; }
 .st-body .done-row { margin-top: 2.4rem; }
+/* The drop cap as in the commentaries (article.css .ar-col .dc), not the Bible reader's two-line one */
+html:not(.lay-verses) .st-body .scripture .dc { font-size: 5.3em; line-height: 0.78; height: auto; margin: 0.08em 0.07em 0 -0.04em; }
