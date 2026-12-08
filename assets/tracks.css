@@ -217,7 +217,7 @@ body[data-page="study"] { overflow-x: clip; }
     margin: 0; padding: 0; border-top: none; }
 }
 .st-hero .ar-title { text-align: start; margin-inline: 0; }
-.st-hero .ar-from { text-align: start; font-style: italic; font-weight: 300; margin: 0; color: #f0dcc4; }
+.st-hero .ar-from { text-align: start; font-style: normal; font-weight: 400; margin: 0; color: rgba(255, 255, 255, 0.9); }
 .st-hero .st-tools { justify-content: flex-start; margin: 1.4rem 0 0; }
 .st-body { width: 100vw; margin-inline: calc(50% - 50vw); }
 /* the text set as in the commentaries: the same column and size */
@@ -225,5 +225,3 @@ body[data-page="study"] { overflow-x: clip; }
 .st-body .st-text p { margin-bottom: 1.2rem; }
 .st-body .st-text .st-he { font-size: 1.3rem; }
 .st-body .done-row { margin-top: 2.4rem; }
-.st-text .dc { float: inline-start; font-family: var(--display); font-weight: 300; color: var(--accent); font-size: 4.6em; line-height: 0.78;
-  margin: 0.08em 0.07em 0 -0.04em; }
