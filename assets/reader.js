@@ -3275,11 +3275,15 @@
   }
   // The day's opening, for the copied text and the ebook (Dec 2026): the date, the Today box (Hebcal / John's calendar note),
   // Today in History, the calendar intro, and a reminder to pray — as shown, without buttons or the location picker
+  function dayTitle(d) {   // "Daily Bread · Tuesday 8 December 2026 · 28 Kislev 5787": the ebook's title and the copied text's first line
+    var dObj = new Date(d.date + 'T12:00:00');
+    return 'Daily Bread · ' + dObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
+      (d.hebrewDate ? ' · ' + d.hebrewDate : '');
+  }
   function dayIntro() {
     var d = current && current.day;
     if (!d) return { title: '', paras: [] };
-    var dObj = new Date(d.date + 'T12:00:00');
-    var title = dObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (d.hebrewDate ? ' · ' + d.hebrewDate.replace(/\s+\d{4}$/, '') : '');
+    var title = dayTitle(d);   // the same standard start as the ebook's title
     var paras = [];
     function add(el) {
       if (!el || el.hidden || el.closest('[hidden]')) return;
@@ -3483,9 +3487,7 @@
         return [r[0].concat(r[1], r[2], r[3]), r[4]];
       });
     }).then(function (res) {
-      var dObj = new Date(day.date + 'T12:00:00');
-      var title = 'Daily Bread · ' + dObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
-        (day.hebrewDate ? ' · ' + day.hebrewDate : '');
+      var title = dayTitle(day);
       var blob = epub(title, bibleParts().concat(res[0], res[1]));
       var file = new File([blob], 'Daily Bread ' + day.date + '.epub', { type: 'application/epub+zip' });
       ebookFile = { date: day.date, file: file };
