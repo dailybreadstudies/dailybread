@@ -36,9 +36,17 @@ TRACKS = {
                         [35.112, 31.825], [35.135, 31.838], [35.16, 31.845], [35.183, 31.847]],
     # from Gibeon north-east over the plateau to the ridge road near Ramah, without going round by Jerusalem's road
     'Gibeon to the ridge': [[35.183, 31.847], [35.196, 31.856], [35.208, 31.866], [35.217, 31.877]],
+    # the Way of Michmash: up from Jericho by Michmash, Geba and Ramah to Gibeon (the direct ascent; Joshua's night march)
+    'Way of Michmash': [[35.445, 31.872], [35.41, 31.866], [35.37, 31.862], [35.33, 31.867], [35.297, 31.872], [35.275, 31.868],
+                        [35.255, 31.859], [35.235, 31.853], [35.21, 31.85], [35.183, 31.847]],
+    # the Valley of Elah east past Socoh, up to the Valley of Rephaim and Jerusalem
+    'Elah to Jerusalem': [[34.936, 31.7], [34.96, 31.69], [34.985, 31.685], [35.02, 31.693], [35.06, 31.705], [35.1, 31.72],
+                          [35.14, 31.735], [35.18, 31.746], [35.219, 31.749]],
+    'Jarmuth to Elah': [[34.975, 31.708], [34.978, 31.695], [34.985, 31.685]],
+    'Eglon to Hebron': [[34.928, 31.492], [34.97, 31.499], [35.01, 31.507], [35.05, 31.515], [35.08, 31.521], [35.102, 31.525]],
     'Jericho to Gilgal': [[35.445, 31.872], [35.452, 31.877], [35.46, 31.882]],
     # Makkedah (10:10, 16): south down the Shephelah from Azekah
-    'Azekah to Makkedah': [[34.936, 31.7], [34.95, 31.67], [34.965, 31.64], [34.975, 31.61]],
+    'Azekah to Makkedah': [[34.936, 31.7], [34.95, 31.665], [34.96, 31.625], [34.966, 31.58], [34.967, 31.535]],
 }
 
 # map id → move number → route
@@ -46,24 +54,24 @@ TRACKS = {
 #   shift: sideways offset in degrees (+ = to the right of the direction of travel)
 ROUTES = {
     'josh-10-gibeon': {
-        # 1. the five kings converge on Gibeon (one line each)
+        # 1. the five kings gather to Adoni-zedek at Jerusalem and march north to Gibeon (one line each)
         1: [
-            {'stops': [[35.23417, 31.77667], [35.18335, 31.84745]]},                           # Jerusalem, up the ridge
-            {'stops': [[35.10222, 31.52509], [35.18335, 31.84745]], 'shift': 0.004},           # Hebron, up the ridge road
-            {'stops': [[34.975, 31.7083], [35.18335, 31.84745]]},                              # Jarmuth, up the Sorek valley
-            {'stops': [[34.84917, 31.56528], [35.18335, 31.84745]], 'shift': -0.004},          # Lachish
-            {'stops': [[34.92806, 31.49181], [35.18335, 31.84745]], 'shift': -0.008},          # Eglon
+            {'stops': [[35.23417, 31.77667], [35.18335, 31.84745]]},                                            # Jerusalem
+            {'stops': [[35.10222, 31.52509], [35.23417, 31.77667], [35.18335, 31.84745]], 'shift': 0.003},      # Hebron, up the ridge
+            {'stops': [[34.975, 31.7083], [35.23417, 31.77667], [35.18335, 31.84745]], 'shift': -0.003},       # Jarmuth, up the Elah valley
+            {'stops': [[34.84917, 31.56528], [34.936, 31.7], [35.23417, 31.77667], [35.18335, 31.84745]], 'shift': -0.006},   # Lachish
+            {'stops': [[34.92806, 31.49181], [35.10222, 31.52509], [35.23417, 31.77667], [35.18335, 31.84745]], 'shift': 0.006},  # Eglon, by Hebron
         ],
-        # 2. Gibeon's messengers to Gilgal, keeping north of Jerusalem by the Bethel road
-        2: {'stops': [[35.18335, 31.84745], [35.241, 31.923], [35.46, 31.882]], 'shift': 0.004},
-        # 3. Joshua's night march up from Gilgal
-        3: {'stops': [[35.46, 31.882], [35.241, 31.923], [35.188, 31.851]], 'shift': 0.004},
+        # 2. Gibeon's messengers to Gilgal by the Way of Michmash
+        2: {'stops': [[35.18335, 31.84745], [35.46, 31.882]], 'shift': 0.004},
+        # 3. Joshua's night march up the same ascent
+        3: {'stops': [[35.46, 31.882], [35.19, 31.849]], 'shift': 0.004},
         # 4. the Amorites flee down the Beth-horon road and the Aijalon valley toward Azekah
         4: {'stops': [[35.172, 31.85], [35.0, 31.88], [34.95, 31.718]], 'shift': -0.004},
-        # 5. Israel in pursuit
-        5: {'stops': [[35.178, 31.856], [35.0, 31.88], [34.942, 31.705]], 'shift': 0.004},
+        # 5. Israel in pursuit, "as far as Azekah and Makkedah" (v. 10)
+        5: {'stops': [[35.178, 31.856], [35.0, 31.88], [34.936, 31.7], [34.96656, 31.53472]], 'shift': 0.004},
         # 6. back to Gilgal (v. 15)
-        6: {'stops': [[35.19, 31.844], [35.241, 31.923], [35.46, 31.882]], 'shift': -0.004},
+        6: {'stops': [[35.19, 31.844], [35.46, 31.882]], 'shift': -0.004},
     },
 }
 
