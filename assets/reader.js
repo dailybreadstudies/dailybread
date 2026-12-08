@@ -3273,6 +3273,25 @@
     });
     return out.replace(/\n{3,}/g, '\n\n').trim();
   }
+  // The day's opening, for the copied text and the ebook (Dec 2026): the date, the Today box (Hebcal / John's calendar note),
+  // Today in History, the calendar intro, and a reminder to pray — as shown, without buttons or the location picker
+  function dayIntro() {
+    var d = current && current.day;
+    if (!d) return { title: '', paras: [] };
+    var dObj = new Date(d.date + 'T12:00:00');
+    var title = dObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (d.hebrewDate ? ' · ' + d.hebrewDate.replace(/\s+\d{4}$/, '') : '');
+    var paras = [];
+    function add(el) {
+      if (!el || el.hidden || el.closest('[hidden]')) return;
+      var c = el.cloneNode(true);
+      c.querySelectorAll('button, select, svg, [hidden], .loc-auto, .loc-select, .loc-pick').forEach(function (x) { x.remove(); });
+      var t = c.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+      if (t) paras.push(t);
+    }
+    document.querySelectorAll('#today-box p, #history-box p.hist-text, .calendar-intro p').forEach(add);
+    paras.push('Remember to take a moment to pray and bless God before reading the Scriptures.');
+    return { title: title, paras: paras };
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.ch-copy');
     if (!b) return;
@@ -3283,6 +3302,8 @@
       var body = readingText(sec);
       return body ? ref + '\n\n' + body : '';
     }).filter(Boolean).join('\n\n\n');
+    var intro = dayIntro();
+    if (intro.title) text = intro.title + '\n\n' + intro.paras.join('\n\n') + '\n\n\n' + text;
     text = speakable(text);
     function done() {
       var t = document.querySelector('.dp-copied') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dp-copied', role: 'status' }));
@@ -3345,7 +3366,9 @@
     });
   }
   function bibleParts() {
-    return Array.prototype.map.call(document.querySelectorAll('#portions section.portion'), function (sec) {
+    var intro = dayIntro();
+    return (intro.title ? [{ nav: 'Today', eyebrow: 'Today', title: intro.title, sub: '',
+      blocks: intro.paras.map(function (t) { return { k: 'p', t: t }; }) }] : []).concat(Array.prototype.map.call(document.querySelectorAll('#portions section.portion'), function (sec) {
       var lab = sec.querySelector('.division-label'), h = sec.querySelector('.chapter-head');
       var lc = lab ? lab.cloneNode(true) : null; if (lc) lc.querySelectorAll('.he').forEach(function (x) { x.remove(); });
       var title = h ? (h.querySelector('.ch-ref') || h).textContent.replace(/\s+/g, ' ').trim() : '';
@@ -3353,7 +3376,7 @@
       if (!body) return null;
       return { nav: title, eyebrow: lc ? lc.textContent.trim() : '', title: title, sub: '',
         blocks: body.split(/\n\n+/).map(function (t) { return { k: 'p', t: t }; }) };
-    }).filter(Boolean);
+    }).filter(Boolean));
   }
   // A ZIP with no compression (enough for an EPUB; the mimetype entry must be first and stored)
   var CRC = (function () { var t = [], c; for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();

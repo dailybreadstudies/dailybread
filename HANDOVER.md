@@ -100,7 +100,7 @@ GitHub Pages publishes in a minute or two. Always `git pull` first — other ses
 
 **Copy-text / ebook pills (Dec 2026):** "Copy the text of the day’s readings" and "The day as an ebook" (John’s account) are two
 faded pills at the very foot of Today, under the credits (`#day-tools`, filled by reader.js with the day header; emptied in the
-Bible view), no longer icons beside each reading’s heading / the last reading. The small copy icon beside the last reading (copies the day’s references) stays.
+Bible view), no longer icons beside each reading’s heading / the last reading. Both begin with the day’s opening (`dayIntro` in reader.js: the date, the Today box, Today in History, the calendar intro, and “Remember to take a moment to pray and bless God before reading the Scriptures.”) — the ebook as a first chapter “Today”. The small copy icon beside the last reading (copies the day’s references) stays.
 
 ## Day complete → Dig deeper
 When every reading of a day is marked complete, “Well done!” (in the blue `--done` colour; Kids: “Great job!” in teal)
