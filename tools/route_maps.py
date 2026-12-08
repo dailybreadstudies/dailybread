@@ -62,16 +62,17 @@ ROUTES = {
             {'stops': [[34.84917, 31.56528], [34.936, 31.7], [35.23417, 31.77667], [35.18335, 31.84745]], 'shift': -0.009},   # Lachish
             {'stops': [[34.92806, 31.49181], [35.10222, 31.52509], [35.23417, 31.77667], [35.18335, 31.84745]], 'shift': 0.009},  # Eglon, by Hebron
         ],
+        # the three Gilgal lines side by side: Joshua's march up on the north, the return in the middle, the messengers on the south
         # 2. Gibeon's messengers to Gilgal by the Way of Michmash
-        2: {'stops': [[35.18335, 31.84745], [35.46, 31.882]], 'shift': 0.004},
+        2: {'stops': [[35.18335, 31.84745], [35.46, 31.882]], 'shift': 0.005},
         # 3. Joshua's night march up the same ascent
-        3: {'stops': [[35.46, 31.882], [35.19, 31.849]], 'shift': 0.004},
+        3: {'stops': [[35.46, 31.882], [35.18335, 31.84745]], 'shift': 0.004},
         # 4. the Amorites flee down the Beth-horon road and the Aijalon valley toward Azekah
-        4: {'stops': [[35.172, 31.85], [35.0, 31.88], [34.95, 31.718]], 'shift': -0.004},
+        4: {'stops': [[35.18335, 31.84745], [35.0, 31.88], [34.95, 31.718]], 'shift': -0.004},
         # 5. Israel in pursuit, "as far as Azekah and Makkedah" (v. 10)
-        5: {'stops': [[35.178, 31.856], [35.0, 31.88], [34.936, 31.7], [34.96656, 31.53472]], 'shift': 0.004},
+        5: {'stops': [[35.18335, 31.84745], [35.0, 31.88], [34.936, 31.7], [34.96656, 31.53472]], 'shift': 0.004},
         # 6. back to Gilgal (v. 15)
-        6: {'stops': [[35.19, 31.844], [35.46, 31.882]], 'shift': -0.004},
+        6: {'stops': [[35.18335, 31.84745], [35.46, 31.882]], 'shift': 0.0005},
     },
 }
 

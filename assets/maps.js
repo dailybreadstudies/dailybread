@@ -49,7 +49,7 @@
     'contributors. Imagery © Esri. Map labels and streams: OpenFreeMap (OpenMapTiles, OpenStreetMap). Main ancient roads are approximations, after standard reconstructions of the route corridors. Map engine: MapLibre GL.';
 
   // ── Small helpers ───────────────────────────────────────────
-  var MAPS_DATA_V = 'fcdb735e';     // set by tools/stamp_assets.py from the contents of data/maps, so updated maps are fetched fresh
+  var MAPS_DATA_V = '3268e940';     // set by tools/stamp_assets.py from the contents of data/maps, so updated maps are fetched fresh
   function getJSON(url) {
     if (/^data\/maps\//.test(url)) url += (url.indexOf('?') < 0 ? '?v=' : '&v=') + MAPS_DATA_V;
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' (' + r.status + ')'); return r.json(); });
@@ -696,6 +696,7 @@
         fitDefault(ctx, 0);
         applyVisibility(ctx);
         if (spec.base) baseSetup(ctx);
+        else watchArrows(ctx);
         var q = ctx.queue; ctx.queue = [];
         q.forEach(function (fn) { setTimeout(function () { fn(ctx); }, 250); });
       } catch (err) { console.error('Map setup failed', err); }
@@ -893,6 +894,50 @@
     return Math.atan2(Math.sin(dl) * Math.cos(la2), Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl)) / r;
   }
 
+  /* Arrowheads stop short of the place they point to, by the same distance on screen at every zoom, tilt and turn:
+     the tip ARROW_GAP px from the place, the line ending under the arrow's base. */
+  var ARROW_GAP = 10, ARROW_LEN = 13;
+  function backAlong(map, c, px) {                   // the point `px` screen pixels back from the end of line c
+    var left = px, b = map.project(c[c.length - 1]);
+    for (var i = c.length - 2; i >= 0; i--) {
+      var a = map.project(c[i]), d = Math.hypot(b.x - a.x, b.y - a.y);
+      if (d >= left) {
+        var f = left / d, p = c[i + 1], q = c[i];
+        return { ll: [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f], i: i };
+      }
+      left -= d; b = a;
+    }
+    return null;
+  }
+  function placeArrows(ctx) {
+    var map = ctx.map, spec = ctx.spec;
+    if (!map || spec.base) return;
+    var cut = ARROW_GAP + ARROW_LEN - 3;             // the line ends just inside the arrow's base
+    (ctx.arrows || []).forEach(function (r) {
+      var tip = backAlong(map, r.line, ARROW_GAP), mid = backAlong(map, r.line, ARROW_GAP + ARROW_LEN / 2),
+        tail = backAlong(map, r.line, ARROW_GAP + ARROW_LEN + 8);
+      if (!tip || !mid || !tail) { r.marker.setLngLat(r.line[r.line.length - 1]); return; }
+      r.marker.setLngLat(mid.ll);
+      r.marker.setRotation(bearing(tail.ll, tip.ll));
+    });
+    var feats = (spec.moves || []).map(function (m) {
+      var lines = linesOf(m).map(function (c) {
+        if (m.arrow === false) return c;
+        var e = backAlong(map, c, cut);
+        return e ? c.slice(0, e.i + 1).concat([e.ll]) : c;
+      });
+      return { type: 'Feature', properties: { n: m.n }, geometry: { type: 'MultiLineString', coordinates: lines } };
+    });
+    if (map.getSource('moves')) map.getSource('moves').setData({ type: 'FeatureCollection', features: feats });
+  }
+  function watchArrows(ctx) {
+    var map = ctx.map, raf = 0;
+    function later() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; placeArrows(ctx); }); }
+    placeArrows(ctx);
+    ['zoom', 'rotate', 'pitch', 'resize'].forEach(function (ev) { map.on(ev, later); });
+    map.on('idle', function () { if (!ctx.arrowsSettled) { ctx.arrowsSettled = true; placeArrows(ctx); } });
+  }
+
   function addMarks(ctx, ml, spec, hn) {
     var map = ctx.map;
     function mk(node, ll, opts) { return new ml.Marker(Object.assign({ element: node }, opts || {})).setLngLat(ll).addTo(map); }
@@ -918,7 +963,9 @@
         if (m.arrow !== false) {
           var a = c[c.length - 2], b = c[c.length - 1];
           var arrow = el('div', 'dbm-arrow'); arrow.style.borderBottomColor = sideColor(m.side);
-          list.push(mk(arrow, b, { rotation: bearing(a, b), rotationAlignment: 'map', pitchAlignment: 'map' }));
+          var am = mk(arrow, b, { rotation: bearing(a, b), rotationAlignment: 'map', pitchAlignment: 'map' });
+          list.push(am);
+          (ctx.arrows = ctx.arrows || []).push({ marker: am, line: c });
         }
         var badgeOn = m.badges === 'all' || li === (m.badgeLine || 0);
         if (badgeOn) list.push(mk(el('div', 'dbm-num', '<span class="dbm-badge" style="background:' + sideColor(m.side) + '">' + m.n + '</span>'), along(c, m.at == null ? 0.5 : m.at)));
