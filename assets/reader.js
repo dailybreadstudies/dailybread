@@ -1871,15 +1871,19 @@
           '<button type="button" class="dp-check" data-read="' + (i + 1) + '" aria-pressed="false" aria-label="Mark ' + p.label + ' complete">' +
           '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' +
           '<a class="dp-row" href="#' + (i + 1) + '" data-n="' + (i + 1) + '">' +
-          '<span class="dp-label">' + p.label + '</span><span class="dp-ref"' + (i === refs.length - 1 ? ' style="grid-row:' + (i + 1) + ';grid-column:3;padding-inline-end:' + (sfbOk && !KIDS ? 66 : 34) + 'px"' : '') + '>' + displayRef(r) +
+          '<span class="dp-label">' + p.label + '</span><span class="dp-ref">' + displayRef(r) +
           (p.label === 'Maftir' ? '<button type="button" class="info-btn" data-info="maftir" aria-label="About Maftir" aria-expanded="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg></button>' : '') +
-          '</span></a>' +
-          (i === refs.length - 1 ? '<button type="button" class="dp-copy" style="grid-row:' + (i + 1) + '" title="Copy the day’s readings" aria-label="Copy all of today’s Scripture readings">' +
-            '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
-            '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg></button>' +
-            (sfbOk && !KIDS ? EBOOK_BTN(i + 1) : '') : '') + '</li>';
+          '</span></a></li>';
       }).join('') + '</ol>';
     document.getElementById('day-header').innerHTML = header;
+    // Copy the day's readings, and (John's account) the day as an ebook: two quiet pills at the very foot of the page,
+    // under the credits (Dec 2026; they were small icons beside the last reading)
+    var foot = document.querySelector('.reader-footer'), tools = document.getElementById('day-tools');
+    if (foot && !tools) { tools = document.createElement('div'); tools.id = 'day-tools'; tools.className = 'day-tools'; foot.appendChild(tools); }
+    if (tools) tools.innerHTML = '<button type="button" class="dp-copy" title="Copy the day’s readings" aria-label="Copy all of today’s Scripture readings">' +
+      '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>' +
+      '<span>Copy the day’s readings</span></button>' + (sfbOk && !KIDS ? EBOOK_BTN() : '');
     var dayAudio = { title: 'Today’s readings', items: [] };
     refs.forEach(function (r, i) {
       dayAudio.items = dayAudio.items.concat(audioItems(r, books[r.book], i + 1, day.portions[i].label + ' · ' + displayRef(r)));
@@ -3299,9 +3303,10 @@
   // as shown. The commentaries and study sections are read from deeper.html and study.html, opened in hidden frames.
   // On a phone the share sheet opens (e.g. ElevenReader); elsewhere the file downloads.
   function EBOOK_BTN(row) {
-    return '<button type="button" class="dp-ebook" style="grid-row:' + row + '" title="The day as an ebook" aria-label="Make an ebook of the whole day">' +
+    return '<button type="button" class="dp-ebook" title="The day as an ebook" aria-label="Make an ebook of the whole day">' +
       '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M12 6.5C10.3 5.2 7.9 4.6 4.5 4.7v12.6c3.4-.1 5.8.5 7.5 1.8 1.7-1.3 4.1-1.9 7.5-1.8V4.7c-3.4-.1-5.8.5-7.5 1.8z"/><path d="M12 6.5v12.6"/></svg></button>';
+      '<path d="M12 6.5C10.3 5.2 7.9 4.6 4.5 4.7v12.6c3.4-.1 5.8.5 7.5 1.8 1.7-1.3 4.1-1.9 7.5-1.8V4.7c-3.4-.1-5.8.5-7.5 1.8z"/><path d="M12 6.5v12.6"/></svg>' +
+      '<span>The day as an ebook</span></button>';
   }
   // For text-to-speech apps (ElevenReader etc.): the copied text and the ebook mark the stress in Yeshua (Yeshúa, and
   // Jeshúa in Swedish) so the voices say it right; the site itself is unchanged. One place to change the spelling.
@@ -4271,6 +4276,7 @@
     var ref = labelRef(data.id, c);
     document.getElementById('day-header').innerHTML =
       '<p class="bible-back"><button type="button" class="back-today">&larr; Back to today’s Daily Bread</button></p>';
+    var dt = document.getElementById('day-tools'); if (dt) dt.innerHTML = '';   // the day's copy / ebook pills: Today only
     document.title = ref + (KIDS ? ' · Daily Bread for Kids' : ' · Daily Bread Online');
     var html = '<section class="portion active bible-view" data-book="' + data.id + '" data-c="' + c + '" aria-label="' + escapeAttr(ref) + '">' +
       '<p class="division-label">' + g[0] + ' <span class="he">' + noNikud(g[1]) + '</span></p>' +

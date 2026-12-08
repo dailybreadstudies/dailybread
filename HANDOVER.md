@@ -98,9 +98,13 @@ GitHub Pages publishes in a minute or two. Always `git pull` first — other ses
 7. Each reading ends with Previous · **Mark <Section> Complete** · Next (soft blue when complete; then auto-advances
    to the next unfinished reading after ~1 s), plus the journal line after the last reading.
 
+**Copy / ebook pills (Dec 2026):** "Copy the day's readings" (everyone) and "The day as an ebook" (John's account) are two
+faded pills at the very foot of Today, under the credits (`#day-tools`, filled by reader.js with the day header; emptied in the
+Bible view), no longer icons beside the last reading.
+
 ## Day complete → Dig deeper
 When every reading of a day is marked complete, “Well done!” (in the blue `--done` colour; Kids: “Great job!” in teal)
-appears right under the “All 4 readings done” line, and below a rule a **Dig deeper** link (the last reading’s “Return to Start” button is now “Dig deeper” too): *Word study* opens
+appears right under the “All 4 readings done” line, followed by one line: readings complete · Review your progress · the journal sentence (Dec 2026: the Dig deeper options box was dropped; the last reading's **Dig deeper** button leads on). Earlier: below a rule a **Dig deeper** link (the last reading’s “Return to Start” button is now “Dig deeper” too): *Word study* opens
 `deeper.html?d=DATE` (Kids: `kids/deeper.html`, made by `tools/make_kids_pages.py`; page script `assets/deeper.js`).
 There, one Hebrew word (Torah) and one Greek word (Apostles/Gospels) are shown as flashcards (see below): only the word
 (no transliteration), so the reader can practise reading it and guess, then turning the card shows the transliteration, the gloss, a short definition
