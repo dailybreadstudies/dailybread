@@ -983,6 +983,7 @@
     });
     return '<div class="bs-box"><svg class="bs-shelves" viewBox="0 0 ' + W + ' ' + (y - SHELF_GAP + 26) + '" role="group" aria-label="' + (aria || 'Your study books on four shelves') + '">' + out + '</svg></div>';
   }
+  // Not shown yet (John, Dec 2026: track the commentaries first, decide later how to show them); kept for then.
   // The Bible commentaries on shelves of their own, laid out like the Bible on Progress (Torah, Prophets, Writings, Apostles,
   // the same colours): Matthew Henry on each book, J. C. Ryle on the Gospels; each spine as thick as the commentary is long
   // (on a scale of its own: the commentaries run far shorter than the Bible), filling as its sections are marked Studied.
@@ -1026,7 +1027,7 @@
       page.parentNode.insertBefore(host, page.nextSibling);
     }
     index().then(function (ix) {
-      var done = marks(), rows = '', shelfP = bibleMax(), sizesP = getJSON('data/comm/sizes.json').catch(function () { return null; });
+      var done = marks(), rows = '', shelfP = bibleMax();
       ix.tracks.forEach(function (t) {
         var all = trackUnits(ix, t), got = 0, at = position(ix, t, done);
         t.books.forEach(function (id) { for (var i = 1; i <= ix.books[id].units; i++) if (done[mkey(id, i)]) got++; });
@@ -1043,14 +1044,25 @@
       });
       // The last chapters marked, newest first
       var list = Object.keys(done).map(function (k) { var p = k.split(':'); return { book: p[0], i: +p[1], date: done[k] }; })
-        .filter(function (x) { return ix.books[x.book] && /^\d{4}-/.test(x.date); })
-        .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.i - a.i; }).slice(0, 12);
+        .filter(function (x) { return ix.books[x.book] && /^\d{4}-/.test(x.date); });
+      // The Bible commentaries marked Studied (henry:1SA.18.1, ryle:MRK.12.28): one line per commentary on a chapter and day
+      var seen = {};
+      Object.keys(done).forEach(function (k) {
+        var m = /^(henry|ryle):([1-3A-Z]{3})\.(\d+)\.\d+$/.exec(k), d = done[k];
+        if (!m || !/^\d{4}-/.test(d) || seen[m[1] + m[2] + m[3] + d]) return;
+        seen[m[1] + m[2] + m[3] + d] = 1;
+        list.push({ comm: true, date: d, i: 0, href: './?r=' + m[2] + '.' + m[3],
+          name: (m[1] === 'ryle' ? 'Ryle on ' : 'Matthew Henry on ') + (BOOK_NAMES[m[2]] || m[2]) + ' ' + m[3] });
+      });
+      list = list.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.i - a.i; }).slice(0, 12);
       var days = {}, dated = 0;
       Object.keys(done).forEach(function (k) { if (/^\d{4}-/.test(done[k]) && ix.books[k.split(':')[0]]) { days[done[k]] = 1; dated++; } });
-      return Promise.all([shelfP, sizesP].concat(list.map(function (x) { return unitName(ix, x.book, x.i); }))).then(function (res) {
-        var maxWords = res[0], names = res.slice(2), cs = res[1] && commShelves(res[1], done);
+      return Promise.all([shelfP].concat(list.map(function (x) { return x.comm ? x.name : unitName(ix, x.book, x.i); }))).then(function (res) {
+        var maxWords = res[0], names = res.slice(1);
         var trackOf = function (book) { var tr = null; ix.tracks.forEach(function (t) { if (t.books.indexOf(book) >= 0) tr = t; }); return tr; };
         var log = list.length ? '<ol class="st-log">' + list.map(function (x, k) {
+          if (x.comm) return '<li><span class="st-log-d">' + shortDate(x.date) + '</span><a href="' + x.href + '">' + esc(names[k]) +
+            '</a><span class="st-log-t">Bible commentary</span></li>';
           var t = trackOf(x.book);
           return '<li><span class="st-log-d">' + shortDate(x.date) + '</span><a href="study.html?t=' + t.id + '&b=' + x.book + '&u=' + x.i + '">' +
             esc(names[k]) + '</a><span class="st-log-t">' + esc(t.title) + '</span></li>';
@@ -1063,8 +1075,6 @@
           '<h3 class="st-log-h">On your shelf</h3><p class="pg-blurb st-shelf-blurb">Your books, as thick as they are long on the same scale as the Bible above. ' +
           'The Mishnah stands as its six orders. Each spine fills from the bottom as you read; tap a book to open it.</p>' +
           shelfHtml(ix, done, maxWords) +
-          (cs ? '<h3 class="st-log-h">Bible commentaries</h3><p class="pg-blurb st-shelf-blurb">Matthew Henry on every book, and J. C. Ryle on the Gospels. ' +
-            'Each spine fills as you mark the day’s commentaries Studied on Dig deeper.</p>' + shelfHtml(ix, done, cs.max, cs.shelves, 'The Bible commentaries on four shelves') : '') +
           '<h3 class="st-log-h">Book by book</h3>' + rows +
           (list.length ? '<h3 class="st-log-h">Recently read</h3>' : '') + log;
         host.hidden = false;

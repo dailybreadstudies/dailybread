@@ -184,9 +184,10 @@ also run on synced progress through account.js `norm`).
 
 **Bible commentaries marked Studied (Dec 2026):** each Henry/Ryle article ends with "Mark as Studied", which marks every
 section shown (`henry:1SA.18.1`, `ryle:MRK.12.28`: book.chapter.first verse) in the tracks' store (synced with the account).
-Studied commentaries get the "Completed" badge on their cards. Progress → Your study has a **Bible commentaries** shelf: the
-Bible's four shelves (Torah, Prophets, Writings, Apostles, same colours), Henry on each book and Ryle on the Gospels, spines
-as thick as the commentary (own scale), filling from the sections studied. Sizes: data/comm/sizes.json from
+Studied commentaries get the "Completed" badge on their cards, and appear in Progress → Your study → Recently read (one line
+per commentary on a chapter and day, "Bible commentary", linking to the chapter). John (Dec 2026): track them for now, decide
+later how to show them; a ready "Bible commentaries" shelf (`commShelves` in tracks.js: the Bible's four shelves, Henry on each
+book, Ryle on the Gospels, filling from the sections studied) is kept in the code but not shown. Sizes: data/comm/sizes.json from
 `python3 tools/build_comm_sizes.py` (run after build_commentaries.py).
 
 ## Swedish Bible text — Svenska 1917 (YouVersion Platform, Nov 2026 — private test)
