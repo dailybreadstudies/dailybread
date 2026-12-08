@@ -247,7 +247,7 @@
     var d = new Date(date + 'T12:00:00');
     var when = d.toLocaleDateString('en-GB', { weekday: 'long' }) + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] +
       (day.hebrewDate ? ' · ' + day.hebrewDate.replace(/\s+\d{4}$/, '') : '');
-    document.title = 'Dig deeper · ' + (KIDS ? 'Daily Bread for Kids' : 'Daily Bread Online');
+    document.title = KIDS ? 'Dig deeper · Daily Bread for Kids' : 'Learn · Daily Bread Online';
     var allPicks = res[1];
     var books = {};
     picks.forEach(function (p) { books[p.ref.split(' ')[0]] = 1; });
