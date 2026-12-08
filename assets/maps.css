@@ -11,7 +11,7 @@
   --dbm-water-line: #4f7b85;
   --dbm-label: #3b3027;
   --dbm-israel: #064c88;        /* the site's colour theme: deep blue */
-  --dbm-ambush: #3f7a2c;
+  --dbm-ambush: #94922b;        /* olive */
   --dbm-enemy: #d63e41;         /* red */
   --dbm-other: #2ca6d7;         /* sky blue */
   --dbm-fire: #d9741c;
@@ -25,14 +25,14 @@
   :root:not([data-theme="light"]) {
     --dbm-paper: #2a231c; --dbm-shade: #0c0907; --dbm-highlight: #5b4c3d;
     --dbm-water: #2f4a52; --dbm-water-line: #6b939c; --dbm-label: #e3d8ca;
-    --dbm-israel: #6fa6e0; --dbm-ambush: #9cc77c; --dbm-enemy: #ec6f6f; --dbm-other: #74cdee;
+    --dbm-israel: #6fa6e0; --dbm-ambush: #c9c66a; --dbm-enemy: #ec6f6f; --dbm-other: #74cdee;
     --dbm-fire: #f2a04a; --dbm-badge-ink: #16120e; --dbm-road: #a8977f; --dbm-road-line: #8d8172; --dbm-region: #e8e0d5; --dbm-city: #f5eee4;
   }
 }
 :root[data-theme="dark"] {
   --dbm-paper: #2a231c; --dbm-shade: #0c0907; --dbm-highlight: #5b4c3d;
   --dbm-water: #2f4a52; --dbm-water-line: #6b939c; --dbm-label: #e3d8ca;
-  --dbm-israel: #6fa6e0; --dbm-ambush: #9cc77c; --dbm-enemy: #ec6f6f; --dbm-other: #74cdee;
+  --dbm-israel: #6fa6e0; --dbm-ambush: #c9c66a; --dbm-enemy: #ec6f6f; --dbm-other: #74cdee;
   --dbm-fire: #f2a04a; --dbm-badge-ink: #16120e; --dbm-road: #a8977f; --dbm-road-line: #8d8172; --dbm-region: #e8e0d5; --dbm-city: #f5eee4;
 }
 
