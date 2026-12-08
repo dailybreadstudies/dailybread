@@ -132,6 +132,7 @@
         ['prayer:' + (2 * m[1] - 1), 'prayer:' + (2 * m[1])].forEach(function (nk) { if (!done[nk]) done[nk] = done[k]; });
         delete done[k];
       });
+      if (window.DBTracks && DBTracks.migrate) DBTracks.migrate(done);   // Pirkei Avot in threes (tracks.js)
       n.tracks = { done: done };
     }
     return n;

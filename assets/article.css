@@ -92,3 +92,6 @@
 .ar-next-h { font: 600 0.74rem var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-soft); margin: 0 0 1.6rem; text-align: start; }
 @media (max-width: 860px) { .ar-next .pc-grid > li:nth-child(n+3) { display: none; } }
 @media (max-width: 520px) { .ar-next .pc-grid > li:nth-child(n+2) { display: none; } }
+
+/* Henry/Ryle: "Mark as Studied" after the text (tracks.js; fills the Bible commentaries shelf on Progress) */
+.cmx-done { display: flex; justify-content: center; margin: 2.6rem 0 0; padding: 1.8rem 0 0; border-top: 1px solid var(--rule); }

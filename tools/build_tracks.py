@@ -672,6 +672,13 @@ def main():
     avot = next(t for t in tractates if t[1] == 'Pirkei Avot')
     mishnah_chapters = sum(t[3] for t in tractates if t[1] != 'Pirkei Avot')
 
+    def avot_groups(per):
+        out = []
+        for c, n in enumerate(per, 1):
+            g = n // 3
+            out += [[c, 3 * k + 1, 3 * k + 3 if k < g - 1 else n] for k in range(g)]
+        return out
+
     def meta(b):
         m = {'title': b['title'], 'by': b['by'], 'unit': b['unit'], 'units': len(b['units']), 'file': b['id'] + '.json',
              'uw': [unit_words(u) for u in b['units']]}   # words in each unit: spine thickness and share read on the Progress shelf
@@ -685,9 +692,12 @@ def main():
             'enoch': meta(books['enoch']),
             '1maccabees': dict(meta(books['1maccabees']), filter=True),   # Messianic Filter: Judah, Torah …
             '2maccabees': dict(meta(books['2maccabees']), filter=True),
-            'avot': {'title': 'Pirkei Avot', 'by': 'Translated by Dr. Joshua Kulp (Mishnah Yomit)', 'unit': 'Mishnah',
-                     'units': sum(avot[4]), 'kind': 'avot', 'file': 'mishnah/%s.json' % avot[0], 'per': avot[4],
-                     'uw': [w for c in avot[5] for w in c]},
+            # Pirkei Avot three mishnayot at a time (Dec 2026; before: one mishnah a unit, book 'avot'): each chapter in
+            # threes, the last reading of a chapter taking the remainder (3–5); groups = [chapter, first, last]
+            'avot3': {'title': 'Pirkei Avot', 'by': 'Translated by Dr. Joshua Kulp (Mishnah Yomit)', 'unit': 'Reading',
+                      'units': len(avot_groups(avot[4])), 'kind': 'avot3', 'file': 'mishnah/%s.json' % avot[0], 'per': avot[4],
+                      'groups': avot_groups(avot[4]),
+                      'uw': [sum(avot[5][c - 1][a - 1:b]) for c, a, b in avot_groups(avot[4])]},
             'mishnah': {'title': 'The Mishnah', 'by': 'Translated by Dr. Joshua Kulp (Mishnah Yomit)', 'unit': 'Chapter',
                         'units': mishnah_chapters, 'kind': 'mishnah',
                         'tractates': [[t[0], t[1], t[2], t[3]] for t in tractates if t[1] != 'Pirkei Avot'],
@@ -701,7 +711,7 @@ def main():
         'tracks': [
             {'id': 'devotional', 'title': 'Devotional', 'short': 'Devotional', 'books': ['prayer'], 'filter': True},
             {'id': 'second-temple', 'title': 'Second Temple Literature', 'short': 'Second Temple', 'books': ['enoch', '1maccabees', '2maccabees']},
-            {'id': 'rabbinics', 'title': 'Rabbinics', 'short': 'Rabbinics', 'books': ['avot', 'mishnah'], 'hebrew': True},
+            {'id': 'rabbinics', 'title': 'Rabbinics', 'short': 'Rabbinics', 'books': ['avot3', 'mishnah'], 'hebrew': True},
             {'id': 'early-christian', 'title': 'Early Christian Writings', 'short': 'Early Christian',
              'books': ['1clement', 'odes', 'hermas', 'polycarp', 'didache'], 'filter': True},
         ],

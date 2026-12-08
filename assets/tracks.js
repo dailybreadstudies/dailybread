@@ -47,6 +47,8 @@
   // ── Marks ──
   // Murray's lessons were one unit each ("murray:5"); now each is two parts ("prayer:9", "prayer:10"). Old marks,
   // here or arriving from another device, become both parts of their lesson.
+  // Pirkei Avot was one mishnah a unit ("avot:7", counted through the tractate); now three at a time ("avot3:3" = 1:7–9).
+  // A reading counts as read when every mishnah in it was marked (the latest date); the old marks are then dropped.
   function migrate(done) {
     var changed = false;
     Object.keys(done).forEach(function (k) {
@@ -56,8 +58,23 @@
       ['prayer:' + (2 * n - 1), 'prayer:' + (2 * n)].forEach(function (nk) { if (!done[nk]) done[nk] = done[k]; });
       delete done[k]; changed = true;
     });
+    if (Object.keys(done).some(function (k) { return /^avot:\d+$/.test(k); })) {
+      AVOT_GROUPS.forEach(function (g, gi) {
+        var at = AVOT_OFF[g[0] - 1], last = '';
+        for (var j = g[1]; j <= g[2]; j++) { var d = done['avot:' + (at + j)]; if (!d) return; if (d > last) last = d; }
+        if (!done['avot3:' + (gi + 1)]) done['avot3:' + (gi + 1)] = last;
+      });
+      Object.keys(done).forEach(function (k) { if (/^avot:\d+$/.test(k)) delete done[k]; });
+      changed = true;
+    }
     return changed;
   }
+  var AVOT_PER = [18, 16, 18, 22, 23, 11], AVOT_GROUPS = [], AVOT_OFF = [0];   // as in data/tracks/index.json (avot3.groups)
+  AVOT_PER.forEach(function (n, c) {
+    AVOT_OFF.push(AVOT_OFF[c] + n);
+    var g = Math.floor(n / 3);
+    for (var k = 0; k < g; k++) AVOT_GROUPS.push([c + 1, 3 * k + 1, k < g - 1 ? 3 * k + 3 : n]);
+  });
   function marks() {
     var s = load(TKEY);
     if (s && s.done && migrate(s.done)) { store(TKEY, s); try { window.dispatchEvent(new Event('dbs-progress-saved')); } catch (e) { /* ignore */ } }
@@ -135,6 +152,7 @@
   function unitName(ix, book, i) {
     var m = ix.books[book];
     if (m.kind === 'avot') { var a = avotAt(m, i); return Promise.resolve('Pirkei Avot ' + (a.c + 1) + ':' + (a.m + 1)); }
+    if (m.kind === 'avot3') return Promise.resolve(avotName(m, i));
     if (m.kind === 'mishnah') { var x = mishnahAt(m, i); return Promise.resolve('Mishnah ' + x.t[1] + ' ' + (x.c + 1)); }
     if (book === 'prayer') {     // two parts to a lesson: units 1–2 the Preface, 3–64 the lessons, 65–66 the note on Müller
       var L = Math.ceil(i / 2), part = ' (' + (i % 2 ? 1 : 2) + '/2)';
@@ -145,9 +163,17 @@
     if (m.pending) return Promise.resolve(m.title + ' ' + i);
     return Promise.resolve(m.title + ' ' + i);
   }
+  function avotName(m, i) { var g = m.groups[i - 1]; return 'Pirkei Avot ' + g[0] + ':' + g[1] + '–' + g[2]; }
   // A unit ready to show: { head, sub, blocks, by, hebrew }
   function getUnit(ix, book, i) {
     var m = ix.books[book];
+    if (m.kind === 'avot3') {     // three mishnayot at a time
+      return file(m.file).then(function (f) {
+        var g = m.groups[i - 1];
+        return { head: avotName(m, i), sub: 'Ethics of the Fathers · chapter ' + g[0],
+          blocks: f.chapters[g[0] - 1].slice(g[1] - 1, g[2]), by: m.by, mishnah: true };
+      });
+    }
     if (m.kind === 'avot') {
       return file(m.file).then(function (f) {
         var a = avotAt(m, i), b = f.chapters[a.c][a.m];
@@ -608,7 +634,7 @@
             out.push({ id: c.id, k: c.label + ' &middot; ' + esc(name),
               t: (d.who === 'ryle' ? 'Ryle on ' : 'Matthew Henry on ') + '<em>' + esc(name) + '</em>',
               m: (d.who === 'ryle' ? 'Expository Thoughts on the Gospels' : 'Concise Commentary') + ' &middot; ' + minutes(words),
-              img: COMM_IMAGES[c.id], href: 'read.html?d=' + date + '&a=' + c.id });
+              img: COMM_IMAGES[c.id], href: 'read.html?d=' + date + '&a=' + c.id, done: commStudied(d) });
           });
           return out;
         });
@@ -743,6 +769,10 @@
       return { who: 'henry', book: R.book, parts: parts };
     });
   }
+  // "Studied" marks for a commentary (Dec 2026), one per section, in the same store as the tracks: "henry:1SA.18.1",
+  // "ryle:MRK.12.28" (book.chapter.first verse); the Bible Commentaries shelf on Progress fills from them
+  function commKeys(data) { return data.parts.map(function (p) { return data.who + ':' + data.book + '.' + p.c + '.' + p.v[0]; }); }
+  function commStudied(data) { var d = marks(), k = commKeys(data); return k.length > 0 && k.every(function (x) { return d[x]; }); }
   var COMM_ABOUT = {
     henry: { title: 'Matthew Henry’s Concise Commentary',
       about: 'Matthew Henry (1662–1714) was an English Presbyterian minister, the son of a pastor ejected from the Church of England in 1662. He served a congregation in Chester for twenty-five years and later in Hackney, London, and wrote his Exposition of the Old and New Testaments between 1706 and his death; friends completed Romans to Revelation from his notes. The Concise Commentary is an abridgement of that great work, made after his death and long one of the most widely read commentaries in English. Henry writes as a devotional expositor rather than a critical scholar: every chapter turns to prayer, holiness and comfort in Messiah. He follows the Reformed reading of his day, and at times applies promises to Israel to the church; read as a post-supersessionist, those places call for discernment, while his warmth and practical wisdom remain.',
@@ -774,8 +804,11 @@
         '<div class="cmx-notes-body"><p class="status">Loading…</p></div></details>';
     });
     if (!data.parts.length) body = '<p class="cm-p">There is no commentary on this passage.</p>';
+    var on = commStudied(data);
+    var mark = data.parts.length ? '<div class="done-row cmx-done"><button type="button" class="done-btn" data-cmark="' + esc(commKeys(data).join(' ')) +
+      '" aria-pressed="' + on + '">' + CHECK_SVG + '<span class="done-label">' + (on ? 'Studied' : 'Mark as Studied') + '</span></button></div>' : '';
     return hero + '<section class="ar-body cmx-sec"><div class="ar-col">' +
-      '<div class="cmx-text">' + body + '</div>' +
+      '<div class="cmx-text">' + body + '</div>' + mark +
       '<aside class="st-about cmx-about" aria-label="About ' + esc(ab.title) + '"' + (prefs().aboutClosed ? ' hidden' : '') + '>' +
       '<div class="st-about-head"><span>About · ' + esc(ab.title) + '</span>' +
       '<button type="button" class="st-about-x" data-about="close" aria-label="Close About">' + CLOSE + '</button></div>' +
@@ -833,6 +866,16 @@
     }).catch(function () { d.removeAttribute('data-done'); box.innerHTML = '<p class="status">Could not load the notes. Please try again.</p>'; });
   }
   if (PAGE === 'read') {
+    document.addEventListener('click', function (e) {   // Mark as Studied: every section of the commentary at once
+      var b = e.target.closest && e.target.closest('[data-cmark]');
+      if (!b) return;
+      var now = b.getAttribute('aria-pressed') !== 'true';
+      b.getAttribute('data-cmark').split(' ').forEach(function (k) { setMark(k, now); });
+      b.setAttribute('aria-pressed', String(now));
+      b.querySelector('.done-label').textContent = now ? 'Studied' : 'Mark as Studied';
+      var q = new URLSearchParams(location.search);
+      nextSection(q.get('a'), q.get('d') || todayISO());
+    });
     document.addEventListener('click', function (e) {
       var t = e.target.closest && e.target.closest('[data-about]');
       if (!t) return;
@@ -889,14 +932,14 @@
       { label: 'Devotional', lean: '', groups: [['', [vol('prayer', 'School of Prayer', 0, 0, 'devotional')], 1]] },
       { label: 'Second Temple Literature', lean: '2 Maccabees', groups: [['', [vol('enoch', '1 Enoch', 0, 0, 'second-temple'),
         vol('1maccabees', '1 Maccabees', 0, 0, 'second-temple'), vol('2maccabees', '2 Maccabees', 0, 0, 'second-temple')], 0]] },
-      { label: 'Rabbinics', lean: 'Tahorot', groups: [['', [vol('avot', 'Pirkei Avot', 0, 0, 'rabbinics')], 2],
+      { label: 'Rabbinics', lean: 'Tahorot', groups: [['', [vol('avot3', 'Pirkei Avot', 0, 0, 'rabbinics')], 2],
         ['The Mishnah', orders.map(function (o) { return vol('mishnah', o, bySeder[o][0], bySeder[o][1], 'rabbinics'); }), 2]] },
       { label: 'Early Christian Writings', lean: 'Didache', groups: [['', [vol('1clement', '1 Clement', 0, 0, ET), vol('odes', 'Odes of Solomon', 0, 0, ET),
         vol('hermas', 'Hermas', 0, 0, ET), vol('polycarp', 'Polycarp', 0, 0, ET), vol('didache', 'Didache', 0, 0, ET)], 3]] }
     ];
   }
-  function shelfHtml(ix, done, maxWords) {
-    var shelves = shelfVolumes(ix, done);
+  function shelfHtml(ix, done, maxWords, given, aria) {
+    var shelves = given || shelfVolumes(ix, done);
     var W = 740, PAD = 4, GAP = 2, BUNDLE_GAP = 13, BASE_H = 128, SHELF_GAP = 96, LEAN = 11, MIN_W = 13, MAX_W = 38;
     var HEIGHTS = [0, -10, -4, -16, -7, 0, -12, -3, -9, -14, -5], rad = LEAN * Math.PI / 180;
     function width(words) { return MIN_W + (MAX_W - MIN_W) * Math.sqrt(words / maxWords); }
@@ -916,8 +959,8 @@
           var line = v.name.toUpperCase();
           var fs = Math.min(9.5, w - 5.5, (h - 30) / (line.length * 0.78));
           var pct = share > 0 && share < 0.01 ? '<1%' : Math.round(100 * share) + '%';
-          var tip = v.name + (v.book === 'mishnah' ? ' (Mishnah)' : '') + ' · ' + (v.pending ? 'coming' : v.read ? pct + ' read' : 'not started');
-          out += '<g transform="' + tf + '"><a class="bs-bk' + (fin ? ' done' : '') + (v.pending ? ' dim' : '') + '" href="' + v.href + '" style="--c:var(--bb' + bd[2] + ')"' +
+          var tip = (v.who || v.name + (v.book === 'mishnah' ? ' (Mishnah)' : '')) + ' · ' + (v.pending ? 'coming' : v.read ? pct + (v.who ? ' studied' : ' read') : 'not started');
+          out += '<g transform="' + tf + '"><a class="bs-bk' + (fin ? ' done' : '') + (v.pending ? ' dim' : '') + '"' + (v.href ? ' href="' + v.href + '"' : '') + ' style="--c:var(--bb' + bd[2] + ')"' +
             ' aria-label="' + esc(tip) + '"><title>' + esc(tip) + '</title><g class="bs-lift">' +
             '<rect class="bs-body" x="0" y="' + (-h) + '" width="' + w.toFixed(2) + '" height="' + h + '" rx="1.5"/>' +
             (share > 0 ? '<rect class="bs-fill" x="0.6" y="' + (-h * share + 0.6).toFixed(2) + '" width="' + (w - 1.2).toFixed(2) + '" height="' + Math.max(0, h * share - 1.2).toFixed(2) + '"/>' : '') +
@@ -938,7 +981,38 @@
       });
       y = base + SHELF_GAP;
     });
-    return '<div class="bs-box"><svg class="bs-shelves" viewBox="0 0 ' + W + ' ' + (y - SHELF_GAP + 26) + '" role="group" aria-label="Your study books on four shelves">' + out + '</svg></div>';
+    return '<div class="bs-box"><svg class="bs-shelves" viewBox="0 0 ' + W + ' ' + (y - SHELF_GAP + 26) + '" role="group" aria-label="' + (aria || 'Your study books on four shelves') + '">' + out + '</svg></div>';
+  }
+  // The Bible commentaries on shelves of their own, laid out like the Bible on Progress (Torah, Prophets, Writings, Apostles,
+  // the same colours): Matthew Henry on each book, J. C. Ryle on the Gospels; each spine as thick as the commentary is long
+  // (on a scale of its own: the commentaries run far shorter than the Bible), filling as its sections are marked Studied.
+  var COMM_SHELVES = [
+    ['Torah', 0, [['', ['GEN', 'EXO', 'LEV', 'NUM', 'DEU']]], 'DEU'],
+    ['Prophets', 1, [['Former Prophets', ['JOS', 'JDG', '1SA+2SA', '1KI+2KI']], ['Latter Prophets', ['ISA', 'JER', 'EZK']],
+      ['The Twelve', ['HOS', 'JOL', 'AMO', 'OBA', 'JON', 'MIC', 'NAM', 'HAB', 'ZEP', 'HAG', 'ZEC', 'MAL']]], 'MAL'],
+    ['Writings', 2, [['', ['PSA', 'PRO', 'JOB']], ['Five Megillot', ['SNG', 'RUT', 'LAM', 'ECC', 'EST']], ['', ['DAN', 'EZR', 'NEH', '1CH+2CH']]], '1CH+2CH'],
+    ['Apostles', 3, [['Gospels (Ryle)', ['MAT', 'MRK', 'LUK', 'JHN']], ['', ['ACT']], ['General Letters', ['JAS', '1PE', '2PE', '1JN', '2JN', '3JN', 'JUD']],
+      ['Paul’s Letters', ['ROM', '1CO', '2CO', 'GAL', 'EPH', 'PHP', 'COL', '1TH', '2TH', '1TI', '2TI', 'TIT', 'PHM']], ['', ['HEB']], ['', ['REV']]], 'HEB']
+  ];
+  var SPINE = { PSA: 'Psalms', SNG: 'Song', '1SA+2SA': 'Samuel 1 & 2', '1KI+2KI': 'Kings 1 & 2', '1CH+2CH': 'Chronicles 1 & 2' };
+  function commShelves(sizes, done) {
+    var max = 0;
+    var shelves = COMM_SHELVES.map(function (sh) {
+      return { label: 'Bible commentaries · ' + sh[0], lean: '', groups: sh[2].map(function (bd) {
+        return [bd[0], bd[1].map(function (key) {
+          var words = 0, read = 0, ids = key.split('+'), who = GOSPELS[ids[0]] ? 'ryle' : 'henry';
+          ids.forEach(function (id) {
+            var secs = (sizes[who] || {})[id] || {};
+            Object.keys(secs).forEach(function (k) { words += secs[k]; if (done[who + ':' + id + '.' + k]) read += secs[k]; });
+          });
+          max = Math.max(max, words);
+          var name = SPINE[key] || BOOK_NAMES[ids[0]] || ids[0];
+          return { key: key, name: name, words: words, read: read, who: (who === 'ryle' ? 'Ryle on ' : 'Matthew Henry on ') + name.replace(/ 1 & 2$/, ' 1 and 2') };
+        }), sh[1]];
+      }) };
+    });
+    shelves.forEach(function (sh, i) { sh.lean = COMM_SHELVES[i][3]; sh.groups.forEach(function (g) { g[1].forEach(function (v) { if (v.key === sh.lean) sh.lean = v.name; }); }); });
+    return { shelves: shelves, max: max };
   }
 
   function progressSection() {
@@ -952,7 +1026,7 @@
       page.parentNode.insertBefore(host, page.nextSibling);
     }
     index().then(function (ix) {
-      var done = marks(), rows = '', shelfP = bibleMax();
+      var done = marks(), rows = '', shelfP = bibleMax(), sizesP = getJSON('data/comm/sizes.json').catch(function () { return null; });
       ix.tracks.forEach(function (t) {
         var all = trackUnits(ix, t), got = 0, at = position(ix, t, done);
         t.books.forEach(function (id) { for (var i = 1; i <= ix.books[id].units; i++) if (done[mkey(id, i)]) got++; });
@@ -972,9 +1046,9 @@
         .filter(function (x) { return ix.books[x.book] && /^\d{4}-/.test(x.date); })
         .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.i - a.i; }).slice(0, 12);
       var days = {}, dated = 0;
-      Object.keys(done).forEach(function (k) { if (/^\d{4}-/.test(done[k])) { days[done[k]] = 1; dated++; } });
-      return Promise.all([shelfP].concat(list.map(function (x) { return unitName(ix, x.book, x.i); }))).then(function (res) {
-        var maxWords = res[0], names = res.slice(1);
+      Object.keys(done).forEach(function (k) { if (/^\d{4}-/.test(done[k]) && ix.books[k.split(':')[0]]) { days[done[k]] = 1; dated++; } });
+      return Promise.all([shelfP, sizesP].concat(list.map(function (x) { return unitName(ix, x.book, x.i); }))).then(function (res) {
+        var maxWords = res[0], names = res.slice(2), cs = res[1] && commShelves(res[1], done);
         var trackOf = function (book) { var tr = null; ix.tracks.forEach(function (t) { if (t.books.indexOf(book) >= 0) tr = t; }); return tr; };
         var log = list.length ? '<ol class="st-log">' + list.map(function (x, k) {
           var t = trackOf(x.book);
@@ -988,7 +1062,10 @@
           ' <a href="study.html">Open Your study &rarr;</a></p>' +
           '<h3 class="st-log-h">On your shelf</h3><p class="pg-blurb st-shelf-blurb">Your books, as thick as they are long on the same scale as the Bible above. ' +
           'The Mishnah stands as its six orders. Each spine fills from the bottom as you read; tap a book to open it.</p>' +
-          shelfHtml(ix, done, maxWords) + '<h3 class="st-log-h">Book by book</h3>' + rows +
+          shelfHtml(ix, done, maxWords) +
+          (cs ? '<h3 class="st-log-h">Bible commentaries</h3><p class="pg-blurb st-shelf-blurb">Matthew Henry on every book, and J. C. Ryle on the Gospels. ' +
+            'Each spine fills as you mark the day’s commentaries Studied on Dig deeper.</p>' + shelfHtml(ix, done, cs.max, cs.shelves, 'The Bible commentaries on four shelves') : '') +
+          '<h3 class="st-log-h">Book by book</h3>' + rows +
           (list.length ? '<h3 class="st-log-h">Recently read</h3>' : '') + log;
         host.hidden = false;
         if (location.hash === '#study') { var h = document.getElementById('study'); if (h) h.scrollIntoView(); }
@@ -1155,5 +1232,5 @@
     }
     return parts;
   }
-  window.DBTracks = { messianic: messianic, ready: ready, ebookParts: ebookParts };
+  window.DBTracks = { messianic: messianic, ready: ready, ebookParts: ebookParts, migrate: migrate };
 })();

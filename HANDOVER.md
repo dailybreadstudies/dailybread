@@ -177,6 +177,18 @@ illustration card: right margin from 1240px, after the text below that; X closes
 before the tracks began (`PRE_READ` in tracks.js marks its chapters "before", not a date, so they stay out of the day log). Progress has "On your shelf": four shelves (one per track) drawn like the Bible's, spines on the same
 words scale as the Bible (index.json `uw` = words per unit), the Mishnah as its six orders.
 
+**Pirkei Avot in threes (Dec 2026):** book `avot3` (was `avot`, one mishnah a unit): three mishnayot a reading, each chapter
+in threes with its last reading taking the remainder (3–5), 34 readings (`groups` in data/tracks/index.json, made by
+tools/build_tracks.py). Old `avot:N` marks become `avot3:G` when every mishnah of the reading was marked (tracks.js `migrate`,
+also run on synced progress through account.js `norm`).
+
+**Bible commentaries marked Studied (Dec 2026):** each Henry/Ryle article ends with "Mark as Studied", which marks every
+section shown (`henry:1SA.18.1`, `ryle:MRK.12.28`: book.chapter.first verse) in the tracks' store (synced with the account).
+Studied commentaries get the "Completed" badge on their cards. Progress → Your study has a **Bible commentaries** shelf: the
+Bible's four shelves (Torah, Prophets, Writings, Apostles, same colours), Henry on each book and Ryle on the Gospels, spines
+as thick as the commentary (own scale), filling from the sections studied. Sizes: data/comm/sizes.json from
+`python3 tools/build_comm_sizes.py` (run after build_commentaries.py).
+
 ## Swedish Bible text — Svenska 1917 (YouVersion Platform, Nov 2026 — private test)
 
 - Reading Settings → Bible Text → **Translation: BSB · SV 1917**. Shown only to the accounts in `SFB_READERS` in
