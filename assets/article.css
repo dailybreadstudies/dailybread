@@ -95,3 +95,34 @@
 
 /* Henry/Ryle: "Mark as Studied" after the text (tracks.js; fills the Bible commentaries shelf on Progress) */
 .cmx-done { display: flex; justify-content: center; margin: 2.6rem 0 0; padding: 1.8rem 0 0; border-top: 1px solid var(--rule); }
+
+/* "Go further in the Torah" under Lars's weekly excerpt (article.js): the book and the Torah Class, as on the Learn page */
+.ar-more { padding: 40px clamp(20px, 6vw, 80px) 20px; }
+.ar-more-in { max-width: 1080px; margin: 0 auto; border-top: 1px solid var(--rule); padding-top: 64px; }
+.ar-more-k { font: 600 0.74rem var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-soft); margin: 0 0 1.4rem; }
+.ar-more-h { font-family: var(--display); font-weight: 300; color: var(--heading); letter-spacing: -0.02em;
+  font-size: clamp(2.1rem, 5.2vw, 3.6rem); line-height: 1.12; margin: 0 0 2.6rem; text-wrap: balance; }
+.ar-more-h em { font-style: italic; color: var(--accent); }
+.ar-more .fw-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 72px); }
+.ar-more .fw-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.ar-more .fw-media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; margin: 0 0 1.6rem;
+  box-shadow: 0 18px 40px rgba(55,44,35,0.16); transition: transform 0.3s; }
+.ar-more .fw-media:hover { transform: translateY(-4px); }
+.ar-more .fw-book { background: var(--tint); box-shadow: none; }
+.ar-more .fw-book img { position: absolute; left: 50%; top: 7%; height: 86%; width: auto; max-width: none; transform: translateX(-50%);
+  filter: drop-shadow(0 12px 18px rgba(55,44,35,0.25)); }
+.ar-more .fw-video { background: #2b231c url('img/torah-class-wide.jpg') 50% 30% / cover no-repeat; }
+.ar-more .fw-video::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(17,17,17,0.35), rgba(17,17,17,0.05) 55%); }
+.ar-more .fw-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
+  background: rgba(255,255,255,0.92); color: #3b2c20; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.ar-more .fw-play svg { width: 28px; height: 28px; margin-left: 3px; }
+.ar-more .fw-k { font: 600 0.7rem var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-soft); margin: 0 0 0.6rem; }
+.ar-more .fw-h { font-family: var(--display); font-weight: 300; font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.2; color: var(--heading); margin: 0 0 0.9rem; }
+.ar-more .fw-h em { font-style: italic; color: var(--accent); }
+.ar-more .fw-p { font-size: 1.05rem; line-height: 1.7; color: var(--ink-soft); margin: 0 0 1.8rem; max-width: 30em; }
+.ar-btn { display: inline-flex; align-items: center; height: 50px; padding: 0 26px; border-radius: 25px; margin-top: auto;
+  font: 600 0.82rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
+  background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); transition: background 0.15s, border-color 0.15s; }
+.ar-btn:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+@media (max-width: 760px) { .ar-more .fw-two { grid-template-columns: 1fr; gap: 64px; } }
+@media (max-width: 520px) { .ar-btn { width: 100%; justify-content: center; } }

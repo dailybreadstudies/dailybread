@@ -2,7 +2,7 @@
  *
  * Lars Enarson's commentary for the week's Torah portion (data/commentary.json, keyed by the parasha name in the day
  * files), laid out as an article: a full-width banner with the portion's photo (moving gently on scroll, read.html),
- * the title and "from" line on it, then the text with a drop cap and a short note pointing to the book and the Torah Class.
+ * the title and "from" line on it, then the text with a drop cap, a one-line source note, and a "Go further in the Torah" section with the book and the Torah Class (as on the Learn page).
  * The ids cm-eyebrow, cm-hero-title, cm-hero-from and cm-body are read by tracks.js (copy button, the day's ebook).
  * The Henry/Ryle commentaries (a=prophets|writings|apostles) are drawn by assets/tracks.js, for the Your study accounts.
  */
@@ -27,6 +27,26 @@
   function lordify(t) { return t.replace(HEB_RUN, '<bdi class="cm-he" lang="he">$&</bdi>').replace(/\bLORD\b/g, '<span class="lord">Lord</span>'); }
   function fail(msg) { box.innerHTML = '<section class="ar-body"><p class="ar-private">' + msg + ' <a href="deeper.html?d=' + date + '">Back to Dig deeper</a>.</p></section>'; }
 
+  // Going further, as on the Learn page (deeper.html #torah): the book and the Torah Class side by side
+  var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+  var MORE =
+    '<section class="ar-more"><div class="ar-more-in">' +
+      '<p class="ar-more-k">Torah portion · Lars Enarson</p>' +
+      '<h2 class="ar-more-h">Go further in <em>the Torah.</em></h2>' +
+      '<div class="fw-two"><div class="fw-col">' +
+        '<a class="fw-media fw-book" href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener" tabindex="-1" aria-hidden="true">' +
+          '<picture><source srcset="assets/img/messiah-in-the-torah.webp" type="image/webp">' +
+          '<img src="assets/img/messiah-in-the-torah.png" width="760" height="1051" decoding="async" alt=""></picture></a>' +
+        '<p class="fw-k">Torah commentary</p><h3 class="fw-h">Messiah in the <em>Torah</em></h3>' +
+        '<p class="fw-p">1,300 pages of commentary on every weekly portion and the five feasts, in two hardcover volumes, written over twelve years with one goal: discipleship to Jesus.</p>' +
+        '<a class="ar-btn" href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener">Get the two-volume set</a>' +
+      '</div><div class="fw-col">' +
+        '<a class="fw-media fw-video" href="https://www.larsenarson.com/torah" rel="noopener" tabindex="-1" aria-hidden="true"><span class="fw-play">' + PLAY + '</span></a>' +
+        '<p class="fw-k">Daily Bread Torah Class</p><h3 class="fw-h">Learn Torah <em>in light of Messiah</em></h3>' +
+        '<p class="fw-p">Premium video introduction lessons from Bible Teacher Lars Enarson on each weekly portion, plus full commentary in PDF format. $29 a month, cancel any time.</p>' +
+        '<a class="ar-btn" href="https://www.larsenarson.com/torah" rel="noopener">Try two weeks free</a>' +
+      '</div></div></div></section>';
+
   Promise.all([getJSON('data/days/' + date + '.json'), getJSON('data/commentary.json', true)]).then(function (r) {
     var day = r[0], parsha = day.parsha && day.parsha.name, c = parsha && (r[1].portions || {})[parsha];
     if (!c) return fail('There is no commentary for this week yet.');
@@ -49,10 +69,8 @@
         '<p class="ar-from" id="cm-hero-from">An excerpt from Lars Enarson’s commentary on <em>' + esc(parsha) + '</em>' +
           (day.parsha.meaning ? ' (' + esc(day.parsha.meaning) + ')' : '') + ', from <em>Messiah in the Torah</em>, Vol. I.</p></div></header>' +
       '<section class="ar-body"><div class="ar-col"><div id="cm-body">' + body + '</div>' +
-        '<aside class="ar-end"><p>This is an excerpt from Lars Enarson’s commentary on <em>' + esc(parsha) + '</em> in <em>Messiah in the Torah</em>, Vol. I. ' +
-        'The book goes through every Torah portion of the year, and in the Daily Bread Torah Class Lars gives a half-hour video overview of each week’s portion.</p>' +
-        '<p class="ar-links"><a href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener">Get Messiah in the Torah &rarr;</a>' +
-        '<a href="https://www.larsenarson.com/torah" rel="noopener">Try the Torah Class two weeks free &rarr;</a></p></aside></div></section>';
+        '<aside class="ar-end"><p>This is an excerpt from Lars Enarson’s commentary on <em>' + esc(parsha) + '</em> in <em>Messiah in the Torah</em>, Vol. I.</p></aside>' +
+        '</div></section>' + MORE;
     document.title = c.title + ' · Daily Bread Online';
     var bg = box.querySelector('.ar-bg');
     var url = 'assets/img/' + img + (window.innerWidth * (window.devicePixelRatio || 1) <= 1100 ? '-sm' : '') + '.jpg';
