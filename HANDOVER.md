@@ -128,8 +128,8 @@ repeated later in the session. Up to 10 new words a day (Kids 5). Keys: Space tu
 The big meaning on a card comes from `tools/card-glosses.txt` (two or three words where the word has them, e.g. ethnos: “Gentile, nation”; edit there, then run `tools/build_card_glosses.py`), falling back to the lexicon's one-word gloss. New picks need a line there.
 
 **Learn = Dig deeper (Dec 2026):** LEARN in the menu now opens deeper.html (tools/set_menu.py); learn.html only redirects there
-(#messiah-in-the-torah and #torah-class → #torah, #this-week → #commentary). The old Learn page's "Study tools" section was dropped.
-The page opens with a white header ("Learn" · "Go deeper in the Word."), then the sections below; after the commentary teaser,
+(#messiah-in-the-torah and #torah-class → #torah, #this-week → #commentary). The old Learn page's "Study tools" section (with the Joshua 8 map behind it) now closes the page.
+The page opens with a header on dark ("Learn" · "Go deeper in the Word.") that runs straight into the Hebrew & Greek photo (a dark fade at the photo's top), then the sections below; after the commentary teaser,
 **Go further in the Torah** (`#torah`, everyone on Classic incl. Your study accounts, not Kids): *Messiah in the Torah* (book in a
 16:9 frame) and the Daily Bread Torah Class (Lars in a 16:9 video-thumbnail frame, assets/img/torah-class-wide.jpg) side by side,
 stacked below 760px; **the $29/month price and the two-week trial are written there — update if they change**. Your study's

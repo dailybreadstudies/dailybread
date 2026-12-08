@@ -326,6 +326,71 @@
     .fw-p { font-size: 1.05rem; line-height: 1.7; color: var(--ink-soft); margin: 0 0 1.8rem; max-width: 30em; }
     @media (max-width: 760px) { .fw-two { grid-template-columns: 1fr; gap: 64px; } }
     @media (max-width: 520px) { .dp-head { min-height: 0; } }
+
+    /* Study tools at the foot of the page */
+    .ln-tools { list-style: none; padding: 0; margin: 3rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 44px; }
+    .ln-tools li { display: grid; grid-template-columns: 64px 1fr; column-gap: 18px; row-gap: 2px; align-items: start; align-content: start; }
+    .ln-tools .ln-ic { grid-row: span 2; }
+    .ln-tools b { font: 600 0.8rem var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); padding-top: 4px; }
+    .ln-tools span:last-child { font-size: 1rem; line-height: 1.6; color: var(--ink-soft); }
+    .ln-tools a { color: var(--accent); text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
+    .ln-ic { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--accent); background: var(--paper);
+      display: inline-flex; align-items: center; justify-content: center; }
+    .ln-ic svg { width: 25px; height: 25px; flex: none; }
+    .ln-ic-pill { width: 64px; border-radius: 26px; gap: 4px; font-family: var(--display); font-size: 1.1rem; }
+    .ln-ic-sep { color: var(--line-strong); }
+    .ln-guide { margin: 2.6rem 0 0; font-size: 1.05rem; color: var(--ink-soft); }
+    .ln-tools b a.ln-tl { color: inherit; text-decoration: none; }
+    .ln-tools b a.ln-tl:hover { text-decoration: underline; text-decoration-color: var(--accent-line); }
+    .ln-guide a { color: var(--accent); text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
+    .ln-ic-he { font-family: var(--hebrew); }
+    /* Study tools: the Joshua 8 map (the battle of Ai) behind the section, on the right, fading out at an angle toward the left */
+    #tools { position: relative; overflow: hidden; }
+    #tools::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: 0; pointer-events: none;
+      background: url('assets/img/map-ai.jpg') right -380px top 40% / auto 112% no-repeat; opacity: 0.62;
+      /* strong in the empty margin to the right of the content, faint under the tools, gone by the left column */
+      -webkit-mask-image: linear-gradient(to left, #000 0, #000 calc(50% - 560px), rgba(0,0,0,0.22) calc(50% - 400px), rgba(0,0,0,0.1) 50%, transparent calc(50% + 100px));
+              mask-image: linear-gradient(to left, #000 0, #000 calc(50% - 560px), rgba(0,0,0,0.22) calc(50% - 400px), rgba(0,0,0,0.1) 50%, transparent calc(50% + 100px)); }
+    #tools > .ab-in { position: relative; z-index: 1; }
+    .ln-map-cap { margin: 2.6rem 0 0; font: 400 0.85rem/1.6 var(--sans); color: var(--muted); }
+    .ln-map-cap a { color: var(--accent); text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="sepia"]) #tools::before { filter: invert(1) hue-rotate(180deg) sepia(0.35); opacity: 0.2; } }
+    :root[data-theme="dark"] #tools::before { filter: invert(1) hue-rotate(180deg) sepia(0.35); opacity: 0.2; }
+    @media (max-width: 860px) {
+      #tools::before { width: 100%; height: 480px; bottom: auto; background-image: url('assets/img/map-ai-sm.jpg'); background-position: 78% 45%; opacity: 0.45;
+        -webkit-mask-image: linear-gradient(200deg, #000 0%, rgba(0,0,0,0.7) 35%, transparent 80%);
+                mask-image: linear-gradient(200deg, #000 0%, rgba(0,0,0,0.7) 35%, transparent 80%); }
+    }
+    /* This week's commentary: the painting beside a short excerpt */
+    .ln-excerpt[hidden] { display: none; }
+    .ln-excerpt { min-height: 0; }
+    .ln-ex-img { display: block; border-radius: 14px; overflow: hidden; box-shadow: 0 14px 40px rgba(40, 28, 18, 0.18); aspect-ratio: 4 / 3; }
+    .ln-ex-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+    .ln-ex-img:hover img { transform: scale(1.03); }
+    .ln-ex-text { font-family: var(--serif); font-style: italic; }
+    .ln-ex-from { margin-top: 0.6rem; }
+    @media (max-width: 860px) { .ln-excerpt .ab-two { gap: 28px; } }
+    .ln-class .ab-in { display: flex; justify-content: flex-end; }
+    .ln-class-text { max-width: 33rem; }
+    .ln-class .ab-photo-bg { background-image: url('assets/img/torah-class-wide.jpg'); background-position: 55% center; }
+    .ln-class .ab-photo-bg::after { background: linear-gradient(90deg, rgba(17,17,17,0.1) 0%, rgba(17,17,17,0.2) 30%, rgba(17,17,17,0.78) 50%, rgba(17,17,17,0.85) 100%); }
+    .ln-class .ab-stat { margin-bottom: 22px; }
+    @media (max-width: 960px) { .ln-tools { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .ln-tools { grid-template-columns: 1fr; gap: 28px; } }
+
+    /* The commentary teaser: no full-screen height, less air */
+    .ab-sec.dp-teaser { min-height: 0; padding-top: clamp(64px, 9vh, 104px); padding-bottom: clamp(64px, 9vh, 104px); }
+    #tools { min-height: 0; }
+    /* The header on dark, running into the Hebrew & Greek photo below it (no divide between the two) */
+    .dp-head { background: #111111; color: #fff; min-height: 0; padding-top: clamp(88px, 13vh, 150px); padding-bottom: clamp(24px, 4vh, 48px); }
+    .dp-head .ab-eyebrow { color: #e9d9c6; }
+    .dp-head .ab-h { color: #fff; }
+    .dp-head .ab-h em { color: #f0dcc4; }
+    .dp-head .ab-p { color: rgba(255,255,255,0.86); }
+    .dp-head .ab-scroll { margin-top: 3rem; height: 44px; background: linear-gradient(rgba(240,220,196,0.7), transparent); }
+    .dp-head + .dp-hero { border-top: none; min-height: 0; padding-top: clamp(36px, 6vh, 72px); padding-bottom: clamp(72px, 11vh, 120px); }
+    .dp-head + .dp-hero::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 38%; z-index: 0; pointer-events: none;
+      background: linear-gradient(#111111 0%, rgba(17,17,17,0.85) 30%, rgba(17,17,17,0)); }
   </style>
 </head>
 
@@ -416,6 +481,27 @@
       <a class="pc-head-link" href="progress.html#study">Your study progress &rarr;</a>
     </div>
     <ul class="pc-grid" id="study-grid"></ul>
+  </div>
+</section>
+
+<!-- Study tools (from the old Learn page): at the foot of Learn / Dig deeper -->
+<section class="ab-sec tint" id="tools">
+  <div class="ab-in">
+    <p class="ab-eyebrow rv">Daily Bread Online · Free</p>
+    <h2 class="ab-h rv d1">Study tools, <em>built into the reader.</em></h2>
+    <ul class="ln-tools">
+      <li class="rv d1"><span class="ln-ic ln-ic-pill" aria-hidden="true"><span>A</span><span class="ln-ic-sep">/</span><span class="ln-ic-he">א</span></span><b><a class="ln-tl" href="guide.html#original-languages">Original languages</a></b><span>The Hebrew and Greek under each verse, or on its own.</span></li>
+      <li class="rv d1"><span class="ln-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></span><b>Word study</b><span>Tap any Hebrew or Greek word for its meaning and form.</span></li>
+      <li class="rv d1"><span class="ln-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><b><a class="ln-tl" href="guide.html#maps">Bible maps</a></b><span>Interactive maps beside the verses they bring to life.</span></li>
+      <li class="rv d2"><span class="ln-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="18" cy="19.5" r="2.2"/><circle cx="18" cy="4.5" r="2.2"/><path d="M6 7.2v11.3c0 .6.4 1 1 1h8.8M6 12h9.8M6 5.6c0-.6.4-1.1 1-1.1h8.8"/></svg></span><b>Family trees</b><span>Tap a name in a genealogy and find it in the family tree.</span></li>
+      <li class="rv d2"><span class="ln-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v3.2C7.2 7.4 5.5 10 5.5 13.2 5.5 17.5 8.4 21 12 21s6.5-3.5 6.5-7.8c0-3.2-1.7-5.8-4.5-7V3"/><path d="M6.2 11h11.6M6.6 16h10.8"/></svg></span><b>Archaeology</b><span>A growing library of finds that shed light on the text, beside the verses.</span></li>
+      <li class="rv d2"><span class="ln-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="0.9" fill="currentColor" stroke="none"/></svg></span><b>Biblical calendar</b><span>Hebrew dates, the Feasts, Shabbat times and Today in History.</span></li>
+      <li class="rv d3"><span class="ln-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13.5c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2V4.5c-3.6 0-6.2.5-8 2z"/><path d="M12 6.5V20"/></svg></span><b>The whole Bible</b><span>Open any book and chapter, or any day of the plan.</span></li>
+      <li class="rv d3"><span class="ln-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg></span><b>Listen along</b><span>The <a href="listen.html">Daily Bread for Busy Moms</a> podcast, day by day.</span></li>
+      <li class="rv d3"><span class="ln-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg></span><b><a class="ln-tl" href="guide.html#progress">Your progress</a></b><span>Mark each reading and watch your Bible fill in, book by book.</span></li>
+    </ul>
+    <p class="ln-guide rv d3">New here? <a href="guide.html">See how the tools work</a> in a short guide with clips of the reader.</p>
+    <p class="ln-map-cap rv d3">Behind this section: the battle of Ai in Joshua 8, one of the Bible maps in the reader. <a href="./?r=JOS.8">Open it beside the text &rarr;</a></p>
   </div>
 </section>
 
