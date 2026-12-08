@@ -381,16 +381,17 @@
     /* The commentary teaser: no full-screen height, less air */
     .ab-sec.dp-teaser { min-height: 0; padding-top: clamp(64px, 9vh, 104px); padding-bottom: clamp(64px, 9vh, 104px); }
     #tools { min-height: 0; }
-    /* The header on dark, running into the Hebrew & Greek photo below it (no divide between the two) */
-    .dp-head { background: #111111; color: #fff; min-height: 0; padding-top: clamp(88px, 13vh, 150px); padding-bottom: clamp(24px, 4vh, 48px); }
+    /* The header and the Daily Dose on one photo (the scrolls etc.), darker at the top behind the header */
+    .dp-hero { flex-direction: column; justify-content: center; min-height: 0; padding-top: clamp(84px, 12vh, 140px); padding-bottom: clamp(80px, 11vh, 130px); }
+    .dp-hero .ab-photo-bg::after { background: linear-gradient(180deg, rgba(17,17,17,0.55) 8%, rgba(17,17,17,0.25) 30%, rgba(17,17,17,0) 45%),
+      linear-gradient(90deg, rgba(17,17,17,0.88) 0%, rgba(17,17,17,0.76) 42%, rgba(17,17,17,0.6) 100%); }
+    .dp-head { text-align: center; }
     .dp-head .ab-eyebrow { color: #e9d9c6; }
-    .dp-head .ab-h { color: #fff; }
+    .dp-head .ab-h { color: #fff; font-size: clamp(2.4rem, 6.4vw, 5.2rem); max-width: none; }
     .dp-head .ab-h em { color: #f0dcc4; }
-    .dp-head .ab-p { color: rgba(255,255,255,0.86); }
-    .dp-head .ab-scroll { margin-top: 3rem; height: 44px; background: linear-gradient(rgba(240,220,196,0.7), transparent); }
-    .dp-head + .dp-hero { border-top: none; min-height: 0; padding-top: clamp(36px, 6vh, 72px); padding-bottom: clamp(72px, 11vh, 120px); }
-    .dp-head + .dp-hero::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 38%; z-index: 0; pointer-events: none;
-      background: linear-gradient(#111111 0%, rgba(17,17,17,0.85) 30%, rgba(17,17,17,0)); }
+    .dp-head .ab-p { color: rgba(255,255,255,0.88); margin: 0 auto; }
+    .dp-rule { display: block; width: 120px; height: 1px; margin: clamp(40px, 6vh, 64px) auto clamp(28px, 4vh, 44px); background: rgba(240,220,196,0.45); }
+    @media (max-width: 860px) { .dp-hero .ab-photo-bg::after { background: rgba(17,17,17,0.7); } }
   </style>
 </head>
 
@@ -402,20 +403,18 @@
 </header>
 
 <!-- 1 · Word study -->
-<!-- Learn / Dig deeper (Dec 2026: one page, reached from LEARN in the menu and from Dig deeper at the end of Today) -->
-<section class="ab-sec ab-hero dp-head">
-  <div class="ab-in">
+<!-- Daily Dose of Hebrew & Greek: the day's two words as flashcards on the photo (assets/practice.js fills #deeper) -->
+<!-- Learn / Dig deeper (Dec 2026: one page, reached from LEARN in the menu and from Dig deeper at the end of Today): the header and
+     the Daily Dose of Hebrew & Greek share one photo, with a short rule between them -->
+<section class="ab-sec ab-photo dp-hero" id="words-top">
+  <div class="ab-photo-bg" aria-hidden="true"></div>
+  <div class="ab-in dp-head">
     <p class="ab-eyebrow rv">Learn</p>
     <h1 class="ab-h rv d1">Go <em>deeper</em> in the Word.</h1>
     <p class="ab-p rv d2">A daily dose of Hebrew and Greek from the day’s readings, a taste of this week’s Torah commentary, and trusted
       companions for the weekly portion.</p>
-    <a class="ab-scroll rv d3" href="#words-top" aria-label="Down to the Hebrew and Greek"></a>
+    <span class="dp-rule rv d3" aria-hidden="true"></span>
   </div>
-</section>
-
-<!-- Daily Dose of Hebrew & Greek: the day's two words as flashcards on the photo (assets/practice.js fills #deeper) -->
-<section class="ab-sec ab-photo dp-hero" id="words-top">
-  <div class="ab-photo-bg" aria-hidden="true"></div>
   <div class="ab-in dose-in">
     <div class="dose-text">
       <p class="ab-eyebrow rv"><span id="dp-when"></span></p>
