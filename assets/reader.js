@@ -3371,16 +3371,56 @@
   }
   function bibleParts() {
     var intro = dayIntro();
-    return (intro.title ? [{ nav: 'Today', eyebrow: 'Today', title: intro.title, sub: '',
-      blocks: intro.paras.map(function (t) { return { k: 'p', t: t }; }) }] : []).concat(Array.prototype.map.call(document.querySelectorAll('#portions section.portion'), function (sec) {
+    var parts = intro.title ? [{ nav: 'Today', eyebrow: 'Today', title: intro.title, sub: '',
+      blocks: intro.paras.map(function (t) { return { k: 'p', t: t }; }) }] : [];
+    Array.prototype.forEach.call(document.querySelectorAll('#portions section.portion'), function (sec) {
       var lab = sec.querySelector('.division-label'), h = sec.querySelector('.chapter-head');
       var lc = lab ? lab.cloneNode(true) : null; if (lc) lc.querySelectorAll('.he').forEach(function (x) { x.remove(); });
       var title = h ? (h.querySelector('.ch-ref') || h).textContent.replace(/\s+/g, ' ').trim() : '';
       var body = readingText(sec);
-      if (!body) return null;
-      return { nav: title, eyebrow: lc ? lc.textContent.trim() : '', title: title, sub: '',
-        blocks: body.split(/\n\n+/).map(function (t) { return { k: 'p', t: t }; }) };
-    }).filter(Boolean));
+      if (!body) return;
+      parts.push({ nav: title, eyebrow: lc ? lc.textContent.trim() : '', title: title, sub: '',
+        blocks: body.split(/\n\n+/).map(function (t) { return { k: 'p', t: t }; }) });
+      // After each reading, its translation notes as a chapter of their own (so an ebook app can skip it), each note
+      // with the words of the verse it explains: 41:45 "Pharaoh gave Yosef the name Zaphenath-paneah" Zaphenath-paneah probably means …
+      var notes = noteLines(sec);
+      if (notes.length) parts.push({ nav: 'Translation Notes', eyebrow: title, title: 'Translation Notes', sub: '',
+        blocks: notes.map(function (t) { return { k: 'p', t: t }; }) });
+    });
+    return parts;
+  }
+  // The phrase a translation note belongs to: the clause around its marker (from the last . ; ! ? or comma before it to the
+  // marker, reaching back past commas until it has at least six words), from the text as shown
+  function notePhrase(sec, id) {
+    var mark = sec.querySelector('[id="' + id + '-ref"]'), scr = sec.querySelector('.scripture');
+    if (!mark || !scr) return '';
+    var blk = mark; while (blk.parentElement && blk.parentElement !== scr) blk = blk.parentElement;
+    if (blk.parentElement !== scr) return '';
+    var c = blk.cloneNode(true), m = c.querySelector('[id="' + id + '-ref"]');
+    if (!m) return '';
+    m.replaceWith('\u0001');
+    c.querySelectorAll(COPY_DROP).forEach(function (x) { x.remove(); });
+    var t = c.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' '), at = t.indexOf('\u0001');
+    if (at < 0) return '';
+    var before = t.slice(0, at), after = t.slice(at + 1);
+    // the clause runs on to the next stop when the marker sits inside it
+    if (!/[.;!?,:][”’"')]*\s*$/.test(before)) { var e = /[.;!?,:][”’"')]*(\s|$)/.exec(after); before += e ? after.slice(0, e.index + e[0].length) : after; }
+    var cut = before.replace(/\s+$/, ''), start = 0, re = /[.;!?,:][”’"')]*\s/g, stops = [], x;
+    while ((x = re.exec(cut.slice(0, -1)))) stops.push({ at: x.index + x[0].length, hard: /[.;!?]/.test(x[0]) });
+    for (var i = stops.length - 1; i >= 0; i--) {
+      start = stops[i].at;
+      if (stops[i].hard || cut.slice(start).split(/\s+/).length >= 6) break;
+      start = 0;
+    }
+    return cut.slice(start).replace(/^[\s,;:]+|[\s,;:]+$/g, '').trim();
+  }
+  function noteLines(sec) {
+    return Array.prototype.map.call(sec.querySelectorAll('.apparatus .footnote-list p[id]'), function (p) {
+      var ref = (p.querySelector('.fn-verse') || {}).textContent || '';
+      var c = p.cloneNode(true); c.querySelectorAll('.fn-label, .fn-verse').forEach(function (x) { x.remove(); });
+      var gloss = c.textContent.replace(/\s+/g, ' ').trim(), phrase = notePhrase(sec, p.id);
+      return (ref.trim() + ' ' + (phrase ? '"' + phrase + '" ' : '') + gloss).trim();
+    }).filter(Boolean);
   }
   // A ZIP with no compression (enough for an EPUB; the mimetype entry must be first and stored)
   var CRC = (function () { var t = [], c; for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
