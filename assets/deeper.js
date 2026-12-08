@@ -198,27 +198,26 @@
     var wImgs = ['deeper-archaeology', 'deeper-scribe', 'deeper-archaeology', 'deeper-scribe2', 'deeper-archaeology', 'deeper-scrolls'].filter(function (n) { return n !== cImg; });
     var dayNo = Math.round(new Date(date + 'T12:00:00').getTime() / 864e5);
     photo('words-top', wImgs[dayNo % wImgs.length]);
-    if (comm) photo('commentary', cImg, comm.image && comm.pos);
     var ws = wordStudy(day, picks, allPicks, lex, books, names);
     if (ws) box.innerHTML = ws;
     var cs = document.querySelectorAll('.cm-only');
     cs.forEach(function (el) { el.hidden = !comm; });
-    if (comm) {
-      set('cm-eyebrow', 'Weekly Commentary · <em>' + esc(day.parsha.name) + '</em>');
+    if (comm) {      // the teaser: the article itself opens on read.html (assets/article.js)
+      var href = 'read.html?d=' + date + '&a=weekly';
+      set('tz-eyebrow', 'This week’s commentary · <em>' + esc(day.parsha.name) + '</em>');
       var tw = esc(comm.title).split(' '), k = comm.em ? comm.em.split(' ').length : tw.length > 3 ? 2 : 1;   // the last word or two in italics, as on the About pages ('em' in the data overrides)
-      set('cm-hero-title', tw.slice(0, -k).join(' ') + ' <em>' + tw.slice(-k).join(' ') + '</em>');
-      set('cm-hero-from', 'An excerpt from Lars Enarson’s commentary on <em>' + esc(day.parsha.name) + '</em>' +
-        (day.parsha.meaning ? ' (' + esc(day.parsha.meaning) + ')' : '') + ', from <em>Messiah in the Torah</em>, Vol. I.');
-      var first = true;
-      set('cm-body', comm.blocks.map(function (b) {
-        var t = lordify(esc(b.t));
-        if (b.k !== 'q' && first) {   // drop cap on the first paragraph of the commentary itself
-          first = false;
-          return '<p class="cm-p cm-first"><span class="dc" aria-hidden="true">' + t.charAt(0) + '</span><span class="visually-hidden">' + t.charAt(0) + '</span>' + t.slice(1) + '</p>';
-        }
-        return b.k === 'q' ? '<blockquote class="cm-q"><p>' + t + '</p></blockquote>' : '<p class="cm-p">' + t + '</p>';
-      }).join('') + (comm.excerpt ? '<p class="cm-p cm-more">…</p>' : ''));
-      set('cm-portion', esc(day.parsha.name));
+      set('tz-title', tw.slice(0, -k).join(' ') + ' <em>' + tw.slice(-k).join(' ') + '</em>');
+      // A taste of the text: the first paragraph of the commentary itself, its first sentences up to about 30 words
+      var p1 = (comm.blocks.filter(function (b) { return b.k !== 'q'; })[0] || {}).t || '', taste = '', n = 0;
+      (p1.match(/[^.!?]+[.!?]+["”’)]?\s*/g) || [p1]).some(function (sn) {
+        if (/^\s*[“"]/.test(sn) && taste) return true;            // stop before a quotation
+        taste += sn; n += sn.split(/\s+/).length; return n >= 30;
+      });
+      set('tz-lead', lordify(esc(taste.trim())) + ' …');
+      set('tz-from', 'From Lars Enarson’s commentary on <em>' + esc(day.parsha.name) + '</em> in <em>Messiah in the Torah</em>, Vol. I.');
+      var tz = document.getElementById('tz-img');
+      if (tz) { tz.href = href; tz.style.backgroundImage = 'url(' + IMG + (comm.image || 'deeper-scrolls') + '-sm.jpg)'; if (comm.pos) tz.style.backgroundPosition = comm.pos; }
+      var tb = document.getElementById('tz-btn'); if (tb) tb.href = href;
     }
     var back = document.getElementById('dp-back');
     if (back) back.href = './?d=' + date;

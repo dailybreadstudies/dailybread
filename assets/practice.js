@@ -222,7 +222,9 @@
       '<div class="fc-top"><span class="fc-count">' + (s.today ? (KIDS ? 'Today’s words' : 'This day’s words') + ' · ' : 'Review · ') + (s.done + 1) + ' / ' + (s.done + s.queue.length) + '</span>' +
         '<button type="button" class="fc-link" data-fc="stop">Stop</button></div>' +
       '<div class="fc-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="fc-card" role="button" tabindex="0" aria-live="polite" data-fc="flip" data-lang="' + deck.words[id.split('|')[0]].lang + '">' + faceHtml(id, false) + '</div>' +
+      // the card on its deck: the cards still to come drawn behind it (deeper.html styles .fc-stack)
+      '<div class="fc-stack" data-left="' + Math.min(s.queue.length - 1, 2) + '">' +
+      '<div class="fc-card" role="button" tabindex="0" aria-live="polite" data-fc="flip" data-lang="' + deck.words[id.split('|')[0]].lang + '">' + faceHtml(id, false) + '</div></div>' +
       '<div class="fc-grade" hidden>' +
         '<button type="button" class="ab-btn fc-again" data-fc="again">' + L.again + '</button>' +
         '<button type="button" class="ab-btn primary fc-got" data-fc="got">' + L.got + '</button>' +

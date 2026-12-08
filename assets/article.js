@@ -1,0 +1,64 @@
+/* Daily Bread Online — an article from Dig deeper (read.html?d=YYYY-MM-DD&a=weekly)
+ *
+ * Lars Enarson's commentary for the week's Torah portion (data/commentary.json, keyed by the parasha name in the day
+ * files), laid out as an article: a full-width banner with the portion's photo (moving gently on scroll, read.html),
+ * the title and "from" line on it, then the text with a drop cap and a short note pointing to the book and the Torah Class.
+ * The ids cm-eyebrow, cm-hero-title, cm-hero-from and cm-body are read by tracks.js (copy button, the day's ebook).
+ * The Henry/Ryle commentaries (a=prophets|writings|apostles) are drawn by assets/tracks.js, for the Your study accounts.
+ */
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var a = q.get('a') || 'weekly';
+  var box = document.getElementById('art');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  var date = q.get('d') || today();
+  var back = document.getElementById('ar-back');
+  if (back) back.href = 'deeper.html?d=' + date;
+  if (a !== 'weekly' || !box) return;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function getJSON(url, fresh) {
+    return fetch(url, fresh ? { cache: 'no-cache' } : undefined).then(function (r) { if (!r.ok) throw new Error(url + ' (' + r.status + ')'); return r.json(); });
+  }
+  // Hebrew words in the commentary (e.g. ha-makom (הַמָּקוֹם)) in SBL Hebrew, isolated so the punctuation around them stays put
+  var HEB_RUN = /[֑-״יִ-ﭏ]+(?:[ ־]+[֑-״יִ-ﭏ]+)*/g;
+  function lordify(t) { return t.replace(HEB_RUN, '<bdi class="cm-he" lang="he">$&</bdi>').replace(/\bLORD\b/g, '<span class="lord">Lord</span>'); }
+  function fail(msg) { box.innerHTML = '<section class="ar-body"><p class="ar-private">' + msg + ' <a href="deeper.html?d=' + date + '">Back to Dig deeper</a>.</p></section>'; }
+
+  Promise.all([getJSON('data/days/' + date + '.json'), getJSON('data/commentary.json', true)]).then(function (r) {
+    var day = r[0], parsha = day.parsha && day.parsha.name, c = parsha && (r[1].portions || {})[parsha];
+    if (!c) return fail('There is no commentary for this week yet.');
+    var tw = esc(c.title).split(' '), k = c.em ? c.em.split(' ').length : tw.length > 3 ? 2 : 1;   // the last word or two in italics
+    var img = c.image || 'deeper-scrolls';
+    var first = true;
+    var body = c.blocks.map(function (b) {
+      var t = lordify(esc(b.t));
+      if (b.k === 'q') return '<blockquote class="cm-q"><p>' + t + '</p></blockquote>';
+      if (first) {   // drop cap on the first paragraph of the commentary itself
+        first = false;
+        return '<p class="cm-p cm-first"><span class="dc" aria-hidden="true">' + t.charAt(0) + '</span><span class="visually-hidden">' + t.charAt(0) + '</span>' + t.slice(1) + '</p>';
+      }
+      return '<p class="cm-p">' + t + '</p>';
+    }).join('') + (c.excerpt ? '<p class="cm-p cm-more">…</p>' : '');
+    box.innerHTML =
+      '<header class="ar-hero"><div class="ar-bg" aria-hidden="true"' + (c.pos ? ' style="background-position:' + esc(c.pos) + '"' : '') + '></div>' +
+        '<div class="ar-in"><p class="ar-eyebrow" id="cm-eyebrow">This week’s commentary · <em>' + esc(parsha) + '</em></p>' +
+        '<h1 class="ar-title" id="cm-hero-title">' + tw.slice(0, -k).join(' ') + ' <em>' + tw.slice(-k).join(' ') + '</em></h1>' +
+        '<p class="ar-from" id="cm-hero-from">An excerpt from Lars Enarson’s commentary on <em>' + esc(parsha) + '</em>' +
+          (day.parsha.meaning ? ' (' + esc(day.parsha.meaning) + ')' : '') + ', from <em>Messiah in the Torah</em>, Vol. I.</p></div></header>' +
+      '<section class="ar-body"><div class="ar-col"><div id="cm-body">' + body + '</div>' +
+        '<aside class="ar-end"><p>This is an excerpt from Lars Enarson’s commentary on <em>' + esc(parsha) + '</em> in <em>Messiah in the Torah</em>, Vol. I. ' +
+        'The book goes through every Torah portion of the year, and in the Daily Bread Torah Class Lars gives a half-hour video overview of each week’s portion.</p>' +
+        '<p class="ar-links"><a href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener">Get Messiah in the Torah &rarr;</a>' +
+        '<a href="https://www.larsenarson.com/torah" rel="noopener">Try the Torah Class two weeks free &rarr;</a></p></aside></div></section>';
+    document.title = c.title + ' · Daily Bread Online';
+    var bg = box.querySelector('.ar-bg');
+    var url = 'assets/img/' + img + (window.innerWidth * (window.devicePixelRatio || 1) <= 1100 ? '-sm' : '') + '.jpg';
+    var pic = new Image();
+    pic.onload = function () { bg.style.backgroundImage = 'url(' + url + ')'; bg.classList.add('on'); };
+    pic.src = url;
+    document.dispatchEvent(new Event('article-ready'));
+  }).catch(function () { fail('Sorry, this page could not be loaded.'); });
+})();

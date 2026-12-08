@@ -286,17 +286,21 @@
     var canFilter = track.filter || m.filter;   // a whole track, or one book (1 and 2 Maccabees)
     var filterOn = canFilter && !!siteSettings().messianic, hebrew = !!prefs().hebrew;
     var unitWord = m.unit;
-    var html = '<p class="division-label">' + esc(track.title) + '</p>' +
-      '<h2 class="chapter-head">' + esc(u.head) + '</h2>' +
-      (u.sub ? '<p class="chapter-sub">' + esc(u.sub) + '</p>' : '') +
-      '<p class="st-where">' + esc(m.title) + ' &middot; ' + at.i + ' of ' + m.units +
+    // Laid out as an article (Dec 2026): a full-width banner with the track, title and switches on it, then the text
+    var img = BANNERS[track.id];
+    var html = '<header class="ar-hero st-hero"><div class="ar-bg' + (img ? '' : ' empty') + '"' +
+      (img ? ' data-img="' + img + '" style="background-position:' + (BANNER_POS[track.id] || 'center 42%') + '"' : '') + ' aria-hidden="true"></div>' +
+      '<div class="ar-in"><p class="ar-eyebrow"><span class="division-label">' + esc(track.title) + '</span> &middot; <span class="st-where">' + esc(m.title) + ' &middot; ' + at.i + ' of ' + m.units + '</span>' +
       (about ? ' <button type="button" class="info-btn st-info" data-about="toggle" aria-pressed="' + !prefs().aboutClosed +
-        '" aria-label="About ' + esc(m.title) + '" title="About ' + esc(m.title) + '">' + INFO + '</button>' : '') + '</p>';
+        '" aria-label="About ' + esc(m.title) + '" title="About ' + esc(m.title) + '">' + INFO + '</button>' : '') + '</p>' +
+      '<h2 class="chapter-head ar-title">' + titleHtml(u.head) + '</h2>' +
+      (u.sub ? '<p class="chapter-sub ar-from">' + esc(u.sub) + '</p>' : '');
     var tools = [];
     if (canFilter) tools.push('<button type="button" class="st-toggle" data-st="filter" aria-pressed="' + filterOn + '">Messianic Filter</button>');
     if (track.hebrew) tools.push('<button type="button" class="st-toggle" data-st="hebrew" aria-pressed="' + hebrew + '">Hebrew</button>');
     if (reader === JOHN) tools.push(COPY_BTN('study'));   // John's account: copy the section
-    if (tools.length) html += '<div class="st-tools">' + tools.join('') + '</div>';
+    if (tools.length) html += '<div class="st-tools ar-pills">' + tools.join('') + '</div>';
+    html += '</div></header><div class="ar-body st-body"><div class="ar-col">';
     if (u.note) html += '<p class="st-note">' + esc(u.note) + '</p>';
     html += '<div class="scripture st-text' + (filterOn ? ' st-filter' : '') + '">' + blocksHtml(u, hebrew) + '</div>' +
       (u.notes ? '<div class="st-notes"><p class="st-notes-h">Notes</p><ol>' + u.notes.map(function (x) {
@@ -310,21 +314,68 @@
       '<span class="nav-indicator">' + n + ' of ' + total + '</span></div>' +
       (n < total ? '<button class="nav-btn primary" data-go="' + (n + 1) + '">Next &rarr;</button>'
                  : '<a class="nav-btn primary" href="progress.html#study">Progress &rarr;</a>') +
-      '</nav><p class="done-next"></p></div>';
+      '</nav><p class="done-next"></p></div></div></div>';
     return html;
+  }
+  // The title on a banner or card, its last part in italics as on the About pages: on a card after a comma ("Murray,
+  // *First Lesson (2/2)*"); otherwise a closing number ("1 Enoch *10*", "Pirkei Avot *1:7*"). A title in words
+  // (Murray's "Lord, teach us to pray") stays as it is.
+  function titleHtml(t, card) {
+    t = String(t || '');
+    var k = t.lastIndexOf(', ');
+    if (card && k > 0) return esc(t.slice(0, k + 1)) + ' <em>' + esc(t.slice(k + 2)) + '</em>';
+    k = t.lastIndexOf(' ');
+    if (k > 0 && /\d/.test(t.slice(k + 1))) return esc(t.slice(0, k)) + ' <em>' + esc(t.slice(k + 1)) + '</em>';
+    return esc(t);
+  }
+  // A banner's photo: the small copy on phones; faded in once loaded
+  function heroPhoto(root) {
+    (root || document).querySelectorAll('.ar-bg[data-img]').forEach(function (bg) {
+      var url = 'assets/img/' + bg.getAttribute('data-img') + (window.innerWidth * (window.devicePixelRatio || 1) <= 1100 ? '-sm' : '') + '.jpg';
+      if (bg.getAttribute('data-src') === url) return;
+      bg.setAttribute('data-src', url);
+      var pic = new Image();
+      pic.onload = function () { bg.style.backgroundImage = 'url(' + url + ')'; bg.classList.add('on'); };
+      pic.src = url;
+    });
+  }
+  // Gentle parallax for the banners (as on Dig deeper and About)
+  function parallax() {
+    if (parallax.on || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    parallax.on = true;
+    var ticking = false;
+    function move() {
+      ticking = false;
+      var vh = window.innerHeight;
+      document.querySelectorAll('.ar-bg').forEach(function (bg) {
+        var r = bg.parentNode.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh || !r.height) return;
+        var t = (r.top + r.height / 2 - vh / 2) / (vh + r.height);
+        bg.style.transform = 'translate3d(0,' + (t * 0.2 * r.height).toFixed(1) + 'px,0)';
+      });
+    }
+    parallax.move = move;
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(move); } }, { passive: true });
+    window.addEventListener('resize', move);
+    move();
   }
   function drawSection(n) {
     var ix = IX, track = ix.tracks[n - 1], sec = document.getElementById('portion-' + n), at = view[n];
     if (!sec) return Promise.resolve();
     if (!at) {
-      sec.innerHTML = '<p class="division-label">' + esc(track.title) + '</p><h2 class="chapter-head">All done</h2>' +
-        '<p class="chapter-sub">Every book in this track is marked complete.</p>';
+      sec.innerHTML = '<div class="ar-body"><div class="ar-col"><p class="division-label">' + esc(track.title) + '</p><h2 class="chapter-head">All done</h2>' +
+        '<p class="chapter-sub">Every book in this track is marked complete.</p></div></div>';
       return Promise.resolve();
     }
     return Promise.all([getUnit(ix, at.book, at.i), abouts()]).then(function (r) {
       var u = r[0];
       sec.innerHTML = sectionHtml(ix, track, n, ix.tracks.length, at, u, r[1][at.book]);
       if ((track.filter || ix.books[at.book].filter) && siteSettings().messianic) sec.querySelectorAll('.st-text, .chapter-head, .chapter-sub').forEach(function (el) { filterNode(el, at.book === 'prayer'); });
+      // A drop cap where the text opens with plain prose (Murray), not on verse numbers, poetry or a mishnah
+      var p1 = sec.querySelector('.st-text > p');
+      if (p1 && !p1.classList.length && !p1.querySelector('.verse-num')) dropCap(p1);
+      heroPhoto(sec);
+      parallax();
       drawDoneNext(n);
       placeAbout();
     }).catch(function () {
@@ -336,51 +387,9 @@
   // A painted banner behind the top of each track, full width, fading into the page just above the text
   var BANNERS = { devotional: 'study-devotional', 'second-temple': 'study-second-temple', 'early-christian': 'study-early-christian',
     rabbinics: 'study-rabbinics' };
-  // Where a picture's subject should land: f = its point in the picture, t = where it goes in the banner (shares of
-  // width/height), zoom = how much larger than "cover"; ratio = the picture's width / height. Others: centred.
-  var BANNER_FOCUS = { rabbinics: { ratio: 2544 / 1904, fx: 0.54, fy: 0.24, tx: 0.72, ty: 0.17, zoom: 1.3 },
-    'early-christian': { ratio: 1.7864, fx: 0.36, fy: 0.24, tx: 0.2, ty: 0.3, zoom: 1.05 } };   // the reader's face clear of the headings
-  function frame(img, f) {
-    if (!f) { img.style.backgroundSize = ''; img.style.backgroundPosition = ''; return; }
-    var w = img.offsetWidth, h = img.offsetHeight;
-    if (!w || !h) return;
-    var W = Math.max(w, h * f.ratio) * f.zoom, H = W / f.ratio;
-    var x = Math.min(0, Math.max(w - W, f.tx * w - f.fx * W)), y = Math.min(0, Math.max(h - H, f.ty * h - f.fy * H));
-    img.style.backgroundSize = Math.round(W) + 'px ' + Math.round(H) + 'px';
-    img.style.backgroundPosition = Math.round(x) + 'px ' + Math.round(y) + 'px';
-  }
-  function banner() {
-    var b = document.getElementById('st-banner');
-    if (!b) {
-      b = document.createElement('div');
-      b.id = 'st-banner'; b.className = 'st-banner'; b.setAttribute('aria-hidden', 'true');
-      b.innerHTML = '<div class="st-banner-img"></div>';
-      document.body.insertBefore(b, document.body.firstChild);
-      document.body.classList.add('has-banner');
-    }
-    return b;
-  }
-  function placeBanner() {
-    if (!IX) return;
-    var sec = document.querySelector('#portions .portion.active');
-    var n = sec ? +sec.id.replace('portion-', '') : 0, track = n && IX.tracks[n - 1], name = track && BANNERS[track.id];
-    var b = banner(), img = b.querySelector('.st-banner-img');
-    document.body.classList.toggle('banner-on', !!name);
-    if (!name) { b.hidden = true; return; }
-    b.hidden = false;
-    var url = 'assets/img/' + name + (window.innerWidth <= 900 ? '-sm' : '') + '.jpg';
-    if (img.getAttribute('data-src') !== url) {
-      img.setAttribute('data-src', url);
-      img.classList.remove('on');
-      var pic = new Image();
-      pic.onload = function () { if (img.getAttribute('data-src') === url) { img.style.backgroundImage = 'url(' + url + ')'; img.classList.add('on'); } };
-      pic.src = url;
-    }
-    // the picture runs down to where the reading's tools (or text) begin; its last stretch fades into the page (CSS mask)
-    var where = sec.querySelector('.st-where'), next = where && where.nextElementSibling;
-    if (next) b.style.height = Math.max(0, Math.round(next.getBoundingClientRect().top - b.getBoundingClientRect().top - 6)) + 'px';
-    frame(img, BANNER_FOCUS[track.id]);
-  }
+  // Where each banner's subject sits (CSS background-position), so faces stay clear of the title at the foot
+  var BANNER_POS = { rabbinics: '54% 22%', 'early-christian': '36% 26%' };
+  function placeBanner() { }   // the old banner behind the page's top (before Dec 2026); each track now has its own .ar-hero
   function placeAbout() {
     placeBanner();
     document.querySelectorAll('#portions .portion.active').forEach(function (sec) {
@@ -460,14 +469,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
     window.addEventListener('resize', function () { if (popFor) showPop(popFor); });
   }
-  function headerHtml() {
-    var d = new Date();
-    return '<p class="st-date">' + d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p>' +
-      '<h1 class="st-title">Your study</h1>' +
-      '<nav class="st-tabs" aria-label="Study tracks">' + IX.tracks.map(function (t, i) {
-        return '<a href="#' + (i + 1) + '" data-tab="' + (i + 1) + '">' + esc(t.short || t.title) + '</a>';
-      }).join('') + '</nav>';
-  }
+  function headerHtml() { return ''; }   // each track now opens on its own banner (Dec 2026): no page title or tabs
   function show(n, scroll) {
     closePop();
     var total = IX.tracks.length;
@@ -479,6 +481,8 @@
     if (location.hash !== '#' + n) { try { history.replaceState(null, '', location.pathname + '#' + n); } catch (e) { location.hash = '#' + n; } }
     if (scroll !== false) window.scrollTo({ top: 0, behavior: 'auto' });
     placeAbout();
+    if (parallax.move) parallax.move();
+    if (show.at !== n) { show.at = n; nextSection('track' + n, todayISO()); }
   }
   function studyPage() {
     var main = document.getElementById('portions');
@@ -557,6 +561,7 @@
         t.setAttribute('aria-pressed', String(now));
         t.querySelector('.done-label').textContent = (now ? '' : 'Mark ') + IX.books[at.book].unit + ' Complete';
         drawDoneNext(n);
+        nextSection('track' + n, todayISO());
         if (now) {     // like Today: on to the next track not yet read today
           var done = marks(), next = 0;
           for (var j = n + 1; j <= IX.tracks.length && !next; j++) if (!doneToday(IX, IX.tracks[j - 1], done)) next = j;
@@ -579,46 +584,88 @@
     studyPage();
   }
 
-  // ═══════════════ Cards: deeper.html and the Dig deeper box on Today ═══════════════
-  function cardsData() {
+  // ═══════════════ Portrait cards: Your study on deeper.html, and "Next in your study" under each article ═══════════════
+  // One card for each of the day's commentaries (Prophets, Writings, Apostles: read.html?d=DATE&a=<id>) and one for each
+  // track (study.html#n): the picture fills the card, the title on its foot. Reading times from the word counts.
+  function minutes(words) { return Math.max(1, Math.round(words / 230)) + ' min'; }
+  function dayOf(date) { return getJSON('data/days/' + date + '.json').catch(function () { return null; }); }
+  function commPicks(day) {
+    return COMM.map(function (c) {
+      return day && (day.portions || []).filter(function (p) { return c.from.indexOf(p.label) >= 0 && !p.optional; })[0] || null;
+    });
+  }
+  function commCards(date) {
+    return dayOf(date).then(function (day) {
+      var picks = commPicks(day);
+      return Promise.all(picks.map(function (p) { return p ? commentaryFor(p.ref).catch(function () { return null; }) : null; }))
+        .then(function (res) {
+          var out = [];
+          picks.forEach(function (p, k) {
+            var d = res[k];
+            if (!p || !d || !d.parts.length) return;
+            var c = COMM[k], name = refName(p.ref), words = 0;
+            d.parts.forEach(function (x) { x.p.forEach(function (t) { words += String(t).split(/\s+/).length; }); });
+            out.push({ id: c.id, k: c.label + ' &middot; ' + esc(name),
+              t: (d.who === 'ryle' ? 'Ryle on ' : 'Matthew Henry on ') + '<em>' + esc(name) + '</em>',
+              m: (d.who === 'ryle' ? 'Expository Thoughts on the Gospels' : 'Concise Commentary') + ' &middot; ' + minutes(words),
+              img: COMM_IMAGES[c.id], href: 'read.html?d=' + date + '&a=' + c.id });
+          });
+          return out;
+        });
+    });
+  }
+  function trackCards() {
     return index().then(function (ix) {
       var done = marks();
-      return Promise.all(ix.tracks.map(function (t) {
-        var today = doneToday(ix, t, done), at = position(ix, t, done);
-        var shown = today || at;
+      return Promise.all(ix.tracks.map(function (t, k) {
+        var today = doneToday(ix, t, done), shown = today || position(ix, t, done);
         return (shown ? unitName(ix, shown.book, shown.i) : Promise.resolve('All done')).then(function (name) {
-          return { track: t, name: name, today: !!today };
+          var b = shown && ix.books[shown.book], w = b && b.uw ? b.uw[shown.i - 1] : 0;
+          return { id: 'track' + (k + 1), k: esc(t.title), t: titleHtml(name, true), done: !!today, img: BANNERS[t.id], pos: BANNER_POS[t.id],
+            m: (b ? esc(b.title) : '') + (w ? ' &middot; ' + minutes(w) : ''), href: 'study.html#' + (k + 1) };
         });
       }));
     });
   }
+  var TICK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  function cardHtml(c) {
+    var url = c.img ? 'assets/img/' + c.img + '-sm.jpg' : '';
+    return '<li><a class="pc" href="' + c.href + '"><span class="pc-im' + (url ? '' : ' empty') + '"' +
+      (url ? ' style="background-image:url(' + url + ')' + (c.pos ? ';background-position:' + c.pos : '') + '"' : '') + '></span>' +
+      (c.done ? '<span class="pc-ok">' + TICK + 'Completed</span>' : '') +
+      '<span class="pc-tx"><span class="pc-k">' + c.k + '</span><span class="pc-t">' + c.t + '</span>' +
+      (c.m ? '<span class="pc-m">' + c.m + '</span>' : '') + '</span></a></li>';
+  }
+  // Dig deeper: the section (deeper.html #study) with the day's commentaries, then the tracks
   function deeperSection() {
-    if (document.getElementById('study')) return;
-    var hero = document.getElementById('words-top');
-    if (!hero) return;
-    cardsData().then(function (cards) {
-      if (document.getElementById('study')) return;
-      var sec = document.createElement('section');
-      sec.className = 'ab-sec dp-sec st-sec';
-      sec.id = 'study';
-      sec.innerHTML = '<div class="ab-in dp-col"><p class="ab-eyebrow">Your study</p>' +
-        '<h2 class="ab-h st-h">Keep reading, <em>one chapter at a time.</em></h2>' +
-        '<div class="st-cards">' + cards.map(function (c, k) {
-          return '<a class="st-card' + (c.today ? ' is-today' : '') + '" href="study.html#' + (k + 1) + '">' +
-            '<span class="st-card-k">' + esc(c.track.title) + '</span>' +
-            '<span class="st-card-n">' + esc(c.name) + '</span>' +
-            '<span class="st-card-s">' + (c.today ? CHECK_SVG + ' Read today' : 'Next to read') + '</span></a>';
-        }).join('') + '</div>' +
-        '<p class="st-more"><a href="progress.html#study">Your study progress</a></p></div>';
-      hero.parentNode.insertBefore(sec, hero.nextSibling);
-      var btns = hero.querySelector('.ab-btns');
-      if (btns && !btns.querySelector('.st-btn')) {
-        var b = document.createElement('a');
-        b.className = 'ab-btn st-btn'; b.href = '#study'; b.textContent = 'Your study';
-        btns.appendChild(b);
-      }
+    var sec = document.getElementById('study');
+    if (!sec || sec.getAttribute('data-done')) return Promise.resolve();
+    sec.setAttribute('data-done', '1');
+    var date = new URLSearchParams(location.search).get('d') || todayISO();
+    var more = document.getElementById('dp-more'); if (more) more.hidden = true;   // the book's promotion is for visitors
+    var d = new Date(date + 'T12:00:00');
+    var when = document.getElementById('study-when');
+    if (when) when.textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    return Promise.all([commCards(date).catch(function () { return []; }), trackCards().catch(function () { return []; })]).then(function (r) {
+      var html = (r[0].length ? '<li class="pc-grp">Bible commentary</li>' + r[0].map(cardHtml).join('') : '') +
+        (r[1].length ? '<li class="pc-grp">Your reading tracks</li>' + r[1].map(cardHtml).join('') : '');
+      document.getElementById('study-grid').innerHTML = html;
+      sec.hidden = false;
+      document.dispatchEvent(new Event('deeper-ready'));     // reveal on scroll
       if (location.hash === '#study') sec.scrollIntoView();
-    }).catch(function () { /* the word study page works without it */ });
+    });
+  }
+  // Under an article: the other readings of the day (up to three), those not yet read first
+  function nextSection(skip, date) {
+    var box = document.getElementById('ar-next');
+    if (!box) return;
+    Promise.all([commCards(date).catch(function () { return []; }), trackCards().catch(function () { return []; })]).then(function (r) {
+      var all = r[0].concat(r[1]).filter(function (c) { return c.id !== skip; });
+      all = all.filter(function (c) { return !c.done; }).concat(all.filter(function (c) { return c.done; })).slice(0, 3);
+      if (!all.length) { box.hidden = true; return; }
+      box.innerHTML = '<div class="ar-next-in"><h2 class="ar-next-h">Next in your study</h2><ul class="pc-grid">' + all.map(cardHtml).join('') + '</ul></div>';
+      box.hidden = false;
+    });
   }
   function todayBox() {
     document.querySelectorAll('.day-done .dd-opts').forEach(function (opts) {
@@ -704,18 +751,16 @@
       about: 'John Charles Ryle (1816–1900) was an evangelical Anglican clergyman, for many years rector of Helmingham and Stradbroke in Suffolk, and in 1880 the first bishop of Liverpool. He wrote his Expository Thoughts on the Gospels between 1856 and 1873, intending them for family prayers, for those who visit the sick, and for private reading. Each passage is followed by a short, plain exposition drawing out a few leading lessons, in Ryle’s direct and searching style. On Luke and John he added long critical notes, which open below each passage. Ryle was firmly Protestant and evangelical; unusually for his time, he also taught that Israel will be literally restored to its land and brought to faith in its Messiah, a conviction that resonates with a Messianic reading of the Gospels.',
       translation: 'Ryle expounded the King James Version; the edition used here (Monergism Books) gives the Scripture quotations in modern English. Ryle’s text is public domain.' }
   };
-  function commSectionsHtml(item, data, idx) {
+  function commSectionsHtml(item, data, idx, date) {
     var c = COMM[idx], img = COMM_IMAGES[c.id], who = data.who, ab = COMM_ABOUT[who];
     var name = refName(item.ref);
-    var hero = '<section class="ab-sec ab-photo cmx-hero" id="cm-' + c.id + '"><div class="ab-photo-bg' + (img ? ' has-photo' : ' cmx-empty') + '"' +
-      (img ? ' style="background-image:url(assets/img/' + img + (window.innerWidth <= 900 ? '-sm' : '') + '.jpg)"' : '') + ' aria-hidden="true"></div>' +
-      '<div class="ab-in"><p class="ab-eyebrow">' + esc(c.label) + ' · <em>' + esc(name) + '</em></p>' +
-      '<h2 class="ab-h">' + (who === 'ryle' ? 'Ryle on <em>' + esc(name) + '</em>' : 'Matthew Henry on <em>' + esc(name) + '</em>') + '</h2>' +
-      '<p class="ab-p">' + (who === 'ryle' ? 'From J. C. Ryle’s <em>Expository Thoughts on the Gospels</em>, on today’s reading from the Apostles.'
-        : 'From Matthew Henry’s <em>Concise Commentary</em>, on today’s reading from the ' + esc(c.label) + '.') +
-      ' <button type="button" class="st-toggle cmx-pill" data-cmx="filter" aria-pressed="' + !!siteSettings().messianic + '">Messianic Filter</button>' +
-      (reader === JOHN ? COPY_BTN('cmx') : '') +
-      '</p></div></section>';
+    var hero = '<header class="ar-hero cmx-hero" id="cm-' + c.id + '"><div class="ar-bg' + (img ? '' : ' empty') + '"' + (img ? ' data-img="' + img + '"' : '') + ' aria-hidden="true"></div>' +
+      '<div class="ar-in"><p class="ar-eyebrow">' + esc(c.label) + ' · <em>' + esc(name) + '</em></p>' +
+      '<h1 class="ar-title">' + (who === 'ryle' ? 'Ryle on <em>' + esc(name) + '</em>' : 'Matthew Henry on <em>' + esc(name) + '</em>') + '</h1>' +
+      '<p class="ar-from">' + (who === 'ryle' ? 'From J. C. Ryle’s <em>Expository Thoughts on the Gospels</em>, on the day’s reading from the Apostles.'
+        : 'From Matthew Henry’s <em>Concise Commentary</em>, on the day’s reading from the ' + esc(c.label) + '.') + '</p>' +
+      '<div class="ar-pills"><button type="button" class="st-toggle cmx-pill" data-cmx="filter" aria-pressed="' + !!siteSettings().messianic + '">Messianic Filter</button>' +
+      (reader === JOHN ? COPY_BTN('cmx') : '') + '</div></div></header>';
     var body = '', lastC = null, multi = data.parts.some(function (p) { return p.c !== data.parts[0].c; });
     data.parts.forEach(function (p) {
       if (multi && p.c !== lastC) body += '<h3 class="cmx-ch">' + esc((BOOK_NAMES[data.book] || data.book) + ' ' + p.c) + '</h3>';
@@ -727,7 +772,7 @@
         '<div class="cmx-notes-body"><p class="status">Loading…</p></div></details>';
     });
     if (!data.parts.length) body = '<p class="cm-p">There is no commentary on this passage.</p>';
-    return hero + '<section class="ab-sec dp-sec cmx-sec"><div class="ab-in dp-col">' +
+    return hero + '<section class="ar-body cmx-sec"><div class="ar-col">' +
       '<div class="cmx-text">' + body + '</div>' +
       '<aside class="st-about cmx-about"><div class="st-about-head"><span>About · ' + esc(ab.title) + '</span></div>' +
       '<p class="st-about-p">' + esc(ab.about) + '</p><p class="st-about-tr"><b>Text.</b> ' + esc(ab.translation) + '</p></aside>' +
@@ -750,35 +795,24 @@
       return;
     }
   }
-  function commentaries() {
-    if (document.getElementById('cmx')) return Promise.resolve();
-    var anchor = document.querySelector('.dp-back');
-    anchor = anchor && anchor.closest('section');
-    if (!anchor) return Promise.resolve();
-    var date = new URLSearchParams(location.search).get('d') || todayISO();
-    return getJSON('data/days/' + date + '.json').then(function (day) {
-      var picks = COMM.map(function (c) {
-        return (day.portions || []).filter(function (p) { return c.from.indexOf(p.label) >= 0 && !p.optional; })[0] || null;
+  // read.html?d=DATE&a=prophets|writings|apostles: the day's commentary on that reading, as an article
+  function commentaryArticle() {
+    var q = new URLSearchParams(location.search), date = q.get('d') || todayISO(), id = q.get('a');
+    var idx = COMM.map(function (c) { return c.id; }).indexOf(id), box = document.getElementById('art');
+    if (idx < 0 || !box) return Promise.resolve();
+    return dayOf(date).then(function (day) {
+      var item = commPicks(day)[idx];
+      if (!item) { box.innerHTML = '<section class="ar-body"><p class="ar-private">There is no ' + esc(COMM[idx].label) + ' reading on this day.</p></section>'; return; }
+      return commentaryFor(item.ref).then(function (data) {
+        if (!data) return;
+        box.innerHTML = commSectionsHtml(item, data, idx, date);
+        document.title = (data.who === 'ryle' ? 'Ryle on ' : 'Matthew Henry on ') + refName(item.ref) + ' · Daily Bread Online';
+        if (siteSettings().messianic) box.querySelectorAll('.cmx-text, .ar-title, .ar-eyebrow').forEach(function (el) { filterNode(el, true); });
+        box.querySelectorAll('.cmx-text').forEach(function (t) { var p = t.querySelector('.cm-p'); if (p) dropCap(p); });   // after the filter, so whole words are matched
+        heroPhoto(box);   // the parallax: read.html's own script
+        nextSection(id, date);
       });
-      return Promise.all(picks.map(function (p) { return p ? commentaryFor(p.ref).catch(function () { return null; }) : null; }))
-        .then(function (res) {
-          if (document.getElementById('cmx')) return;
-          var wrap = document.createElement('div');
-          wrap.id = 'cmx';
-          wrap.innerHTML = picks.map(function (p, k) { return p && res[k] ? commSectionsHtml(p, res[k], k) : ''; }).join('');
-          if (!wrap.innerHTML) return;
-          anchor.parentNode.insertBefore(wrap, anchor);
-          if (siteSettings().messianic) wrap.querySelectorAll('.cmx-text, .cmx-hero .ab-h, .cmx-hero .ab-eyebrow').forEach(function (el) { filterNode(el, true); });
-          wrap.querySelectorAll('.cmx-text').forEach(function (t) { var p = t.querySelector('.cm-p'); if (p) dropCap(p); });   // after the filter, so whole words are matched
-          var btns = document.querySelector('#words-top .ab-btns');
-          if (btns && !btns.querySelector('.cmx-btn')) {
-            var b = document.createElement('a');
-            b.className = 'ab-btn cmx-btn'; b.href = '#' + wrap.querySelector('.cmx-hero').id; b.textContent = 'Bible commentary';
-            btns.appendChild(b);
-          }
-          if (/^#cm-/.test(location.hash)) { var t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
-        });
-    }).catch(function () { /* not a day of the plan */ });
+    }).catch(function () { box.innerHTML = '<section class="ar-body"><p class="ar-private">Sorry, this commentary could not be loaded. Please try again.</p></section>'; });
   }
   // Ryle's notes on Luke and John (data/comm/ryle/notes/<BOOK>.json, long for John): loaded when first opened
   function openNotes(d) {
@@ -793,7 +827,7 @@
       if (siteSettings().messianic) filterNode(box, true);
     }).catch(function () { d.removeAttribute('data-done'); box.innerHTML = '<p class="status">Could not load the notes. Please try again.</p>'; });
   }
-  if (PAGE === 'deeper') {
+  if (PAGE === 'read') {
     document.addEventListener('toggle', function (e) {
       if (e.target.classList && e.target.classList.contains('cmx-notes') && e.target.open) openNotes(e.target);
     }, true);
@@ -801,14 +835,8 @@
       var t = e.target.closest && e.target.closest('[data-cmx="filter"]');
       if (!t) return;
       var s = siteSettings(); s.messianic = !s.messianic; store('dbs-settings', s);
-      var hero = t.closest('.cmx-hero'), id = hero && hero.id, top = hero ? hero.getBoundingClientRect().top : 0;
-      var w = document.getElementById('cmx');
-      if (w) { w.style.minHeight = w.offsetHeight + 'px'; w.id = ''; }     // keep the page's height while the new text loads
-      commentaries().then(function () {
-        if (w) w.remove();
-        var h = id && document.getElementById(id);
-        if (h) window.scrollBy(0, h.getBoundingClientRect().top - top);   // stay where the reader was
-      });
+      var y = window.scrollY;
+      commentaryArticle().then(function () { window.scrollTo(0, y); });   // stay where the reader was
     });
   }
 
@@ -981,7 +1009,7 @@
       var by = cpLine(sec.querySelector('.st-by')); if (by) lines.push(by);
     } else if (kind === 'cmx') {
       var hero = b.closest('.cmx-hero'), body = hero && hero.nextElementSibling;
-      lines = cpLines(hero.querySelectorAll('.ab-eyebrow, .ab-h, .ab-p'));
+      lines = cpLines(hero.querySelectorAll('.ar-eyebrow, .ar-title, .ar-from'));
       if (body) Array.prototype.forEach.call(body.querySelectorAll('.cmx-text > *'), function (el) {
         if (el.matches('details')) {      // Ryle's notes: only when opened and loaded
           if (!el.open || !el.getAttribute('data-done')) return;
@@ -1024,12 +1052,19 @@
   // Lars Enarson's weekly commentary (filled in by deeper.js): the button at the end of the "An excerpt from …" line
   function larsCopy() {
     var f = document.getElementById('cm-hero-from');
-    if (!f) return;
+    if (!f) { if (!larsCopy.wait) { larsCopy.wait = true; document.addEventListener('article-ready', larsCopy); } return; }
     var put = function () { if (f.textContent.trim() && !f.querySelector('.cp-btn')) f.insertAdjacentHTML('beforeend', ' ' + COPY_BTN('lars')); };
     put();
     if (window.MutationObserver) new MutationObserver(put).observe(f, { childList: true });
   }
 
+  // read.html: a commentary page opened by someone else
+  function privateArticle() {
+    var box = document.getElementById('art');
+    if (box) box.innerHTML = '<section class="ar-body"><p class="ar-private">This page is part of a personal study plan and opens only for the account it belongs to. ' +
+      (load('dbs-auth') ? '' : '<button type="button" class="link-btn" data-acct="open">Sign in</button> if it is yours, or ') +
+      '<a href="./">go to today’s readings</a>.</p></section>';
+  }
   // ── Start: only for the readers listed above ──
   function start() {
     allowed().then(function (ok) {
@@ -1037,12 +1072,18 @@
       if (!ok) {
         var p = document.getElementById('study-progress'); if (p) p.hidden = true;
         var s = document.getElementById('study'); if (s && PAGE === 'deeper') s.remove();
-        var cx = document.getElementById('cmx'); if (cx) cx.remove();
+        var more = document.getElementById('dp-more'); if (more && PAGE === 'deeper') { more.hidden = false; document.dispatchEvent(new Event('deeper-ready')); }
+        if (PAGE === 'read' && /^(prophets|writings|apostles)$/.test(new URLSearchParams(location.search).get('a') || '')) privateArticle();
         readyDone();
         return;
       }
       seedPreRead();
-      if (PAGE === 'deeper') { deeperSection(); commentaries().then(readyDone, readyDone); if (reader === JOHN) larsCopy(); }
+      if (PAGE === 'deeper') deeperSection().then(readyDone, readyDone);
+      if (PAGE === 'read') {
+        var a = new URLSearchParams(location.search).get('a');
+        if (a === 'weekly' || !a) { if (reader === JOHN) larsCopy(); nextSection('weekly', new URLSearchParams(location.search).get('d') || todayISO()); readyDone(); }
+        else commentaryArticle().then(readyDone, readyDone);
+      }
       if (PAGE === 'progress') progressSection();
       if (PAGE === 'today') {
         todayBox();
@@ -1071,17 +1112,17 @@
   }
   function ebookParts() {
     var parts = [];
-    if (PAGE === 'deeper') {
-      var body = document.getElementById('cm-body'), only = document.querySelector('.cm-only');
-      if (body && body.children.length && !(only && only.hidden)) {
+    if (PAGE === 'read') {
+      var body = document.getElementById('cm-body');
+      if (body && body.children.length) {
         var lt = ebText(document.getElementById('cm-hero-title'));
         parts.push({ nav: 'Lars Enarson: ' + lt, eyebrow: ebText(document.getElementById('cm-eyebrow')), title: lt,
           sub: ebText(document.getElementById('cm-hero-from')),
           blocks: ebBlocks(body.children, function (el) { return el.tagName === 'BLOCKQUOTE' ? 'q' : el.matches('.cm-p') ? 'p' : null; }) });
       }
-      document.querySelectorAll('#cmx .cmx-hero').forEach(function (hero) {
-        var t = ebText(hero.querySelector('.ab-h')), txt = hero.nextElementSibling && hero.nextElementSibling.querySelector('.cmx-text');
-        parts.push({ nav: t, eyebrow: ebText(hero.querySelector('.ab-eyebrow')), title: t, sub: ebText(hero.querySelector('.ab-p')),
+      document.querySelectorAll('.cmx-hero').forEach(function (hero) {
+        var t = ebText(hero.querySelector('.ar-title')), txt = hero.nextElementSibling && hero.nextElementSibling.querySelector('.cmx-text');
+        parts.push({ nav: t, eyebrow: ebText(hero.querySelector('.ar-eyebrow')), title: t, sub: ebText(hero.querySelector('.ar-from')),
           blocks: txt ? ebBlocks(txt.children, function (el) { return el.matches('.cmx-ch') ? 'h2' : el.matches('.cmx-vv') ? 'h3' : el.matches('.cm-p') ? 'p' : null; }) : [] });
       });
     } else if (PAGE === 'study') {

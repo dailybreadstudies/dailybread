@@ -1,0 +1,94 @@
+/* Daily Bread Online — articles and study cards (Dec 2026)
+ *   read.html    one article: Lars Enarson's weekly commentary (everyone), Matthew Henry / J. C. Ryle (Your study accounts)
+ *   study.html   each Your study track laid out as an article (tracks.js)
+ *   deeper.html  the portrait cards of Your study (tracks.js)
+ * The banner: full width, a photo that moves gently on scroll, the title low on it; then one reading column. */
+
+/* ── Banner ── */
+.ar-hero { position: relative; overflow: hidden; background: #111; color: #fff; min-height: 82vh; display: flex; align-items: flex-end;
+  padding: clamp(80px, 12vh, 140px) clamp(20px, 6vw, 80px) clamp(52px, 8vh, 96px); text-align: start; }
+.ar-bg { position: absolute; left: 0; right: 0; top: -15%; height: 130%; background: #2b231c center / cover no-repeat; will-change: transform;
+  opacity: 0; transition: opacity 0.6s ease; }
+.ar-bg.on { opacity: 1; }
+.ar-bg.empty { opacity: 1; background: linear-gradient(135deg, #3b2c20 0%, #1d1712 100%); }
+/* dark only where the text sits, low on the picture (the layer is 130% of the banner, so the banner's foot is at ~12%) */
+.ar-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(17,17,17,0.8) 0%, rgba(17,17,17,0.74) 14%,
+  rgba(17,17,17,0.55) 30%, rgba(17,17,17,0.36) 46%, rgba(17,17,17,0.13) 62%, rgba(17,17,17,0.05) 100%); }
+.ar-bg.empty::after { background: none; }
+.ar-in { position: relative; z-index: 1; width: 100%; max-width: 1080px; margin: 0 auto; }
+.ar-hero :is(.ar-eyebrow, .ar-title, .ar-from) { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.4); }
+.ar-hero .ar-eyebrow { font: 600 0.74rem/1.6 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: #e9d9c6; margin: 0 0 1.3rem; text-align: start; }
+.ar-hero .ar-eyebrow em { font-style: italic; }
+.ar-hero .ar-title { font-family: var(--display); font-weight: 300; font-size: clamp(2.3rem, 6vw, 4.6rem); line-height: 1.1; letter-spacing: -0.02em;
+  color: #fff; max-width: 13em; margin: 0 0 1.4rem; text-align: start; text-wrap: balance; }
+.ar-hero .ar-title em { font-style: italic; color: #f0dcc4; }
+.ar-hero .ar-from { font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.7; color: rgba(255, 255, 255, 0.9); max-width: 36em; margin: 0; text-align: start; }
+.ar-hero .ar-from em { font-style: italic; }
+.ar-hero .ar-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 1.4rem 0 0; justify-content: flex-start; }
+/* The switches and the copy button, light on the picture */
+.ar-hero .st-toggle { color: rgba(255,255,255,0.88); border-color: rgba(255,255,255,0.45); background: rgba(17,17,17,0.18); white-space: nowrap; }
+.ar-hero .st-toggle::before { background: rgba(255,255,255,0.35); box-shadow: none; }
+.ar-hero .st-toggle:hover { border-color: #fff; color: #fff; }
+.ar-hero .st-toggle[aria-pressed="true"] { color: #fff; border-color: rgba(255,255,255,0.8); }
+.ar-hero .st-toggle[aria-pressed="true"]::before { background: var(--done-fill, #2498e1); }
+.ar-hero .st-toggle::after { background: #fff; }
+.ar-hero .cp-btn { color: rgba(255,255,255,0.75); }
+.ar-hero .cp-btn:hover { color: #fff; border-color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.08); }
+.ar-hero .info-btn { color: rgba(255,255,255,0.78); }
+.ar-hero .info-btn:hover, .ar-hero .info-btn[aria-pressed="true"] { color: #fff; }
+@media (max-width: 520px) { .ar-hero { min-height: 72vh; padding-bottom: 56px; } }
+@media (prefers-reduced-motion: reduce) { .ar-bg { transition: none; } }
+
+/* ── The text ── */
+.ar-body { padding: clamp(64px, 10vh, 110px) clamp(20px, 6vw, 80px) 30px; }
+.ar-col { max-width: 40rem; margin: 0 auto; }
+.ar-col .cm-p { font-size: clamp(1.08rem, 1.4vw, 1.2rem); line-height: 1.85; color: var(--ink); margin: 0 0 1.2rem; }
+.ar-col .cm-q { border-inline-start: 2px solid var(--accent-line); padding: 2px 0 2px 1.4rem; margin: 0 0 2rem; font-style: italic;
+  color: var(--ink-soft); font-size: 1.08rem; line-height: 1.8; }
+.ar-col .cm-q p { margin: 0; }
+.ar-col .dc { float: inline-start; font-family: var(--display); font-weight: 300; color: var(--accent); font-size: 5.3em; line-height: 0.78;
+  margin: 0.08em 0.07em 0 -0.04em; }
+.ar-col .cm-he { font-family: var(--hebrew); font-size: 1.14em; line-height: 1; }
+.ar-end { margin: 2.8rem 0 0; padding: 1.6rem 0 0; border-top: 1px solid var(--rule); font-size: 1rem; line-height: 1.7; color: var(--ink-soft); }
+.ar-end p { margin: 0 0 0.8rem; }
+.ar-end .ar-links { display: flex; flex-wrap: wrap; gap: 8px 1.6rem; font: 500 0.9rem var(--sans); }
+.ar-end a { color: var(--accent); text-underline-offset: 3px; text-decoration-color: var(--accent-line); }
+.ar-private { text-align: center; font-size: 1.05rem; line-height: 1.7; color: var(--ink-soft); max-width: 28rem; margin: 0 auto; }
+.ar-private a, .ar-private .link-btn { color: var(--accent); }
+.ar-back { text-align: center; padding: 56px 20px 70px; margin: 0; }
+.ar-back a { color: var(--accent); text-underline-offset: 3px; text-decoration-color: var(--accent-line); }
+
+/* ── Portrait cards: the picture fills the card, the title on its foot ── */
+.pc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 26px); list-style: none; margin: 0; padding: 0; }
+.pc-grp { grid-column: 1 / -1; font: 600 0.68rem var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-soft);
+  padding: 1.2rem 0 0; border-top: 1px solid var(--rule); text-align: start; }
+.pc-grp:first-child { padding-top: 0; border-top: 0; }
+.pc { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; color: #fff; text-decoration: none;
+  background: #2a2019; box-shadow: 0 14px 34px rgba(55, 44, 35, 0.16); transition: transform 0.3s, box-shadow 0.3s; text-align: start; }
+.pc-im { position: absolute; inset: 0; background: center / cover no-repeat; transition: transform 0.6s cubic-bezier(.2,.7,.2,1); }
+.pc-im.empty { background: linear-gradient(135deg, #3b2c20 0%, #1d1712 100%); }
+.pc::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(17,13,10,0.92) 0%, rgba(17,13,10,0.55) 38%, rgba(17,13,10,0) 66%); }
+.pc:hover { transform: translateY(-4px); box-shadow: 0 22px 46px rgba(55, 44, 35, 0.26); }
+.pc:hover .pc-im { transform: scale(1.05); }
+.pc:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
+.pc-tx { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: clamp(18px, 2vw, 26px); }
+.pc-k { display: block; font: 600 0.6rem/1.5 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: #e9d9c6; margin-bottom: 0.55rem; }
+.pc-t { display: block; font-family: var(--display); font-weight: 300; font-size: clamp(1.45rem, 2.3vw, 1.9rem); line-height: 1.2;
+  letter-spacing: -0.01em; text-wrap: balance; }
+.pc-t em { font-style: italic; color: #f0dcc4; }
+.pc-m { display: block; font: 400 0.74rem/1.5 var(--sans); color: rgba(255, 255, 255, 0.74); margin-top: 0.65rem; }
+.pc-ok { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; height: 28px;
+  padding: 0 12px 0 9px; border-radius: 14px; background: rgba(255, 255, 255, 0.93); color: #1b72ad; font: 600 0.6rem var(--sans);
+  letter-spacing: 0.1em; text-transform: uppercase; }
+.pc-ok svg { width: 13px; height: 13px; }
+@media (max-width: 860px) { .pc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .pc-grid { grid-template-columns: minmax(0, 1fr); } .pc { aspect-ratio: 4 / 4.2; } }
+@media (prefers-reduced-motion: reduce) { .pc, .pc-im { transition: none; } }
+
+/* "Next in your study" under an article */
+.ar-next { padding: 30px clamp(20px, 6vw, 80px) 10px; }
+.ar-next[hidden] { display: none; }
+.ar-next-in { max-width: 1080px; margin: 0 auto; border-top: 1px solid var(--rule); padding-top: 56px; }
+.ar-next-h { font: 600 0.74rem var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-soft); margin: 0 0 1.6rem; text-align: start; }
+@media (max-width: 860px) { .ar-next .pc-grid > li:nth-child(n+3) { display: none; } }
+@media (max-width: 520px) { .ar-next .pc-grid > li:nth-child(n+2) { display: none; } }

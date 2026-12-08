@@ -268,14 +268,14 @@
 <!-- 3b · This week's commentary (filled from data/commentary.json; hidden in weeks without one) -->
 <section class="ab-sec tint ln-excerpt" id="this-week" hidden>
   <div class="ab-in ab-two">
-    <a class="ln-ex-img rv" id="ln-ex-link" href="deeper.html#commentary"><img id="ln-ex-img" alt="" loading="lazy" decoding="async"></a>
+    <a class="ln-ex-img rv" id="ln-ex-link" href="read.html?a=weekly"><img id="ln-ex-img" alt="" loading="lazy" decoding="async"></a>
     <div>
       <p class="ab-eyebrow rv" id="ln-ex-eyebrow">This week’s commentary</p>
       <h2 class="ab-h rv d1" id="ln-ex-title"></h2>
       <p class="ab-p ln-ex-text rv d2" id="ln-ex-text"></p>
       <p class="ab-small ln-ex-from rv d2" id="ln-ex-from"></p>
       <div class="ab-btns rv d3" style="justify-content:flex-start">
-        <a class="ab-btn primary" id="ln-ex-btn" href="deeper.html#commentary">Read the excerpt</a>
+        <a class="ab-btn primary" id="ln-ex-btn" href="read.html?a=weekly">Read the excerpt</a>
       </div>
     </div>
   </div>
@@ -354,7 +354,7 @@
         if (!first) return;
         var tw = esc(c.title).split(' '), k = c.em ? c.em.split(' ').length : tw.length > 3 ? 2 : 1;
         var small = window.innerWidth * (window.devicePixelRatio || 1) <= 1100;
-        var url = 'deeper.html?d=' + day + '#commentary';
+        var url = 'read.html?d=' + day + '&a=weekly';
         document.getElementById('ln-ex-eyebrow').innerHTML = 'This week’s commentary · <em>' + esc(d.parsha.name) + '</em>';
         document.getElementById('ln-ex-title').innerHTML = tw.slice(0, -k).join(' ') + ' <em>' + tw.slice(-k).join(' ') + '</em>';
         document.getElementById('ln-ex-text').textContent = opening(first.t.replace(/\bLORD\b/g, 'LORD'));

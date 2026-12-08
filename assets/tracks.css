@@ -97,11 +97,6 @@
 .st-about-tr b { font-weight: 600; color: var(--ink-soft, var(--ink)); }
 .st-info { vertical-align: -4px; margin-inline-start: 4px; }
 .st-info[aria-pressed="true"] { color: var(--accent); }
-@media (min-width: 1240px) {
-  body[data-page="study"] .portion { position: relative; }
-  body[data-page="study"] .st-about { position: absolute; top: 3.4rem; inset-inline-start: calc(100% + 28px); margin: 0; padding: 0; border-top: none;
-    width: min(460px, calc((100vw - 32rem) / 2 - 56px)); }
-}
 .st-shelf-blurb { margin-top: 0; }
 
 /* The Odes: verse by verse, line by line */
@@ -205,3 +200,19 @@ html[dir="rtl"] .st-toggle[aria-pressed="true"]::after { transform: translateX(-
 .st-tools .cp-btn { align-self: center; }
 .ab-photo .cp-btn { color: rgba(255,255,255,0.7); margin-inline-start: 0.2em; }
 .ab-photo .cp-btn:hover { color: #fff; border-color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.08); }
+
+/* ── study.html as articles (Dec 2026): each track opens on a full-width banner (assets/article.css), the text below in
+      the Bible reader's column; "Next in your study" cards after it. The About card now always follows the text. ── */
+body[data-page="study"] { overflow-x: clip; }
+.st-hero { width: 100vw; margin: -4rem calc(50% - 50vw) 0; }
+.reader .ar-next { width: 100vw; margin-inline: calc(50% - 50vw); }
+@media (max-width: 700px) { .st-hero { margin-top: -1.75rem; } }
+.st-hero .division-label, .st-hero .st-where { display: inline; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; margin: 0; }
+.st-hero .st-info { vertical-align: -3px; margin-inline-start: 6px; }
+.st-hero .ar-title { text-align: start; margin-inline: 0; }
+.st-hero .ar-from { text-align: start; font-style: italic; font-weight: 300; margin: 0; color: #f0dcc4; }
+.st-hero .st-tools { justify-content: flex-start; margin: 1.4rem 0 0; }
+.st-body { padding: clamp(56px, 9vh, 96px) 0 0; }
+.st-body .ar-col { max-width: none; }
+.st-text .dc { float: inline-start; font-family: var(--display); font-weight: 300; color: var(--accent); font-size: 4.6em; line-height: 0.78;
+  margin: 0.08em 0.07em 0 -0.04em; }

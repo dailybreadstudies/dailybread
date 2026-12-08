@@ -127,13 +127,27 @@ repeated later in the session. Up to 10 new words a day (Kids 5). Keys: Space tu
 “Practise anyway” and “See … again” leave the schedule unchanged.
 The big meaning on a card comes from `tools/card-glosses.txt` (two or three words where the word has them, e.g. ethnos: “Gentile, nation”; edit there, then run `tools/build_card_glosses.py`), falling back to the lexicon's one-word gloss. New picks need a line there.
 
-**Layout (Oct 2026):** deeper.html is styled like the About/Learn pages (its own inline styles, `body.dp-rich`): a photo
-section with the word study cards below, then (Classic, weeks with commentary) a photo section with the commentary title,
-the text with a drop cap, and a “Keep reading” section with the book and Torah Class buttons. Photos are set by
-assets/deeper.js: the word study rotates by day: deeper-archaeology every other day, between deeper-scribe, deeper-scribe2 and deeper-scrolls; the commentary
+**Layout (Dec 2026):** deeper.html is styled like the About/Learn pages (its own inline styles, `body.dp-rich`), top to bottom:
+1. **Daily Dose of Hebrew & Greek** (`#words-top`): the rotating dark photo with the heading on the left and the flashcard box
+   (`#deeper`, practice.js) on the right, the card lying on a small deck (`.fc-stack`, the cards still to come tilted behind it);
+   the deck's numbers and direction switch are light on the photo. Stacks below 860px.
+2. **This week's commentary** (`#commentary`, weeks with an entry): a teaser like Learn's (photo card, title, the first sentences,
+   "Read the excerpt"), which opens the excerpt as its own article: `read.html?d=DATE&a=weekly`.
+3. Visitors: the *Messiah in the Torah* promotion (`#dp-more`, shown by tracks.js; not on Kids). Your study accounts instead get
+   **Your study** (`#study`): portrait cards (assets/article.css `.pc`, 3 per row, picture filling the card, title on its foot)
+   for the day's Henry/Ryle commentaries (→ `read.html?d=DATE&a=prophets|writings|apostles`) and the four tracks (→ `study.html#n`),
+   with reading times from the word counts and a "Completed" badge on tracks read today.
+Photos: the word study rotates by day: deeper-archaeology every other day, between deeper-scribe, deeper-scribe2 and deeper-scrolls; the commentary
 uses the portion’s `image` in data/commentary.json (Lech Lecha caravan, Vayera ram, Chayei Sarah mourning, Toldot Esau, Vayetze Bethel, Vayishlach wrestling, Vayeshev Joseph, Miketz chariot, Beresheet light, Noach ark, Vayigash embrace, Vayechi Goshen); optional `"pos"` sets the background position (e.g. `"50% 22%"`,
 else deeper-scrolls. Each photo is a 1920 px JPG (quality ~70–74) plus a 960 px `-sm` version for phones. To add a
 portion photo: save both sizes in assets/img/ and set `"image"` (and optionally `"em"`, the words of the title in italics).
+
+**Articles (Dec 2026):** `read.html` shows one article: a full-width banner (photo with gentle parallax, eyebrow, title, "from"
+line, switches) then one reading column with a drop cap, then "Next in your study" (up to three cards, unread first) for the
+Your study accounts, and "Back to Dig deeper". `a=weekly`: Lars Enarson's excerpt (assets/article.js, everyone; ids cm-eyebrow,
+cm-hero-title, cm-hero-from, cm-body kept for the copy button and the ebook). `a=prophets|writings|apostles`: Henry/Ryle
+(assets/tracks.js `commentaryArticle`, private). Shared styles: assets/article.css. Today's Dig deeper box and Learn link
+straight to the weekly article. The day's ebook reads the four read.html pages and study.html in hidden frames.
 
 ## Your study (private study tracks, Oct 2026)
 Only for John's and Sofia's accounts (emails stored only as SHA-256 hashes, `READERS` in `assets/tracks.js`; each has her/his own progress; 1 Maccabees and the Didache pre-read are John's only). `study.html` shows four
@@ -152,11 +166,11 @@ expositions with Ryle's own italics kept, typographic quotes; his notes on Luke 
 bottom. Built by tools/build_commentaries.py. With the Messianic Filter on, Henry, Ryle and Murray (only) also say "disciple(s)" for "Christian(s)" as a noun
 (tracks.js `disciples`); "Christian" as an adjective, Christianity and Christendom are left as written. They also capitalize God's Temple
 (tracks.js `TEMPLE_RE`, not pagan temples, His body, or believers as the temple of the Holy Spirit), and leave "Gospel" as a book name
-(John’s Gospel, the Gospel of Luke, this Gospel: `BOOK_GOSPEL`). Pictures: `COMM_IMAGES` in tracks.js (olive tree, canyon, lake; empty = dark placeholder).
+(John’s Gospel, the Gospel of Luke, this Gospel: `BOOK_GOSPEL`). Pictures: `COMM_IMAGES` in tracks.js (olive tree, canyon, lake; empty = dark placeholder). Since Dec 2026 each commentary is its own article (read.html, above), linked from a card on Dig deeper.
 Murray is book `prayer`: each lesson in two parts, cut at the paragraph nearest the middle (66 units); old `murray:N`
 marks become `prayer:2N-1` and `prayer:2N` (tracks.js `migrate`, account.js `norm`).
-Each track has a painted banner (`BANNERS` in tracks.js → assets/img/study-<track>.jpg + -sm), full width under the top bar,
-full strength with a dark wash and light headings (title set lower), fading into the page above the tools and text.
+**study.html as articles (Dec 2026):** each track opens on its own full-width banner (`.ar-hero` from assets/article.css; the painted picture from `BANNERS`, its focus in `BANNER_POS`) with the track · book · n of N, the title and the switches on it, the text below in the reader's column (drop cap where it opens with plain prose), the About card after the text, then "Next in your study" cards; no page title or tabs. (Before: each track had a painted banner (`BANNERS` in tracks.js → assets/img/study-<track>.jpg + -sm), full width under the top bar,
+full strength with a dark wash and light headings (title set lower), fading into the page above the tools and text.)
 Each book has an About card (`data/tracks/about.json`, written by hand, 100–170 words with a translation note), styled like an
 illustration card: right margin from 1240px, after the text below that; X closes it, the (i) after "1 Enoch · 5 of 108" opens it
 (remembered in `dbs-tracks-prefs.aboutClosed`). 1 Maccabees (KJV) sits between 1 Enoch and 2 Maccabees and was marked read

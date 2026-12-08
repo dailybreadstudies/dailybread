@@ -2349,7 +2349,7 @@
         '<div class="dd-deeper" hidden><p class="dd-h">Dig deeper</p><div class="dd-opts">' +
         '<a class="dd-opt" href="deeper.html?d=' + date + '"><b>Word study</b>' +
         '<span>' + (KIDS ? 'A Hebrew word and a Greek word from today’s reading' : 'One Hebrew and one Greek word from today’s readings') + '</span></a>' +
-        '<a class="dd-opt dd-comm" href="deeper.html?d=' + date + '#commentary" hidden><b>Commentary</b>' +
+        '<a class="dd-opt dd-comm" href="read.html?d=' + date + '&amp;a=weekly" hidden><b>Commentary</b>' +
         '<span>' + (current.day.parsha ? 'A section of Lars Enarson’s commentary on ' + escapeAttr(current.day.parsha.name) : '') + '</span></a></div></div>';
       box.setAttribute('data-for', date);
       box.hidden = false;
@@ -3450,9 +3450,13 @@
     ebookToast(b, 'Making the day’s ebook…', 0);
     // First bring the progress up to date from the account (Your study's place in each track comes from it)
     var synced = window.DBAccount && DBAccount.sync ? Promise.race([DBAccount.sync().catch(function () { }), new Promise(function (r) { setTimeout(r, 8000); })]) : Promise.resolve();
-    var larsDone = function (d) { var body = d.getElementById('cm-body'), only = d.querySelector('.cm-only'); return (body && body.children.length) || (only && only.hidden); };
+    var larsDone = function (d) { var body = d.getElementById('cm-body'); return (body && body.children.length) || d.querySelector('.ar-private'); };
     synced.then(function () {
-      return Promise.all([frameParts('deeper.html?d=' + day.date, larsDone), frameParts('study.html')]);
+      // Lars Enarson's commentary and the Henry/Ryle commentaries are each their own article page (read.html) since Dec 2026
+      var art = function (a) { return frameParts('read.html?d=' + day.date + '&a=' + a, a === 'weekly' ? larsDone : null); };
+      return Promise.all([art('weekly'), art('prophets'), art('writings'), art('apostles'), frameParts('study.html')]).then(function (r) {
+        return [r[0].concat(r[1], r[2], r[3]), r[4]];
+      });
     }).then(function (res) {
       var dObj = new Date(day.date + 'T12:00:00');
       var title = 'Daily Bread · ' + dObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
