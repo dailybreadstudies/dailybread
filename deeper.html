@@ -300,7 +300,7 @@
       .dose-box .fc-stack::before { transform: rotate(-3deg) translate(-4px, 6px); } .dose-box .fc-stack::after { transform: rotate(2deg) translate(4px, 4px); } }
 
     /* Header (Learn) */
-    .dp-head { min-height: calc(78vh - var(--topbar-h)); text-align: center; border-top: none; }
+    .dp-head { text-align: center; border-top: none; }   /* sits on the photo above the Daily Dose: no height of its own */
     .dp-head .ab-h { font-size: clamp(2.4rem, 6.4vw, 5.2rem); max-width: none; }
     .dp-head .ab-p { margin: 0 auto; }
     /* Go further: the book and the Torah Class, side by side */
@@ -325,7 +325,6 @@
     .fw-h em { font-style: italic; color: var(--accent); }
     .fw-p { font-size: 1.05rem; line-height: 1.7; color: var(--ink-soft); margin: 0 0 1.8rem; max-width: 30em; }
     @media (max-width: 760px) { .fw-two { grid-template-columns: 1fr; gap: 64px; } }
-    @media (max-width: 520px) { .dp-head { min-height: 0; } }
 
     /* Study tools at the foot of the page */
     .ln-tools { list-style: none; padding: 0; margin: 3rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 44px; }
