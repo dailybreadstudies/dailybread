@@ -108,6 +108,10 @@
         if (!at || /^(P|DIV|LI|SECTION)$/.test(at.tagName)) break;
       }
       if (mid) v.classList.add('vn-mid');
+      else {   // a poetry line that opens with a verse number gets the verse gap above it
+        var line = v.closest('p');
+        if (line && /(^| )(q1|q2|qr|li1|li2)( |$)/.test(line.className)) line.classList.add('vs-line');
+      }
     });
   }
   function layoutMsub() {

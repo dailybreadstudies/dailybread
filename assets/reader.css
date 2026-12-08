@@ -1075,13 +1075,15 @@ html.justify .scripture .vo-para[lang="he"], html.justify .scripture .vo-para[la
    indent: book style, no space between paragraphs, each new paragraph indented, space kept around poetry.
    verses: every verse starts its own line (reader.js marks the verse numbers that begin mid-paragraph with .vn-mid).
    Not used with the original text under each verse, which has its own verse-by-verse layout. */
-html:is(.lay-indent, .lay-verses) .scripture :is(p.p, p.m, p.pmo, p.pi1, p.pc) { margin-bottom: 0; }
-html:is(.lay-indent, .lay-verses) .scripture p:not(.q1, .q2, .qr, .li1, .li2, .qa):has(+ :is(.q1, .q2, .qr, .li1, .li2, .qa, .stanza)) { margin-bottom: 1.05rem; }
+html.lay-indent .scripture :is(p.p, p.m, p.pmo, p.pi1, p.pc) { margin-bottom: 0; }
+html.lay-indent .scripture p:not(.q1, .q2, .qr, .li1, .li2, .qa):has(+ :is(.q1, .q2, .qr, .li1, .li2, .qa, .stanza)) { margin-bottom: 1.05rem; }
 html.lay-indent .scripture p.p { text-indent: 1.6em; }   /* every paragraph, including the first after a section title */
 html:is(.lay-indent, .lay-verses) .orig-only .vo-para { margin-top: 0 !important; margin-bottom: 0 !important; }
 html.lay-indent .orig-only .vo-para { text-indent: 1.6em; }
 html.lay-indent .orig-only .vo-para:first-child, html.lay-indent .orig-only .vo-label + .vo-para { text-indent: 0; }
-html.lay-verses .scripture .verse-num.vn-mid::before { content: "\A"; white-space: pre; }
+/* verses: the space between verses matches the space between paragraphs in the default layout (1.05rem) */
+html.lay-verses .scripture .verse-num.vn-mid::before { content: ""; display: block; height: 1.05rem; }
+html.lay-verses .scripture p.vs-line:not(:first-child, .stanza + p) { margin-top: 1.05rem; }   /* poetry line that begins a new verse */
 
 /* Show Verse Numbers: off hides the numbers but keeps them in the text, so maps, notes and links still find their verses */
 html.no-verses .scripture .verse-num { font-size: 0; margin: 0; }
