@@ -2344,22 +2344,13 @@
       // One title and one quiet line (the line above it, "All 4 read…", is left empty when the day is complete)
       box.innerHTML = '<p class="dd-title">' + (KIDS ? 'Great job!' : 'Well done!') + '</p>' +
         '<p class="dd-text">All ' + (total || current.day.portions.length) + ' readings complete ' + (when === 'today' ? 'today' : 'for ' + shortDate(date)) +
-        ' &middot; <a class="dd-progress" href="progress.html">Review your progress</a></p>' +
-        // Dig deeper: Word study now; a short Torah commentary later
-        '<div class="dd-deeper" hidden><p class="dd-h">Dig deeper</p><div class="dd-opts">' +
-        '<a class="dd-opt" href="deeper.html?d=' + date + '"><b>Word study</b>' +
-        '<span>' + (KIDS ? 'A Hebrew word and a Greek word from today’s reading' : 'One Hebrew and one Greek word from today’s readings') + '</span></a>' +
-        '<a class="dd-opt dd-comm" href="read.html?d=' + date + '&amp;a=weekly" hidden><b>Commentary</b>' +
-        '<span>' + (current.day.parsha ? 'A section of Lars Enarson’s commentary on ' + escapeAttr(current.day.parsha.name) : '') + '</span></a></div></div>';
+        ' &middot; <a class="dd-progress" href="progress.html">Review your progress</a> &middot; ' +
+        // the journal line, folded in here once the day is done (the "Dig deeper" button above leads on; Dec 2026);
+        // in its own span so each phrase is still its own text for the translations (i18n.js)
+        '<span class="dd-journal">Studies find we understand more when we read on paper, and remember more when we write by hand. ' +
+        'The printed <a href="' + JOURNAL_URL + '" rel="noopener">Daily Bread' + (KIDS ? ' for Kids' : '') + ' journal</a> follows this plan day by day.</span></p>';
       box.setAttribute('data-for', date);
       box.hidden = false;
-      Promise.all([wordPicks(), commentary()]).then(function (res) {
-        if (box.getAttribute('data-for') !== date) return;
-        var words = (res[0][date] || []).length, comm = !KIDS && current.day.parsha && res[1][current.day.parsha.name];
-        if (comm) box.querySelector('.dd-comm').hidden = false;
-        if (!words) box.querySelector('.dd-opt').hidden = true;
-        if (words || comm) box.querySelector('.dd-deeper').hidden = false;
-      });
     });
   }
 

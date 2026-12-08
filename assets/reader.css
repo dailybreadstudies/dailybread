@@ -1587,3 +1587,5 @@ html.cant-on[data-hefont="shofar"] .vp-orig.he { font-family: 'Shofar Text', var
    on the About page the English sections stay hidden while the Swedish ones load */
 html.i18n-sv .tb-nav a[href$="listen.html"], html.i18n-sv .tb-nav a[href$="deeper.html"], html.i18n-sv .deeper-line { display: none; }   /* the Listen row stays: in Swedish it reads Svenska Folkbibeln 98 */
 html.i18n-swap body > section.ab-sec, html.i18n-swap body > footer.ab-foot, html.i18n-swap main.pv { visibility: hidden; }
+/* When the day is done, the journal line is part of "Well done!" (reader.js drawDayDone), not repeated below it */
+.day-done:not([hidden]) ~ .journal-line:not(.deeper-line) { display: none; }
