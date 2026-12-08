@@ -1871,19 +1871,19 @@
           '<button type="button" class="dp-check" data-read="' + (i + 1) + '" aria-pressed="false" aria-label="Mark ' + p.label + ' complete">' +
           '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' +
           '<a class="dp-row" href="#' + (i + 1) + '" data-n="' + (i + 1) + '">' +
-          '<span class="dp-label">' + p.label + '</span><span class="dp-ref">' + displayRef(r) +
+          '<span class="dp-label">' + p.label + '</span><span class="dp-ref"' + (i === refs.length - 1 ? ' style="grid-row:' + (i + 1) + ';grid-column:3;padding-inline-end:34px"' : '') + '>' + displayRef(r) +
           (p.label === 'Maftir' ? '<button type="button" class="info-btn" data-info="maftir" aria-label="About Maftir" aria-expanded="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg></button>' : '') +
-          '</span></a></li>';
+          '</span></a>' +
+          (i === refs.length - 1 ? '<button type="button" class="dp-copy" style="grid-row:' + (i + 1) + '" title="Copy the day’s readings" aria-label="Copy all of today’s Scripture readings">' +
+            '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+            '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg></button>' : '') + '</li>';
       }).join('') + '</ol>';
     document.getElementById('day-header').innerHTML = header;
-    // Copy the day's readings, and (John's account) the day as an ebook: two quiet pills at the very foot of the page,
-    // under the credits (Dec 2026; they were small icons beside the last reading)
+    // John's account: copy the text of the day's readings, and the day as an ebook — two quiet pills at the very foot of the
+    // page, under the credits (Dec 2026; they were icons beside each reading's heading and beside the last reading)
     var foot = document.querySelector('.reader-footer'), tools = document.getElementById('day-tools');
     if (foot && !tools) { tools = document.createElement('div'); tools.id = 'day-tools'; tools.className = 'day-tools'; foot.appendChild(tools); }
-    if (tools) tools.innerHTML = '<button type="button" class="dp-copy" title="Copy the day’s readings" aria-label="Copy all of today’s Scripture readings">' +
-      '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
-      '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>' +
-      '<span>Copy the day’s readings</span></button>' + (sfbOk && !KIDS ? EBOOK_BTN() : '');
+    if (tools) tools.innerHTML = sfbOk && !KIDS ? COPY_TEXT_BTN + EBOOK_BTN() : '';
     var dayAudio = { title: 'Today’s readings', items: [] };
     refs.forEach(function (r, i) {
       dayAudio.items = dayAudio.items.concat(audioItems(r, books[r.book], i + 1, day.portions[i].label + ' · ' + displayRef(r)));
@@ -1912,7 +1912,7 @@
           document.getElementById('blessings-template').innerHTML + '</details>';
       }
       html += '<p class="division-label">' + p.label + (p.he ? ' <span class="he">' + noNikud(p.he) + '</span>' : '') + '</p>';
-      html += '<h2 class="chapter-head">' + (sfbOk && !KIDS ? '<span class="ch-ref">' + displayRef(r) + COPY_TEXT_BTN + '</span>' : displayRef(r)) + '</h2>';   // John's account: copy the text
+      html += '<h2 class="chapter-head">' + (sfbOk && !KIDS ? '<span class="ch-ref">' + displayRef(r) + '</span>' : displayRef(r)) + '</h2>';   // (the copy-text button is at the foot of the page)
       var sub = p.title || passage.titles.join(' &middot; ');
       if (p.reading && READING_ORDINALS[p.reading]) {      // "… · Fourth reading from the Torah Portion" (the section titles first)
         // … and the portion by name: "Seventh reading from the Torah Portion Vayeshev (He Settled)"
@@ -3242,7 +3242,8 @@
   // ("Genesis 41:15–38"), with no verse numbers, footnotes, section titles or margin titles.
   var COPY_TEXT_BTN = '<button type="button" class="ch-copy" title="Copy the text of the day’s readings" aria-label="Copy the full text of today’s readings">' +
     '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
-    '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg></button>';
+    '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>' +
+    '<span>Copy the text of the day’s readings</span></button>';
   var COPY_DROP = 'button, sup, svg, img, figure, aside, div, .msub, .chapter-num, .qa, .vo-label, .lxx-ref, .lxx-alt-note, .lxx-plus, .tcm, .fn-ref';
   function readingText(sec) {
     var scr = sec.querySelector('.scripture');

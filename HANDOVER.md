@@ -98,9 +98,9 @@ GitHub Pages publishes in a minute or two. Always `git pull` first — other ses
 7. Each reading ends with Previous · **Mark <Section> Complete** · Next (soft blue when complete; then auto-advances
    to the next unfinished reading after ~1 s), plus the journal line after the last reading.
 
-**Copy / ebook pills (Dec 2026):** "Copy the day's readings" (everyone) and "The day as an ebook" (John's account) are two
+**Copy-text / ebook pills (Dec 2026):** "Copy the text of the day’s readings" and "The day as an ebook" (John’s account) are two
 faded pills at the very foot of Today, under the credits (`#day-tools`, filled by reader.js with the day header; emptied in the
-Bible view), no longer icons beside the last reading.
+Bible view), no longer icons beside each reading’s heading / the last reading. The small copy icon beside the last reading (copies the day’s references) stays.
 
 ## Day complete → Dig deeper
 When every reading of a day is marked complete, “Well done!” (in the blue `--done` colour; Kids: “Great job!” in teal)
