@@ -383,7 +383,7 @@
     });
   }
   // Wide screens: the About card starts level with the first line of the text, not the title
-  var WIDE = window.matchMedia ? window.matchMedia('(min-width: 1240px)') : { matches: false };
+  var WIDE = window.matchMedia ? window.matchMedia('(min-width: 1280px)') : { matches: false };
   // A painted banner behind the top of each track, full width, fading into the page just above the text
   var BANNERS = { devotional: 'study-devotional', 'second-temple': 'study-second-temple', 'early-christian': 'study-early-christian',
     rabbinics: 'study-rabbinics' };
@@ -392,13 +392,13 @@
   function placeBanner() { }   // the old banner behind the page's top (before Dec 2026); each track now has its own .ar-hero
   function placeAbout() {
     placeBanner();
-    document.querySelectorAll('#portions .portion.active').forEach(function (sec) {
-      var card = sec.querySelector('.st-about');
-      if (!card) return;
+    document.querySelectorAll('.ar-col').forEach(function (col) {
+      var card = col.querySelector(':scope > .st-about');
+      if (!card || !col.offsetParent) return;
       if (!WIDE.matches) { card.style.top = ''; return; }
-      var first = sec.querySelector('.st-text > p:not(.s2)') || sec.querySelector('.st-text');
+      var first = col.querySelector('.st-text > p:not(.s2), .cmx-text > .cm-p') || col.querySelector('.st-text, .cmx-text');
       if (!first) return;
-      var top = first.getBoundingClientRect().top - sec.getBoundingClientRect().top;
+      var top = first.getBoundingClientRect().top - col.getBoundingClientRect().top;
       var lh = parseFloat(getComputedStyle(first).lineHeight) || 0, fs = parseFloat(getComputedStyle(first).fontSize) || 0;
       card.style.top = Math.round(top + Math.max(0, (lh - fs) / 2)) + 'px';   // the cap height of the first line, not its leading
     });
@@ -755,7 +755,9 @@
     var c = COMM[idx], img = COMM_IMAGES[c.id], who = data.who, ab = COMM_ABOUT[who];
     var name = refName(item.ref);
     var hero = '<header class="ar-hero cmx-hero" id="cm-' + c.id + '"><div class="ar-bg' + (img ? '' : ' empty') + '"' + (img ? ' data-img="' + img + '"' : '') + ' aria-hidden="true"></div>' +
-      '<div class="ar-in"><p class="ar-eyebrow">' + esc(c.label) + ' · <em>' + esc(name) + '</em></p>' +
+      '<div class="ar-in"><p class="ar-eyebrow">' + esc(c.label) + ' · <em>' + esc(name) + '</em>' +
+        ' <button type="button" class="info-btn st-info" data-about="toggle" aria-pressed="' + !prefs().aboutClosed + '" aria-label="About ' + esc(ab.title) +
+        '" title="About ' + esc(ab.title) + '">' + INFO + '</button></p>' +
       '<h1 class="ar-title">' + (who === 'ryle' ? 'Ryle on <em>' + esc(name) + '</em>' : 'Matthew Henry on <em>' + esc(name) + '</em>') + '</h1>' +
       '<p class="ar-from">' + (who === 'ryle' ? 'From J. C. Ryle’s <em>Expository Thoughts on the Gospels</em>, on the day’s reading from the Apostles.'
         : 'From Matthew Henry’s <em>Concise Commentary</em>, on the day’s reading from the ' + esc(c.label) + '.') + '</p>' +
@@ -774,7 +776,9 @@
     if (!data.parts.length) body = '<p class="cm-p">There is no commentary on this passage.</p>';
     return hero + '<section class="ar-body cmx-sec"><div class="ar-col">' +
       '<div class="cmx-text">' + body + '</div>' +
-      '<aside class="st-about cmx-about"><div class="st-about-head"><span>About · ' + esc(ab.title) + '</span></div>' +
+      '<aside class="st-about cmx-about" aria-label="About ' + esc(ab.title) + '"' + (prefs().aboutClosed ? ' hidden' : '') + '>' +
+      '<div class="st-about-head"><span>About · ' + esc(ab.title) + '</span>' +
+      '<button type="button" class="st-about-x" data-about="close" aria-label="Close About">' + CLOSE + '</button></div>' +
       '<p class="st-about-p">' + esc(ab.about) + '</p><p class="st-about-tr"><b>Text.</b> ' + esc(ab.translation) + '</p></aside>' +
       '</div></section>';
   }
@@ -810,6 +814,7 @@
         if (siteSettings().messianic) box.querySelectorAll('.cmx-text, .ar-title, .ar-eyebrow').forEach(function (el) { filterNode(el, true); });
         box.querySelectorAll('.cmx-text').forEach(function (t) { var p = t.querySelector('.cm-p'); if (p) dropCap(p); });   // after the filter, so whole words are matched
         heroPhoto(box);   // the parallax: read.html's own script
+        placeAbout();
         nextSection(id, date);
       });
     }).catch(function () { box.innerHTML = '<section class="ar-body"><p class="ar-private">Sorry, this commentary could not be loaded. Please try again.</p></section>'; });
@@ -828,6 +833,16 @@
     }).catch(function () { d.removeAttribute('data-done'); box.innerHTML = '<p class="status">Could not load the notes. Please try again.</p>'; });
   }
   if (PAGE === 'read') {
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-about]');
+      if (!t) return;
+      var closed = t.getAttribute('data-about') === 'close' ? true : !prefs().aboutClosed;
+      setPref('aboutClosed', closed);
+      document.querySelectorAll('.st-about').forEach(function (c) { c.hidden = closed; });
+      document.querySelectorAll('.st-info').forEach(function (b) { b.setAttribute('aria-pressed', String(!closed)); });
+      placeAbout();
+      if (!closed) { var card = document.querySelector('.st-about'); if (card && card.getBoundingClientRect().top > innerHeight) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    });
     document.addEventListener('toggle', function (e) {
       if (e.target.classList && e.target.classList.contains('cmx-notes') && e.target.open) openNotes(e.target);
     }, true);

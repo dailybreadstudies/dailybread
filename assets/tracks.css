@@ -208,11 +208,22 @@ body[data-page="study"] { overflow-x: clip; }
 .reader .ar-next { width: 100vw; margin-inline: calc(50% - 50vw); }
 @media (max-width: 700px) { .st-hero { margin-top: -1.75rem; } }
 .st-hero .division-label, .st-hero .st-where { display: inline; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; margin: 0; }
-.st-hero .st-info { vertical-align: -3px; margin-inline-start: 6px; }
+.ar-hero .st-info { vertical-align: -3px; margin-inline-start: 6px; }
+/* About the text: in the right margin on wide screens, level with the first line of the text (tracks.js placeAbout);
+   the (i) on the banner opens it, X closes it (remembered). Narrower screens: after the text. */
+@media (min-width: 1280px) {
+  .ar-col { position: relative; }
+  .ar-col > .st-about { position: absolute; top: 0; inset-inline-start: calc(100% + 52px); width: min(320px, calc((100vw - 40rem) / 2 - 76px));
+    margin: 0; padding: 0; border-top: none; }
+}
 .st-hero .ar-title { text-align: start; margin-inline: 0; }
 .st-hero .ar-from { text-align: start; font-style: italic; font-weight: 300; margin: 0; color: #f0dcc4; }
 .st-hero .st-tools { justify-content: flex-start; margin: 1.4rem 0 0; }
-.st-body { padding: clamp(56px, 9vh, 96px) 0 0; }
-.st-body .ar-col { max-width: none; }
+.st-body { width: 100vw; margin-inline: calc(50% - 50vw); }
+/* the text set as in the commentaries: the same column and size */
+.st-body .st-text { font-size: clamp(1.08rem, 1.4vw, 1.2rem); line-height: 1.85; }
+.st-body .st-text p { margin-bottom: 1.2rem; }
+.st-body .st-text .st-he { font-size: 1.3rem; }
+.st-body .done-row { margin-top: 2.4rem; }
 .st-text .dc { float: inline-start; font-family: var(--display); font-weight: 300; color: var(--accent); font-size: 4.6em; line-height: 0.78;
   margin: 0.08em 0.07em 0 -0.04em; }
