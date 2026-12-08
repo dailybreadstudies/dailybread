@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=Inter:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@400;500&family=Baloo+2:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/reader.css?v=e2799647">
+  <link rel="stylesheet" href="../assets/reader.css?v=c8363b08">
   <link rel="stylesheet" href="../assets/kids.css?v=a0ca45ee">
   <link rel="stylesheet" href="../assets/tracks.css?v=8ef3ec07">
   <link rel="stylesheet" href="../assets/article.css?v=86232f7b">
@@ -300,6 +300,34 @@
     }
     @media (max-width: 520px) { .dose-box .fc-card { min-height: 360px; padding: 28px 18px 22px; }
       .dose-box .fc-stack::before { transform: rotate(-3deg) translate(-4px, 6px); } .dose-box .fc-stack::after { transform: rotate(2deg) translate(4px, 4px); } }
+
+    /* Header (Learn) */
+    .dp-head { min-height: calc(78vh - var(--topbar-h)); text-align: center; border-top: none; }
+    .dp-head .ab-h { font-size: clamp(2.4rem, 6.4vw, 5.2rem); max-width: none; }
+    .dp-head .ab-p { margin: 0 auto; }
+    /* Go further: the book and the Torah Class, side by side */
+    .dp-more .ab-h { margin-bottom: 2.6rem; }
+    .fw-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 72px); }
+    .fw-col { display: flex; flex-direction: column; align-items: flex-start; }
+    .fw-col .ab-btn { margin-top: auto; }
+    .fw-media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; margin: 0 0 1.6rem;
+      box-shadow: 0 18px 40px rgba(55,44,35,0.16); transition: transform 0.3s; }
+    .fw-media:hover { transform: translateY(-4px); }
+    .fw-book { background: var(--tint); display: flex; align-items: center; justify-content: center; box-shadow: none; }
+    .fw-book img { position: absolute; left: 50%; top: 7%; height: 86%; width: auto; max-width: none; transform: translateX(-50%);
+      filter: drop-shadow(0 12px 18px rgba(55,44,35,0.25)); }
+    .fw-col { min-width: 0; }
+    .fw-video { background: #2b231c url('assets/img/torah-class-wide.jpg') 50% 30% / cover no-repeat; }
+    .fw-video::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(17,17,17,0.35), rgba(17,17,17,0.05) 55%); }
+    .fw-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
+      background: rgba(255,255,255,0.92); color: #3b2c20; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .fw-play svg { width: 28px; height: 28px; margin-left: 3px; }
+    .fw-k { font: 600 0.7rem var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-soft); margin: 0 0 0.6rem; }
+    .fw-h { font-family: var(--display); font-weight: 300; font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.2; color: var(--heading); margin: 0 0 0.9rem; }
+    .fw-h em { font-style: italic; color: var(--accent); }
+    .fw-p { font-size: 1.05rem; line-height: 1.7; color: var(--ink-soft); margin: 0 0 1.8rem; max-width: 30em; }
+    @media (max-width: 760px) { .fw-two { grid-template-columns: 1fr; gap: 64px; } }
+    @media (max-width: 520px) { .dp-head { min-height: 0; } }
   </style>
   <script>
     /* Kids pages live in kids/: shared data files are one folder up */
@@ -316,13 +344,24 @@
 </header>
 
 <!-- 1 · Word study -->
+<!-- Learn / Dig deeper (Dec 2026: one page, reached from LEARN in the menu and from Dig deeper at the end of Today) -->
+<section class="ab-sec ab-hero dp-head">
+  <div class="ab-in">
+    <p class="ab-eyebrow rv">Learn</p>
+    <h1 class="ab-h rv d1">Go <em>deeper</em> in the Word.</h1>
+    <p class="ab-p rv d2">A daily dose of Hebrew and Greek from the day’s readings, a taste of this week’s Torah commentary, and trusted
+      companions for the weekly portion.</p>
+    <a class="ab-scroll rv d3" href="#words-top" aria-label="Down to the Hebrew and Greek"></a>
+  </div>
+</section>
+
 <!-- Daily Dose of Hebrew & Greek: the day's two words as flashcards on the photo (assets/practice.js fills #deeper) -->
 <section class="ab-sec ab-photo dp-hero" id="words-top">
   <div class="ab-photo-bg" aria-hidden="true"></div>
   <div class="ab-in dose-in">
     <div class="dose-text">
-      <p class="ab-eyebrow rv">Dig deeper · <span id="dp-when"></span></p>
-      <h1 class="ab-h rv d1">Daily Dose of <em>Hebrew &amp; Greek</em></h1>
+      <p class="ab-eyebrow rv"><span id="dp-when"></span></p>
+      <h2 class="ab-h rv d1">Daily Dose of <em>Hebrew &amp; Greek</em></h2>
       <p class="ab-p rv d2">Two words from today’s readings, in the languages they were first written in. Turn the card, then say whether you knew it.
         Words come back for review until they stick.</p>
     </div>
@@ -344,6 +383,35 @@
   </div>
 </section>
 
+<!-- Going further with Lars Enarson: the book and the Torah Class side by side (stacked on phones); not on Kids -->
+<section class="ab-sec dp-sec dp-more" id="torah">
+  <div class="ab-in">
+    <p class="ab-eyebrow rv">Torah portion · Lars Enarson</p>
+    <h2 class="ab-h rv d1">Go further in <em>the Torah.</em></h2>
+    <div class="fw-two">
+      <div class="fw-col rv d2">
+        <a class="fw-media fw-book" href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener" tabindex="-1" aria-hidden="true">
+          <picture><source srcset="assets/img/messiah-in-the-torah.webp" type="image/webp">
+          <img src="../assets/img/messiah-in-the-torah.png" width="760" height="1051" decoding="async" alt=""></picture></a>
+        <p class="fw-k">Torah commentary</p>
+        <h3 class="fw-h">Messiah in the <em>Torah</em></h3>
+        <p class="fw-p">Every weekly portion and the five feasts, in two hardcover volumes, written over twelve years with one goal:
+          discipleship to Jesus.</p>
+        <a class="ab-btn primary" href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener">Get the two-volume set</a>
+      </div>
+      <div class="fw-col rv d3">
+        <a class="fw-media fw-video" href="https://www.larsenarson.com/torah" rel="noopener" tabindex="-1" aria-hidden="true">
+          <span class="fw-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></a>
+        <p class="fw-k">Daily Bread Torah Class</p>
+        <h3 class="fw-h">Learn Torah <em>in light of Messiah</em></h3>
+        <p class="fw-p">A half-hour video from Lars on the portion you are reading each week, with the commentary as a PDF.
+          $29 a month, cancel any time.</p>
+        <a class="ab-btn primary" href="https://www.larsenarson.com/torah" rel="noopener">Try two weeks free</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Your study (private accounts, assets/tracks.js): the day's commentaries and the four tracks as portrait cards -->
 <section class="ab-sec dp-sec dp-study" id="study" hidden>
   <div class="ab-in">
@@ -358,25 +426,6 @@
   </div>
 </section>
 
-<!-- Everyone else: the whole commentary, in the book (shown by assets/tracks.js; not on Kids) -->
-<section class="ab-sec dp-sec dp-more" id="dp-more" hidden>
-  <div class="ab-in ab-two">
-    <div>
-      <p class="ab-eyebrow rv">Torah commentary · Lars Enarson</p>
-      <h2 class="ab-h rv d1">Messiah in <br>the <em>Torah.</em></h2>
-      <p class="ab-p rv d2">A one-year course through the weekly Torah portions, written over twelve years with one goal: discipleship to Jesus.</p>
-      <div class="ab-stat rv d2"><b>Every Torah portion</b><span>Plus the five annual feasts. The textbooks of the <a href="learn.html#torah-class">Daily Bread Torah Class</a>.</span></div>
-      <div class="ab-stat rv d2"><b>Two hardcover volumes</b><span>1,328 pages. Vol. I: Genesis 1 – Leviticus 15 · Vol. II: Leviticus 16 – Deuteronomy 34.</span></div>
-      <div class="ab-btns rv d3" style="justify-content:flex-start">
-        <a class="ab-btn primary" href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener">Get the two-volume set</a>
-      </div>
-    </div>
-    <figure class="ln-book rv d2" style="margin:0 auto;max-width:320px"><a href="learn.html#messiah-in-the-torah"><picture><source srcset="assets/img/messiah-in-the-torah.webp" type="image/webp">
-      <img src="../assets/img/messiah-in-the-torah.png" width="760" height="1051" loading="lazy" decoding="async" style="display:block;width:100%;height:auto"
-      alt="Messiah in the Torah, Volumes I and II, by Lars Enarson"></picture></a></figure>
-  </div>
-</section>
-
 <section class="dp-sec" style="padding-top:56px"><p class="dp-back"><a id="dp-back" href="./">&larr; Back to today’s readings</a></p></section>
 
 <footer class="ab-foot">
@@ -388,8 +437,8 @@
 <script src="../assets/i18n.js?v=f85ba134" defer></script>
 <script src="../assets/account.js?v=b8406115"></script>
 <script src="../assets/practice.js?v=0d0b1c1a"></script>
-<script src="../assets/deeper.js?v=a3dc3876"></script>
-<script src="../assets/tracks.js?v=975e9163"></script>
+<script src="../assets/deeper.js?v=89093906"></script>
+<script src="../assets/tracks.js?v=1006320f"></script>
 <script>
   (function () {
     function reveal() {

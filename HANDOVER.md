@@ -127,14 +127,21 @@ repeated later in the session. Up to 10 new words a day (Kids 5). Keys: Space tu
 “Practise anyway” and “See … again” leave the schedule unchanged.
 The big meaning on a card comes from `tools/card-glosses.txt` (two or three words where the word has them, e.g. ethnos: “Gentile, nation”; edit there, then run `tools/build_card_glosses.py`), falling back to the lexicon's one-word gloss. New picks need a line there.
 
+**Learn = Dig deeper (Dec 2026):** LEARN in the menu now opens deeper.html (tools/set_menu.py); learn.html only redirects there
+(#messiah-in-the-torah and #torah-class → #torah, #this-week → #commentary). The old Learn page's "Study tools" section was dropped.
+The page opens with a white header ("Learn" · "Go deeper in the Word."), then the sections below; after the commentary teaser,
+**Go further in the Torah** (`#torah`, everyone on Classic incl. Your study accounts, not Kids): *Messiah in the Torah* (book in a
+16:9 frame) and the Daily Bread Torah Class (Lars in a 16:9 video-thumbnail frame, assets/img/torah-class-wide.jpg) side by side,
+stacked below 760px; **the $29/month price and the two-week trial are written there — update if they change**. Your study's
+cards come last.
+
 **Layout (Dec 2026):** deeper.html is styled like the About/Learn pages (its own inline styles, `body.dp-rich`), top to bottom:
 1. **Daily Dose of Hebrew & Greek** (`#words-top`): the rotating dark photo with the heading on the left and the flashcard box
    (`#deeper`, practice.js) on the right, the card lying on a small deck (`.fc-stack`, the cards still to come tilted behind it);
    the deck's numbers and direction switch are light on the photo. Stacks below 860px.
 2. **This week's commentary** (`#commentary`, weeks with an entry): a teaser like Learn's (photo card, title, the first sentences,
    "Read the excerpt"), which opens the excerpt as its own article: `read.html?d=DATE&a=weekly`.
-3. Visitors: the *Messiah in the Torah* promotion (`#dp-more`, shown by tracks.js; not on Kids). Your study accounts instead get
-   **Your study** (`#study`): portrait cards (assets/article.css `.pc`, 3 per row, picture filling the card, title on its foot)
+3. Your study accounts then get **Your study** (`#study`): portrait cards (assets/article.css `.pc`, 3 per row, picture filling the card, title on its foot)
    for the day's Henry/Ryle commentaries (→ `read.html?d=DATE&a=prophets|writings|apostles`) and the four tracks (→ `study.html#n`),
    with reading times from the word counts and a "Completed" badge on tracks read today.
 Photos: the word study rotates by day: deeper-archaeology every other day, between deeper-scribe, deeper-scribe2 and deeper-scrolls; the commentary

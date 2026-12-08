@@ -668,7 +668,6 @@
     if (!sec || sec.getAttribute('data-done')) return Promise.resolve();
     sec.setAttribute('data-done', '1');
     var date = new URLSearchParams(location.search).get('d') || todayISO();
-    var more = document.getElementById('dp-more'); if (more) more.hidden = true;   // the book's promotion is for visitors
     var d = new Date(date + 'T12:00:00');
     var when = document.getElementById('study-when');
     if (when) when.textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -1174,7 +1173,6 @@
       if (!ok) {
         var p = document.getElementById('study-progress'); if (p) p.hidden = true;
         var s = document.getElementById('study'); if (s && PAGE === 'deeper') s.remove();
-        var more = document.getElementById('dp-more'); if (more && PAGE === 'deeper') { more.hidden = false; document.dispatchEvent(new Event('deeper-ready')); }
         if (PAGE === 'read' && /^(prophets|writings|apostles)$/.test(new URLSearchParams(location.search).get('a') || '')) privateArticle();
         readyDone();
         return;

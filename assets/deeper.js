@@ -104,8 +104,8 @@
       '<aside class="cm-end"><p>This is an excerpt from Lars Enarson’s commentary on <em>' + esc(parsha) + '</em> in ' +
       '<em>Messiah in the Torah</em>, Vol. I. The book goes through every Torah portion of the year, and in the Daily Bread Torah Class ' +
       'Lars gives a half-hour video overview of each week’s portion.</p>' +
-      '<p class="cm-links"><a href="learn.html#messiah-in-the-torah">Messiah in the Torah &rarr;</a>' +
-      '<a href="learn.html#torah-class">Try the Torah Class two weeks free &rarr;</a></p></aside>' +
+      '<p class="cm-links"><a href="deeper.html#torah">Messiah in the Torah &rarr;</a>' +
+      '<a href="deeper.html#torah">Try the Torah Class two weeks free &rarr;</a></p></aside>' +
       '</section>';
   }
 
@@ -191,6 +191,7 @@
     bg.classList.add('has-photo');
   }
   function drawRich(day, picks, allPicks, lex, books, names, comm, when) {
+    if (KIDS) { var tor = document.getElementById('torah'); if (tor) tor.remove(); }   // the book and the Torah Class: Classic only
     function set(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
     set('dp-when', esc(when));
     // Photos: the word study rotates by day (the archaeology still life every other day); the commentary has its own photo for the portion, or a general one
