@@ -3608,12 +3608,6 @@
       if (dayNo === 2) return { is: 'the second day of ' + nm + ', the 1st of ' + month };
       return { is: nm + ', the 1st of ' + month };
     }
-    if ((m = t.match(/^Hanukkah:\s*(\d)\s+Candles?\b/i))) {
-      n = +m[1];
-      return n === 1 ? { say: '[[Hanukkah]], the Festival of Dedication (also called the Festival of Lights), begins this evening with the first candle' }
-        : { say: 'the ' + ordinal(n) + ' candle of [[Hanukkah]], the Festival of Lights, is lit this evening' };
-    }
-    if (/^Hanukkah:\s*8th Day\b/i.test(t)) return { is: 'the 8th and last day of [[Hanukkah]], the Festival of Dedication' };
     if ((m = t.match(/^(\d+)(?:st|nd|rd|th) day of the Omer$/i))) {
       return { is: 'the [[' + ordinalLong(+m[1]) + ' day of the Omer]], counting toward Shavuot (Lev. 23:15–16)' };
     }
@@ -3670,9 +3664,16 @@
     var s = (f.is || f.say).replace(/\[\[|\]\]/g, '');
     return s.charAt(0).toUpperCase() + s.slice(1) + '.';
   }
-  function hanukkahText(title) {     // kept for other callers: the Hanukkah wording as a plain sentence
-    var f = /^Hanukkah:/i.test(String(title || '')) ? friendlyEvent(title) : null;
-    return f ? friendlyText(f) : '';
+  // Hanukkah keeps John's settled wording (not a one-line friendlyEvent sentence)
+  var HANUKKAH_ABOUT = 'the Festival of Dedication, also known as the Festival of Lights. The eight-day festival is observed by lighting ' +
+    'the candles of a hanukkiah (menorah) in memory of the rededication of the Temple after it was defiled by the Greeks in the second century BCE.';
+  function hanukkahText(title) {
+    var t = String(title || '');
+    var m = t.match(/^Hanukkah:\s*(\d)\s+Candles?\b/i);
+    if (m) return +m[1] === 1 ? 'Hanukkah begins in the evening, ' + HANUKKAH_ABOUT
+      : 'the ' + ordinal(+m[1]) + ' day of Hanukkah begins in the evening, ' + HANUKKAH_ABOUT;
+    if (/^Hanukkah:\s*8th Day\b/i.test(t)) return 'is the 8th and last day of Hanukkah, ' + HANUKKAH_ABOUT;
+    return '';
   }
 
   function niceTitle(t) {           // Hebcal spells it Bereshit and Chanukah; this site uses Beresheet and Hanukkah
@@ -3876,8 +3877,10 @@
             dayNo = +plan0.title.match(/\bDay (\d)\b/)[1]; t = plan0.title;
           }
           var own = noteFor(t);
-          var fr = own ? null : friendlyEvent(orig, dayNo);   // the tap-for-more note says it the same way as Today
-          special.push({ title: t, he: ev.hebrew || '', memo: own ? own.text : fr ? friendlyText(fr) : (ev.memo || ''), link: own ? '' : (ev.link || '') });
+          var hk0 = own ? '' : hanukkahText(t);   // the tap-for-more note beside the weekday says it the same way
+          if (hk0) hk0 = /^is /.test(hk0) ? 'Today ' + hk0 : hk0.charAt(0).toUpperCase() + hk0.slice(1);
+          var fr = own || hk0 ? null : friendlyEvent(orig, dayNo);   // the tap-for-more note says it the same way as Today
+          special.push({ title: t, he: ev.hebrew || '', memo: own ? own.text : hk0 || (fr ? friendlyText(fr) : (ev.memo || '')), link: own ? '' : (ev.link || '') });
           if (ev.yomtov) {
             ['page-date', 'page-weekday'].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add('is-holy'); });
           }
@@ -3910,6 +3913,12 @@
         var lead = i === 0 ? '<span class="lead">' + label + '</span> ' : '';
         if (it.own) return '<p class="own-note">' + lead + richText(i === 0 ? afterLead(it.own) : it.own) + '</p>';
         // "Today is the first of two days of Rosh Chodesh Tevet (New Moon) …" / "The 7th candle of Hanukkah … is lit this evening."
+        // "Today the 4th day of Hanukkah begins in the evening, the Festival of Dedication …" (John's settled wording)
+        var hk = hanukkahText(it.title);
+        if (hk) {
+          if (!lead) hk = /^is /.test(hk) ? 'It ' + hk : hk.charAt(0).toUpperCase() + hk.slice(1);
+          return '<p>' + lead + hk + '</p>';
+        }
         var fr = !it.parasha && friendlyEvent(it.title);
         if (fr) return '<p>' + friendlyHtml(fr, lead.replace(/ $/, '')) + '</p>';
         // "Today the Torah portion Noach (Noah) is read in synagogues around the world."
