@@ -3583,18 +3583,96 @@
     return hebcalMonth(+iso.slice(0, 4), +iso.slice(5, 7)).then(function (m) { return m ? (m[iso] || []) : null; });
   }
 
-  // Hanukkah in the Today box, in the site's own words instead of Hebcal's "Hanukkah: 4 Candles — Hanukkah, the Jewish festival …".
-  // Hebcal's "N Candles" falls on the day whose evening lights the Nth candle (the Nth day begins); "8th Day" is the last day.
-  var HANUKKAH_ABOUT = 'the Festival of Dedication, also known as the Festival of Lights. The eight-day festival is observed by lighting ' +
-    'the candles of a hanukkiah (menorah) in memory of the rededication of the Temple after it was defiled by the Greeks in the second century BCE.';
+  // ── Hebcal days in the site's own words (Dec 2026) ──
+  // Hebcal's own descriptions are long and written for a Jewish-calendar reference ("Tevet (טֵבֵת) is the 4th month of the
+  // civil Hebrew year …"). Today says each day in one short, plain sentence a new reader can follow; John's own notes
+  // (data/history.csv) still come first. Days the site leaves out altogether are in TODAY_SKIP.
+  var TODAY_SKIP = /^Chag HaBanot\b/i;
+  var ORD_WORDS = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+  var ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8 };
   function ordinal(n) { return n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'); }
-  function hanukkahText(title) {
-    var t = String(title || '');
-    var m = t.match(/^Hanukkah:\s*(\d)\s+Candles?\b/i);
-    if (m) return +m[1] === 1 ? 'Hanukkah begins in the evening, ' + HANUKKAH_ABOUT
-      : 'the ' + ordinal(+m[1]) + ' day of Hanukkah begins in the evening, ' + HANUKKAH_ABOUT;
-    if (/^Hanukkah:\s*8th Day\b/i.test(t)) return 'is the 8th and last day of Hanukkah, ' + HANUKKAH_ABOUT;
-    return '';
+  function ordinalLong(n) { return n % 100 >= 11 && n % 100 <= 13 ? n + 'th' : n + (['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
+  function plainTitle(t) { return String(t || '').replace(/[‘’]/g, "'"); }   // Hebcal writes Tish’a B’Av
+  // → { is: 'noun phrase' } ("Today is …") or { say: 'sentence' } ("Today the 7th candle … is lit this evening.");
+  //   [[ ]] marks the day's name. null: no wording of our own (Hebcal's short description is used, if it is short).
+  function friendlyEvent(title, dayNo) {
+    var t = plainTitle(title).replace(/\s+\d{4}$/, '');
+    var dm = t.match(/(?:\s*·)?\s+Day (\d)$/);
+    if (dm) { dayNo = +dm[1]; t = t.slice(0, dm.index); }
+    var m, n, ch = /\(CH''M\)/.test(t);
+    if ((m = t.match(/^Rosh Chodesh\s*(.*)$/))) {
+      var mo = m[1];
+      var nm = '[[Rosh Chodesh' + (mo ? ' ' + mo : '') + ']] (New Moon)';
+      var month = mo ? 'the Hebrew month of ' + mo : 'the new Hebrew month';
+      if (dayNo === 1) return { is: 'the first of two days of ' + nm + ', when ' + month + ' begins' };
+      if (dayNo === 2) return { is: 'the second day of ' + nm + ', the 1st of ' + month };
+      return { is: nm + ', the 1st of ' + month };
+    }
+    if ((m = t.match(/^Hanukkah:\s*(\d)\s+Candles?\b/i))) {
+      n = +m[1];
+      return n === 1 ? { say: '[[Hanukkah]], the Festival of Dedication (also called the Festival of Lights), begins this evening with the first candle' }
+        : { say: 'the ' + ordinal(n) + ' candle of [[Hanukkah]], the Festival of Lights, is lit this evening' };
+    }
+    if (/^Hanukkah:\s*8th Day\b/i.test(t)) return { is: 'the 8th and last day of [[Hanukkah]], the Festival of Dedication' };
+    if ((m = t.match(/^(\d+)(?:st|nd|rd|th) day of the Omer$/i))) {
+      return { is: 'the [[' + ordinalLong(+m[1]) + ' day of the Omer]], counting toward Shavuot (Lev. 23:15–16)' };
+    }
+    if (/^Erev Rosh Hashana/.test(t)) return { say: '[[Rosh HaShanah]], the Jewish New Year and the biblical Feast of Trumpets, begins this evening' };
+    if (/^Rosh Hashana II\b/.test(t)) return { is: 'the second day of [[Rosh HaShanah]], the Jewish New Year' };
+    if (/^Rosh Hashana$/.test(t)) return { is: '[[Rosh HaShanah]], the Jewish New Year and the biblical Feast of Trumpets (Lev. 23:24)' };
+    if (/^Erev Yom Kippur/.test(t)) return { say: '[[Yom Kippur]], the Day of Atonement, begins this evening with the Kol Nidre service and a 25-hour fast' };
+    if (/^Yom Kippur$/.test(t)) return { is: '[[Yom Kippur]], the Day of Atonement (Lev. 16), the holiest day of the year, kept with fasting and prayer' };
+    if (/^Erev Sukkot/.test(t)) return { say: '[[Sukkot]], the Feast of Tabernacles, begins this evening' };
+    if (/Hoshana Raba/.test(t)) return { is: '[[Hoshana Rabbah]], the seventh and last day of Sukkot, the Feast of Tabernacles' };
+    if ((m = t.match(/^Sukkot ([IVX]+)\b/)) && (n = ROMAN[m[1]])) {
+      return { is: 'the ' + ORD_WORDS[n] + ' day of [[Sukkot]], the Feast of Tabernacles' + (ch ? ' (Chol HaMoed, the middle days of the feast)' : '') };
+    }
+    if (/^Sukkot$/.test(t)) return { is: '[[Sukkot]], the Feast of Tabernacles' };
+    if (/^Shmini Atzeret/.test(t)) return { is: '[[Shemini Atzeret]], the Eighth Day of Assembly that closes the Feast of Tabernacles (Lev. 23:36)' };
+    if (/^Erev Pesach/.test(t)) return { say: '[[Passover]] begins this evening with the Seder meal' };
+    if ((m = t.match(/^Pesach ([IVX]+)\b/)) && (n = ROMAN[m[1]])) {
+      if (n === 1) return { is: 'the first day of [[Passover]], the Feast of Unleavened Bread, remembering the Exodus from Egypt' };
+      if (n === 7) return { is: 'the seventh day of [[Passover]], a festival Sabbath (Exod. 12:16)' };
+      if (n === 8) return { is: 'the eighth and last day of [[Passover]], kept outside Israel' };
+      return { is: 'the ' + ORD_WORDS[n] + ' day of [[Passover]], the Feast of Unleavened Bread' + (ch ? ' (Chol HaMoed, the middle days of the feast)' : '') };
+    }
+    if (/^Erev Shavuot/.test(t)) return { say: '[[Shavuot]], the Feast of Weeks (Pentecost), begins this evening' };
+    if (/^Shavuot II\b/.test(t)) return { is: 'the second day of [[Shavuot]], the Feast of Weeks (Pentecost)' };
+    if (/^Shavuot( I)?$/.test(t)) return { is: '[[Shavuot]], the Feast of Weeks (Pentecost), remembering the giving of the Torah at Sinai and the outpouring of the Holy Spirit (Acts 2)' };
+    if (/^Erev Purim/.test(t)) return { say: '[[Purim]] begins this evening with the reading of the Book of Esther' };
+    if (/^Purim$/.test(t)) return { is: '[[Purim]], the joyful feast remembering how the Jews of Persia were saved, as told in the Book of Esther' };
+    if (/^Shushan Purim Katan/.test(t)) return { is: '[[Shushan Purim Katan]], the “little” Shushan Purim of a leap year' };
+    if (/^Shushan Purim$/.test(t)) return { is: '[[Shushan Purim]], when Purim is kept in Jerusalem (Esther 9:18–19)' };
+    if (/^Erev Tish'a B'Av/.test(t)) return { say: 'the [[Fast of the Ninth of Av]] (Tisha B’Av) begins this evening' };
+    if (/^Swords of Iron/.test(t)) return { is: '[[Swords of Iron War Memorial Day]], when Israel remembers those killed on October 7 and the soldiers who fell in the war that followed' };
+    if (/^Sigd\b/.test(t)) return { is: '[[Sigd]], a holiday of Ethiopian Jews, kept 50 days after Yom Kippur' };
+    if (/^Hebrew Language Day/.test(t)) return { is: '[[Hebrew Language Day]] in Israel, on the birthday of Eliezer Ben-Yehuda' };
+    if (/^Family Day/.test(t)) return { is: '[[Family Day]] (Yom HaMishpacha) in Israel' };
+    if (/^Herzl Day/.test(t)) return { is: '[[Herzl Day]], remembering the Zionist leader Theodor Herzl' };
+    if (/^Jabotinsky Day/.test(t)) return { is: '[[Jabotinsky Day]], remembering the Zionist leader Ze’ev Jabotinsky' };
+    if (/^Ben-Gurion Day/.test(t)) return { is: '[[Ben-Gurion Day]], remembering David Ben-Gurion, Israel’s first Prime Minister' };
+    if (/^Yitzhak Rabin Memorial/.test(t)) return { is: '[[Yitzhak Rabin Memorial Day]], remembering the Israeli Prime Minister' };
+    if (/^Yom HaAliyah School/.test(t)) return { is: '[[Yom HaAliyah]] (Aliyah Day) as marked in Israeli schools' };
+    return null;
+  }
+  // Hebcal's own description only when it is one short, plain sentence
+  function shortMemo(memo) {
+    var first = String(memo || '').trim().split(/\.\s+/)[0].replace(/\.$/, '');
+    return first && first.length <= 110 && !/[֐-׿]/.test(first) ? first : '';
+  }
+  function friendlyHtml(f, lead) {   // lead: the "Today" span, or '' for a later line
+    var esc = function (s) { return escapeAttr(s).replace(/\[\[([\s\S]*?)\]\]/g, '<span class="today-title">$1</span>'); };
+    var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+    if (f.is) return lead ? lead + ' is ' + esc(f.is) + '.' : 'It is also ' + esc(f.is) + '.';
+    return lead ? lead + ' ' + esc(f.say) + '.' : esc(cap(f.say)) + '.';
+  }
+  function friendlyText(f) {         // the tap-for-more note beside the weekday
+    var s = (f.is || f.say).replace(/\[\[|\]\]/g, '');
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+  }
+  function hanukkahText(title) {     // kept for other callers: the Hanukkah wording as a plain sentence
+    var f = /^Hanukkah:/i.test(String(title || '')) ? friendlyEvent(title) : null;
+    return f ? friendlyText(f) : '';
   }
 
   function niceTitle(t) {           // Hebcal spells it Bereshit and Chanukah; this site uses Beresheet and Hanukkah
@@ -3761,9 +3839,9 @@
       if (!document.body.contains(box)) return;
       fillHistory(day, mine.history, mine.prompts);
       // John's own note for a day Hebcal names replaces Hebcal's description
-      var notes = mine.notes.map(function (n) { return { text: n.text, hebcal: DBHistory.hebcalTitle(n).toLowerCase(), used: false }; });
+      var notes = mine.notes.map(function (n) { return { text: n.text, hebcal: plainTitle(DBHistory.hebcalTitle(n)).toLowerCase(), used: false }; });
       function noteFor(title) {
-        var t = String(title || '').toLowerCase();
+        var t = plainTitle(title).toLowerCase();
         for (var k = 0; k < notes.length; k++) if (notes[k].hebcal && t.indexOf(notes[k].hebcal) === 0) return notes[k];
         return null;
       }
@@ -3775,6 +3853,8 @@
           return;
         }
         if (CATEGORY_SKIP[ev.category] && !(isShabbat && ev.category === 'parashat')) return;
+        if (TODAY_SKIP.test(plainTitle(ev.title))) return;
+        if (ev.category === 'omer' && /^33rd\b/.test(ev.title)) return;   // Lag BaOmer says it already
         items.push({ title: niceTitle(ev.title), he: ev.hebrew || '', memo: ev.memo || '', parasha: ev.category === 'parashat' });
       });
       // Occasions from the plan that Hebcal does not list (e.g. Shabbat Machar Chodesh)
@@ -3790,12 +3870,14 @@
         var special = [], plan0 = planEvents(day)[0];
         events.forEach(function (ev) {
           if (ev.category !== 'holiday' && ev.category !== 'roshchodesh') return;
-          var t = niceTitle(ev.title);
-          if (plan0 && /\bDay \d\b/.test(plan0.title) && t.toLowerCase().indexOf(plan0.title.split(' Day')[0].toLowerCase()) === 0) t = plan0.title;
+          var t = niceTitle(ev.title), orig = t, dayNo = 0;
+          if (TODAY_SKIP.test(plainTitle(t))) return;
+          if (plan0 && /\bDay \d\b/.test(plan0.title) && t.toLowerCase().indexOf(plan0.title.split(' Day')[0].toLowerCase()) === 0) {
+            dayNo = +plan0.title.match(/\bDay (\d)\b/)[1]; t = plan0.title;
+          }
           var own = noteFor(t);
-          var hk0 = own ? '' : hanukkahText(t);   // the tap-for-more note beside the weekday says it the same way
-          if (hk0) hk0 = /^is /.test(hk0) ? 'Today ' + hk0 : hk0.charAt(0).toUpperCase() + hk0.slice(1);
-          special.push({ title: t, he: ev.hebrew || '', memo: own ? own.text : (hk0 || ev.memo || ''), link: own ? '' : (ev.link || '') });
+          var fr = own ? null : friendlyEvent(orig, dayNo);   // the tap-for-more note says it the same way as Today
+          special.push({ title: t, he: ev.hebrew || '', memo: own ? own.text : fr ? friendlyText(fr) : (ev.memo || ''), link: own ? '' : (ev.link || '') });
           if (ev.yomtov) {
             ['page-date', 'page-weekday'].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add('is-holy'); });
           }
@@ -3827,12 +3909,9 @@
         }
         var lead = i === 0 ? '<span class="lead">' + label + '</span> ' : '';
         if (it.own) return '<p class="own-note">' + lead + richText(i === 0 ? afterLead(it.own) : it.own) + '</p>';
-        // "Today the 4th day of Hanukkah begins in the evening, the Festival of Dedication …"
-        var hk = hanukkahText(it.title);
-        if (hk) {
-          if (!lead) hk = /^is /.test(hk) ? 'It ' + hk : hk.charAt(0).toUpperCase() + hk.slice(1);
-          return '<p>' + lead + hk + '</p>';
-        }
+        // "Today is the first of two days of Rosh Chodesh Tevet (New Moon) …" / "The 7th candle of Hanukkah … is lit this evening."
+        var fr = !it.parasha && friendlyEvent(it.title);
+        if (fr) return '<p>' + friendlyHtml(fr, lead.replace(/ $/, '')) + '</p>';
         // "Today the Torah portion Noach (Noah) is read in synagogues around the world."
         if (it.parasha) {
           // Same form as the header: "Torah Portion: Lech Lecha (Go Forth)", name in italics
@@ -3841,10 +3920,10 @@
           return '<p>' + lead + (lead ? 'the' : 'The') + ' Torah portion <em class="today-title">' + escapeAttr(pname) + '</em>' + pmean +
             ' is read in synagogues around the world.</p>';
         }
-        return '<p>' + lead +
-          '<span class="today-title">' + escapeAttr(it.title) + '</span>' +
-          (it.he ? ' <span class="he today-he">' + escapeAttr(it.he) + '</span>' : '') +
-          (it.memo ? ' — ' + escapeAttr(it.memo.replace(/\s+$/, '')) + (/[.!?][\s"”’')\]]*$/.test(it.memo.trim()) ? '' : '.') : '') + '</p>';
+        // Anything else: the name, and Hebcal's description only when it is one short sentence
+        var sm = shortMemo(it.memo);
+        return '<p>' + (lead ? lead + 'is ' : 'It is also ') +
+          '<span class="today-title">' + escapeAttr(it.title) + '</span>' + (sm ? ' — ' + escapeAttr(sm) : '') + '.</p>';
       });
       // All the Today lines run on as one paragraph; the Haftarah/Apostles "about" paragraphs below stay separate
       html = html.filter(Boolean).map(function (h) {
