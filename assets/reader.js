@@ -4626,3 +4626,56 @@
     }, t === 'maps' ? 700 : 400);
   })();
 })();
+
+/* Reading progress rail */
+// ── Reading progress rail (Dec 2026, John's choice: "grouped ticks, left edge") ──
+// A small cluster of faint ticks at the reading-start edge of the screen, one per group of verses
+// (5 verses a tick; bigger groups in long chapters, so never more than 16 ticks). Ticks already read are a
+// little darker and the current one is longer. Only shown while a long reading fills the screen.
+(function () {
+  var MAX_TICKS = 16, rail = null, ticks = [], sig = '', queued = false;
+  function marks() {
+    var out = [], last = '', ch = 0;
+    document.querySelectorAll('.portion.active .scripture .verse-num, .portion.active .scripture .chapter-num').forEach(function (el) {
+      if (el.closest('.vp-orig')) return;                          // original-language lines under the verses
+      var key;
+      if (el.classList.contains('chapter-num')) { ch++; key = ch + ':1'; }
+      else key = ch + ':' + el.getAttribute('data-v');
+      if (key === last) return;
+      last = key; out.push(el);
+    });
+    return out;
+  }
+  function build(n) {
+    var g = Math.max(5, Math.ceil(n / MAX_TICKS)), k = Math.ceil(n / g), s = n + '/' + g;
+    if (s === sig) return g;
+    sig = s; rail.innerHTML = ''; ticks = [];
+    for (var i = 0; i < k; i++) { var t = document.createElement('span'); rail.appendChild(t); ticks.push(t); }
+    return g;
+  }
+  function update() {
+    queued = false;
+    if (!rail) { rail = document.createElement('div'); rail.className = 'vrail'; rail.setAttribute('aria-hidden', 'true'); document.body.appendChild(rail); }
+    var sc = document.querySelector('.portion.active .scripture');
+    var m = sc ? marks() : [], vh = window.innerHeight;
+    var box = sc && sc.getBoundingClientRect();
+    // Show only for a reading clearly longer than the screen, and only while its text is on screen.
+    if (m.length < 10 || box.height < vh * 1.4 || box.top > vh * 0.55 || box.bottom < vh * 0.35) { rail.classList.remove('is-on'); return; }
+    var g = build(m.length), line = vh * 0.35, cur = 0;
+    for (var i = 0; i < m.length; i++) {
+      var r = m[i].getClientRects()[0] || (m[i].parentElement && m[i].parentElement.getBoundingClientRect());
+      if (r && r.top <= line) cur = i; else break;
+    }
+    var root = document.documentElement;
+    if (box.bottom <= vh || window.scrollY + vh >= root.scrollHeight - 4) cur = m.length - 1;   // the end of the reading is in view
+    var at = Math.floor(cur / g);
+    ticks.forEach(function (t, i) { t.className = i === at ? 'is-cur' : i < at ? 'is-read' : ''; });
+    rail.classList.add('is-on');
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  var reader = document.getElementById('reader');
+  if (reader && window.MutationObserver) new MutationObserver(queue).observe(reader, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  queue();
+})();

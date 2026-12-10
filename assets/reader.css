@@ -1599,3 +1599,14 @@ html.i18n-sv .tb-nav a[href$="listen.html"], html.i18n-sv .tb-nav a[href$="deepe
 html.i18n-swap body > section.ab-sec, html.i18n-swap body > footer.ab-foot, html.i18n-swap main.pv { visibility: hidden; }
 /* When the day is done, the journal line is part of "Well done!" (reader.js drawDayDone), not repeated below it */
 .day-done:not([hidden]) ~ .journal-line:not(.deeper-line) { display: none; }
+
+/* Reading progress rail: faint ticks at the reading-start edge (left; right in Hebrew), one per group of verses */
+.vrail { position: fixed; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); z-index: 120; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 6px; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
+.vrail.is-on { opacity: 1; }
+.vrail span { display: block; width: 7px; height: 2px; border-radius: 2px; background: var(--rule); transition: width 0.25s ease, background-color 0.25s ease; }
+.vrail span.is-read { background: var(--accent-line); }
+.vrail span.is-cur { width: 12px; background: var(--accent-faint); }
+body.panel-open .vrail, body.dblx-locked .vrail { opacity: 0; }
+@media print { .vrail { display: none; } }
+@media (max-width: 700px) { .vrail { inset-inline-start: 5px; gap: 5px; } }

@@ -356,6 +356,13 @@ New King James Version (NKJV), New American Standard (NAS95), Hebrew (עברית
 - Not yet in Hebrew: Progress page details, Dig deeper, About/Learn, account pages, the "Go deeper into … Messiah in the
   Torah" line, the day-complete box's longer texts.
 
+**Reading progress rail (Dec 2026, John's pick):** a small cluster of faint ticks fixed at the reading-start edge (left; right in Hebrew),
+vertically centred, like the Claude chat rail. One tick per 5 verses (bigger groups in long chapters, never more than 16 ticks: Psalm 119 =
+16 ticks of 11 verses). Read ticks `--accent-line`, unread `--rule`, current one longer in `--accent-faint` (kept deliberately pale).
+Current verse = last verse number above 35% of the screen height; the last tick when the end of the reading is in view. Shown only for a
+reading over ~1.4 screens with 10+ verses, while its text is on screen; works on Today and the Bible view. Code: end of reader.js
+(`.vrail`), styles at the end of reader.css. Not clickable (could be made tappable later).
+
 ## Settings menu (A/א)
 Redesigned Nov 2026 (a live preview at the top was tried and removed at John's request): Display (Text Size, Appearance as colour swatches, Font row = typeface Aa/Aa + alignment icons, setting `justify`),
 Bible Text, Original Languages (Show: Off/Below/Only; Hebrew Bible / Apostles fold open under it only when on; Hebrew Marks
