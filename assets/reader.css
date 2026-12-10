@@ -1609,4 +1609,4 @@ html.i18n-swap body > section.ab-sec, html.i18n-swap body > footer.ab-foot, html
 .vrail span.is-cur { width: 22px; background: var(--accent-faint); }
 body.panel-open .vrail, body.dblx-locked .vrail { opacity: 0; }
 @media print { .vrail { display: none; } }
-@media (max-width: 700px) { .vrail { inset-inline-start: 6px; gap: 7px; } .vrail span { width: 9px; } .vrail span.is-cur { width: 16px; } }
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) { .vrail { display: none; } }   /* not on phones (portrait or landscape); iPads and computers only */
