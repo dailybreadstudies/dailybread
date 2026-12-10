@@ -1601,12 +1601,12 @@ html.i18n-swap body > section.ab-sec, html.i18n-swap body > footer.ab-foot, html
 .day-done:not([hidden]) ~ .journal-line:not(.deeper-line) { display: none; }
 
 /* Reading progress rail: faint ticks at the reading-start edge (left; right in Hebrew), one per group of verses */
-.vrail { position: fixed; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); z-index: 120; display: flex; flex-direction: column;
-  align-items: flex-start; gap: 6px; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
+.vrail { position: fixed; inset-inline-start: 16px; top: 50%; transform: translateY(-50%); z-index: 120; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 9px; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
 .vrail.is-on { opacity: 1; }
-.vrail span { display: block; width: 7px; height: 2px; border-radius: 2px; background: var(--rule); transition: width 0.25s ease, background-color 0.25s ease; }
+.vrail span { display: block; width: 13px; height: 3px; border-radius: 3px; background: var(--rule); transition: width 0.25s ease, background-color 0.25s ease; }
 .vrail span.is-read { background: var(--accent-line); }
-.vrail span.is-cur { width: 12px; background: var(--accent-faint); }
+.vrail span.is-cur { width: 22px; background: var(--accent-faint); }
 body.panel-open .vrail, body.dblx-locked .vrail { opacity: 0; }
 @media print { .vrail { display: none; } }
-@media (max-width: 700px) { .vrail { inset-inline-start: 5px; gap: 5px; } }
+@media (max-width: 700px) { .vrail { inset-inline-start: 6px; gap: 7px; } .vrail span { width: 9px; } .vrail span.is-cur { width: 16px; } }
