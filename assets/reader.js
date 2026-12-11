@@ -3415,8 +3415,10 @@
     return cut.slice(start).replace(/^[\s,;:]+|[\s,;:]+$/g, '').trim();
   }
   // In the ebook's notes the text-witness abbreviations are written out, so they read (and are spoken) as words
-  var NOTE_ABBR = { BYZ: 'Majority Text', TR: 'Textus Receptus', LXX: 'Septuagint', MT: 'Masoretic Text' };
-  function noteAbbr(t) { return t.replace(/\b(BYZ|TR|LXX|MT)\b/g, function (m) { return NOTE_ABBR[m]; }); }
+  var NOTE_ABBR = { BYZ: 'Majority Text', TR: 'Textus Receptus', LXX: 'Septuagint', MT: 'Masoretic Text',
+    DSS: 'Dead Sea Scrolls', WH: 'Westcott and Hort', NE: 'Nestle 1904', SBL: 'SBL Greek New Testament',
+    NA: 'Nestle-Aland', SP: 'Samaritan Pentateuch', ECM: 'Editio Critica Maior' };
+  function noteAbbr(t) { return t.replace(/\b(BYZ|TR|LXX|MT|DSS|WH|NE|SBL|NA|SP|ECM)\b/g, function (m) { return NOTE_ABBR[m]; }); }
   function noteLines(sec) {
     return Array.prototype.map.call(sec.querySelectorAll('.apparatus .footnote-list p[id]'), function (p) {
       var ref = (p.querySelector('.fn-verse') || {}).textContent || '';
