@@ -3414,11 +3414,14 @@
     }
     return cut.slice(start).replace(/^[\s,;:]+|[\s,;:]+$/g, '').trim();
   }
+  // In the ebook's notes the text-witness abbreviations are written out, so they read (and are spoken) as words
+  var NOTE_ABBR = { BYZ: 'Majority Text', TR: 'Textus Receptus', LXX: 'Septuagint', MT: 'Masoretic Text' };
+  function noteAbbr(t) { return t.replace(/\b(BYZ|TR|LXX|MT)\b/g, function (m) { return NOTE_ABBR[m]; }); }
   function noteLines(sec) {
     return Array.prototype.map.call(sec.querySelectorAll('.apparatus .footnote-list p[id]'), function (p) {
       var ref = (p.querySelector('.fn-verse') || {}).textContent || '';
       var c = p.cloneNode(true); c.querySelectorAll('.fn-label, .fn-verse').forEach(function (x) { x.remove(); });
-      var gloss = c.textContent.replace(/\s+/g, ' ').trim(), phrase = notePhrase(sec, p.id);
+      var gloss = noteAbbr(c.textContent.replace(/\s+/g, ' ').trim()), phrase = notePhrase(sec, p.id);
       return (ref.trim() + ' ' + (phrase ? '"' + phrase + '" ' : '') + gloss).trim();
     }).filter(Boolean);
   }
