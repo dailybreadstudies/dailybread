@@ -4438,8 +4438,7 @@
     var g = groupOf(data.id);
     var prev = neighbour(data.id, c, -1), next = neighbour(data.id, c, 1);
     var ref = labelRef(data.id, c);
-    document.getElementById('day-header').innerHTML =
-      '<p class="bible-back"><button type="button" class="back-today">&larr; Back to today’s Daily Bread</button></p>';
+    document.getElementById('day-header').innerHTML = '';   // no "Back to today" button: TODAY in the top menu does that
     var dt = document.getElementById('day-tools'); if (dt) dt.innerHTML = '';   // the day's copy / ebook pills: Today only
     document.title = ref + (KIDS ? ' · Daily Bread for Kids' : ' · Daily Bread Online');
     var html = '<section class="portion active bible-view" data-book="' + data.id + '" data-c="' + c + '" aria-label="' + escapeAttr(ref) + '">' +
