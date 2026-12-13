@@ -785,7 +785,11 @@
     '1JN': '1 Johannes', '2JN': '2 Johannes', '3JN': '3 Johannes', JUD: 'Juda', REV: 'Uppenbarelsen'
   };
   function transOk() { return sfbOk || acctOk; }   // may this reader see the Translation menu?
-  function useSfb() { return transOk() && !!sweVer(); }
+  // ?dbv=1: this page shows the day in the DBV whatever text is chosen (not saved). Used in a hidden frame so that the
+  // copied text and the ebook are always the DBV: the licensed texts (ESV, NKJV, NASB …) are for reading on the site
+  // only (John, 13 Dec 2026).
+  var FORCE_DBV = /[?&]dbv=1(&|$)/.test(location.search);
+  function useSfb() { return !FORCE_DBV && transOk() && !!sweVer(); }
   function sfbCheck() {   // may this reader see the choice?
     var a = null;
     try { a = JSON.parse(localStorage.getItem('dbs-auth') || 'null'); } catch (e) { /* ignore */ }
@@ -3304,15 +3308,7 @@
     var b = e.target.closest('.ch-copy');
     if (!b) return;
     e.preventDefault();
-    var text = Array.prototype.map.call(document.querySelectorAll('#portions section.portion'), function (sec) {
-      var h = sec.querySelector('.chapter-head');
-      var ref = h ? (h.querySelector('.ch-ref') || h).textContent.replace(/\s+/g, ' ').trim() : '';
-      var body = readingText(sec);
-      return body ? ref + '\n\n' + body : '';
-    }).filter(Boolean).join('\n\n\n');
-    var intro = dayIntro();
-    if (intro.title) text = intro.title + '\n\n' + intro.paras.join('\n\n') + '\n\n\n' + text;
-    text = speakable(text);
+    var text = '';
     function done() {
       var t = document.querySelector('.dp-copied') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dp-copied', role: 'status' }));
       t.textContent = 'The day’s readings copied';
@@ -3329,10 +3325,68 @@
       try { document.execCommand('copy'); } catch (err) { /* nothing more to try */ }
       ta.remove(); done();
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function write(t) {
+      text = t;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    }
+    if (!useSfb()) return write(dayCopyText());
+    // Another translation is shown: copy the day in the DBV, read from a hidden frame. ClipboardItem with a promise keeps
+    // the click's permission to copy (Safari) while the frame loads.
+    var p = dbvDay().then(function (w) { return w.DBDay.text(); });
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then(function (t) { text = t; return new Blob([t], { type: 'text/plain' }); }) })])
+        .then(done, function () { p.then(write); });
+    } else p.then(write);
   });
+  // The day's text for copying, from this page as shown
+  function dayCopyText() {
+    var text = Array.prototype.map.call(document.querySelectorAll('#portions section.portion'), function (sec) {
+      var h = sec.querySelector('.chapter-head');
+      var ref = h ? (h.querySelector('.ch-ref') || h).textContent.replace(/\s+/g, ' ').trim() : '';
+      var body = readingText(sec);
+      return body ? ref + '\n\n' + body : '';
+    }).filter(Boolean).join('\n\n\n');
+    var intro = dayIntro();
+    if (intro.title) text = intro.title + '\n\n' + intro.paras.join('\n\n') + '\n\n\n' + text;
+    return speakable(text);
+  }
+  // This page's day, for a page that opened it in a hidden frame (dbvDay)
+  window.DBDay = {
+    ready: function (date) {
+      if (!current || !current.day || current.day.date !== date || current.bible) return false;
+      var secs = document.querySelectorAll('#portions section.portion');
+      return secs.length > 0 && Array.prototype.every.call(secs, function (sec) { var sc = sec.querySelector('.scripture'); return sc && sc.children.length > 0; });
+    },
+    text: function () { return dayCopyText(); },
+    parts: function () { return bibleParts(); }
+  };
+  // The current day in the DBV: this page when it shows the DBV, else the same day opened with ?dbv=1 in a hidden frame
+  var dbvFrames = {};
+  function dbvDay() {
+    var date = current && current.day && current.day.date;
+    if (!useSfb()) return Promise.resolve(window);
+    if (dbvFrames[date]) return dbvFrames[date];
+    dbvFrames[date] = new Promise(function (resolve, reject) {
+      var f = document.createElement('iframe');
+      f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+      f.style.cssText = 'position:fixed;left:-12000px;top:0;width:1200px;height:900px;border:0;visibility:hidden';
+      var t0 = Date.now(), seen = 0;
+      function poll() {
+        var w = f.contentWindow;
+        if (Date.now() - t0 > 30000) { f.remove(); delete dbvFrames[date]; return reject(new Error('timeout')); }
+        if (!w || !w.DBDay || !w.DBDay.ready(date)) { seen = 0; return setTimeout(poll, 200); }
+        if (++seen < 4) return setTimeout(poll, 200);   // settled for a moment (original-language lines, notes)
+        resolve(w);
+        setTimeout(function () { f.remove(); delete dbvFrames[date]; }, 60000);
+      }
+      f.addEventListener('load', poll);
+      f.src = 'index.html?d=' + encodeURIComponent(date) + '&dbv=1';
+      document.body.appendChild(f);
+    });
+    return dbvFrames[date];
+  }
 
-  // ── The day as an ebook (John's account only, Dec 2026) ──
+  // ── The day as an ebook (everyone on the Classic site since 13 Dec 2026; the Bible text always in the DBV) ──
   // One EPUB with the day's Bible readings, Lars Enarson's weekly commentary, the Henry/Ryle commentaries and the Your
   // study sections, each a chapter (so ElevenReader and other ebook apps list them), with the texts, filters and titles
   // as shown. The commentaries and study sections are read from deeper.html and study.html, opened in hidden frames.
@@ -3532,12 +3586,13 @@
     synced.then(function () {
       // Lars Enarson's commentary and the Henry/Ryle commentaries are each their own article page (read.html) since Dec 2026
       var art = function (a) { return frameParts('read.html?d=' + day.date + '&a=' + a, a === 'weekly' ? larsDone : null); };
-      return Promise.all([art('weekly'), art('prophets'), art('writings'), art('apostles'), frameParts('study.html')]).then(function (r) {
-        return [r[0].concat(r[1], r[2], r[3]), r[4]];
+      var bible = dbvDay().then(function (w) { return w.DBDay.parts(); });   // the Bible text always in the DBV
+      return Promise.all([art('weekly'), art('prophets'), art('writings'), art('apostles'), frameParts('study.html'), bible]).then(function (r) {
+        return [r[0].concat(r[1], r[2], r[3]), r[4], r[5]];
       });
     }).then(function (res) {
       var title = dayTitle(day);
-      var blob = epub(title, bibleParts().concat(res[0], res[1]));
+      var blob = epub(title, res[2].concat(res[0], res[1]));
       var file = new File([blob], 'Daily Bread ' + day.date + '.epub', { type: 'application/epub+zip' });
       ebookFile = { date: day.date, file: file };
       b.classList.remove('is-busy');
