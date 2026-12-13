@@ -98,7 +98,7 @@ GitHub Pages publishes in a minute or two. Always `git pull` first — other ses
 7. Each reading ends with Previous · **Mark <Section> Complete** · Next (soft blue when complete; then auto-advances
    to the next unfinished reading after ~1 s), plus the journal line after the last reading.
 
-**Copy-text / ebook pills (Dec 2026):** "Copy the text of the day’s readings" and "The day as an ebook" (John’s account) are two
+**Copy-text / ebook pills (Dec 2026):** "Copy the text of the day’s readings" and "The day as an ebook" (open to everyone on the Classic site since 13 Dec 2026; the ebook adds the personal study tracks only for the study-track accounts, as before) are two
 faded pills at the very foot of Today, under the credits (`#day-tools`, filled by reader.js with the day header; emptied in the
 Bible view), no longer icons beside each reading’s heading / the last reading. Both begin with the day’s opening (`dayIntro` in reader.js: the date, the Today box, Today in History, the calendar intro, and “Remember to take a moment to pray and bless God before reading the Scriptures.”) — the ebook as a first chapter “Today”. In the ebook each reading is followed by a chapter “Translation Notes” (skippable in ebook apps): each note as `41:45 "Pharaoh gave Yosef the name Zaphenath-paneah" gloss`, the quoted words being the clause around the note's marker (reader.js `notePhrase`: back to the last . ; ! ?, or past commas until six words). The small copy icon beside the last reading (copies the day’s references) stays.
 
@@ -232,7 +232,7 @@ book, Ryle on the Gospels, filling from the sections studied) is kept in the cod
   Israel's 1995 Modern Hebrew NT (Bible Brain HBRHMTN_ET), fetched per chapter (`loadOrigH95`), footer credit added.
 - Bible Brain texts (SFB98, SFB 2015, ESV, NKJV, NASB 1995; English interface lists only the English ones): fetched through the Supabase function `bible-text` (key in its secret
   BIBLE_BRAIN_KEY); plain verses laid out in the BSB's paragraphs; no filters (licensed). Hidden until `fileset` is set.
-- To open it to everyone: return true from `sfbCheck()` (instead of the `SFB_READERS` check).
+- **13 Dec 2026 (John): the English texts (ESV, NKJV, NASB) and the Translation menu are open to every signed-in account** (`acctOk` / `transOk()` in reader.js; `sweOk` keeps the Swedish and Hebrew texts on SFB_READERS only). The menu's "Daily Bread Version (DBV)" name and DBV credit line follow the menu. Still John-only: Swedish/Hebrew texts, Hebrew rows, Hebrew NT 1995.
 
 ## Interface language — English / Svenska (assets/i18n.js, Nov 2026 — private test)
 

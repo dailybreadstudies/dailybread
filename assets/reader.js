@@ -645,8 +645,10 @@
   };
   var BB = 'https://khmoofwmfyhpnxtbsswv.supabase.co/functions/v1/bible-text';
   function uiLang() { try { var l = localStorage.getItem('dbs-lang'); return l === 'sv' || l === 'he' ? l : 'en'; } catch (e) { return 'en'; } }
-  // With the English interface the Swedish texts are not offered; with the Swedish interface everything is
-  function sweOk(k) { var v = SWE[k]; return !!(v && (v.local || (v.id ? YV.key : v.fileset)) && !(v.lang === 'sv' && uiLang() === 'en')); }
+  // With the English interface the Swedish texts are not offered; with the Swedish interface everything is.
+  // The English texts (ESV, NKJV, NASB) are open to every signed-in account (John, 13 Dec 2026); the Swedish and
+  // Hebrew texts stay on SFB_READERS' accounts only.
+  function sweOk(k) { var v = SWE[k]; return !!(v && (v.local || (v.id ? YV.key : v.fileset)) && !(v.lang === 'sv' && uiLang() === 'en') && (v.lang === 'en' || sfbOk)); }
   var NT_BOOKS = 'MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV';
   function fsFor(v, book) { var f = v.fileset; return typeof f === 'string' ? f : f[NT_BOOKS.indexOf(book) >= 0 ? 'N' : 'O']; }
   function sweVer() { return sweOk(settings.version) ? SWE[settings.version] : null; }
@@ -758,7 +760,7 @@
       .catch(plain);
   }
   var SFB_READERS = ['301fb8e297be6804fe1d29bf3fc1c0cbc65e92409cb1a8578fc8f880398b1a80'];   // John
-  var sfbOk = false, sfbMeta = null, sfbFail = null;
+  var sfbOk = false, acctOk = false, sfbMeta = null, sfbFail = null;   // acctOk: any signed-in account (the English texts)
   var SV_BOOKS = {
     GEN: '1 Mosebok', EXO: '2 Mosebok', LEV: '3 Mosebok', NUM: '4 Mosebok', DEU: '5 Mosebok', JOS: 'Josua',
     JDG: 'Domarboken', RUT: 'Rut', '1SA': '1 Samuelsboken', '2SA': '2 Samuelsboken', '1KI': '1 Kungaboken',
@@ -782,11 +784,13 @@
     '2TI': '2 Timotheos', TIT: 'Titus', PHM: 'Filemon', HEB: 'Hebreer.', JAS: 'Jakob', '1PE': '1 Petrus', '2PE': '2 Petrus',
     '1JN': '1 Johannes', '2JN': '2 Johannes', '3JN': '3 Johannes', JUD: 'Juda', REV: 'Uppenbarelsen'
   };
-  function useSfb() { return sfbOk && !!sweVer(); }
+  function transOk() { return sfbOk || acctOk; }   // may this reader see the Translation menu?
+  function useSfb() { return transOk() && !!sweVer(); }
   function sfbCheck() {   // may this reader see the choice?
     var a = null;
     try { a = JSON.parse(localStorage.getItem('dbs-auth') || 'null'); } catch (e) { /* ignore */ }
     var e = a && a.email;
+    acctOk = !!e;
     if (!e || !window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(false);
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(e).trim().toLowerCase())).then(function (b) {
       var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
@@ -1086,7 +1090,7 @@
   function sfbDecorate() {
     var ct = document.getElementById('credit-text');
     if (ct && !ct.hasAttribute('data-bsb')) ct.setAttribute('data-bsb', ct.innerHTML);
-    var v = sfbOk ? sweVer() : null, shown = false;
+    var v = transOk() ? sweVer() : null, shown = false;
     document.querySelectorAll('#portions section.portion[data-book]').forEach(function (sec) {
       if (!v) return;
       if (isSfb(sec.getAttribute('data-book'))) { shown = true; return; }
@@ -1094,13 +1098,13 @@
       if (!sc || sec.querySelector('.sfb-credit')) return;
       var p = document.createElement('p');
       p.className = 'sfb-credit sfb-off';
-      p.textContent = v.name + ' could not be loaded just now' + (sfbFail ? ' (' + sfbFail + ')' : '') + ', so this reading is shown in the ' + (sfbOk ? 'DBV' : 'BSB') + '.';
+      p.textContent = v.name + ' could not be loaded just now' + (sfbFail ? ' (' + sfbFail + ')' : '') + ', so this reading is shown in the ' + (transOk() ? 'DBV' : 'BSB') + '.';
       sc.parentNode.insertBefore(p, sc.nextSibling);
     });
     if (ct) {
       var ul = window.DBI18N && DBI18N.lang ? DBI18N.lang() : 'en', lang = ul === 'sv' ? 'sv' : 'en';
       // The revised BSB's working title, "Daily Bread Version (DBV)", shows only to the readers who see the Translation menu for now
-      var bsb = sfbOk ? (lang === 'sv' ? 'Bibeltexten är arbetsprojektet Daily Bread Version (DBV), som återges i en klassisk engelsk översättningsstil och bygger på den gedigna forskningen bakom Berean Standard Bible (BSB), med dess översättningsnoter.'
+      var bsb = transOk() ? (lang === 'sv' ? 'Bibeltexten är arbetsprojektet Daily Bread Version (DBV), som återges i en klassisk engelsk översättningsstil och bygger på den gedigna forskningen bakom Berean Standard Bible (BSB), med dess översättningsnoter.'
                                        : 'The biblical text is the Daily Bread Version (DBV) working project, presented in a classic English translation style and built on the solid scholarship of the Berean Standard Bible (BSB), with its translation notes.')
               : lang === 'sv' ? 'Bibeltexten återges i en klassisk engelsk översättningsstil, byggd på den gedigna forskningen bakom Berean Standard Bible (BSB), med dess översättningsnoter.' : ct.getAttribute('data-bsb');
       ct.innerHTML = shown && v.foot ? (v.foot[ul] || v.foot[lang] || v.foot.en) : bsb;
@@ -1158,7 +1162,7 @@
   }
   function sfbSettingsRow() {
     var sec = document.querySelector('#settings-panel .sp-sec .sp-switch[data-setting="verseNumbers"]');
-    if (!sfbOk || !sec || document.querySelector('[data-version-select]')) return;
+    if (!transOk() || !sec || document.querySelector('[data-version-select]')) return;
     var row = document.createElement('div');
     row.className = 'sp-row sp-version-row';
     row.innerHTML = '<span class="sp-label">Translation</span><select class="sp-select sp-ctl" data-version-select aria-label="Bible translation">' +
@@ -1888,7 +1892,7 @@
       tools = document.createElement('div'); tools.id = 'day-tools'; tools.className = 'day-tools'; row.appendChild(tools);
       foot.appendChild(row);
     }
-    if (tools) tools.innerHTML = sfbOk && !KIDS ? COPY_TEXT_BTN + '<span class="dt-sep" aria-hidden="true">&middot;</span>' + EBOOK_BTN() : '';
+    if (tools) tools.innerHTML = !KIDS ? COPY_TEXT_BTN + '<span class="dt-sep" aria-hidden="true">&middot;</span>' + EBOOK_BTN() : '';
     var dayAudio = { title: 'Today’s readings', items: [] };
     refs.forEach(function (r, i) {
       dayAudio.items = dayAudio.items.concat(audioItems(r, books[r.book], i + 1, day.portions[i].label + ' · ' + displayRef(r)));
@@ -1917,7 +1921,7 @@
           document.getElementById('blessings-template').innerHTML + '</details>';
       }
       html += '<p class="division-label">' + p.label + (p.he ? ' <span class="he">' + noNikud(p.he) + '</span>' : '') + '</p>';
-      html += '<h2 class="chapter-head">' + (sfbOk && !KIDS ? '<span class="ch-ref">' + displayRef(r) + '</span>' : displayRef(r)) + '</h2>';   // (the copy-text button is at the foot of the page)
+      html += '<h2 class="chapter-head">' + (!KIDS ? '<span class="ch-ref">' + displayRef(r) + '</span>' : displayRef(r)) + '</h2>';   // (the copy-text button is at the foot of the page)
       var sub = p.title || passage.titles.join(' &middot; ');
       if (p.reading && READING_ORDINALS[p.reading]) {      // "… · Fourth reading from the Torah Portion" (the section titles first)
         // … and the portion by name: "Seventh reading from the Torah Portion Vayeshev (He Settled)"
@@ -3242,7 +3246,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
   });
 
-  // John's account only (SFB_READERS, Dec 2026): a copy button beside each reading's heading copies the whole day's
+  // Everyone on the Classic site (John, 13 Dec 2026; before that John's account only): a copy button beside each reading's heading copies the whole day's
   // Bible text as shown (chosen translation, filters, divine name), each reading under its reference
   // ("Genesis 41:15–38"), with no verse numbers, footnotes, section titles or margin titles.
   var COPY_TEXT_BTN = '<button type="button" class="ch-copy" title="Copy the text of the day’s readings" aria-label="Copy the full text of today’s readings">' +
