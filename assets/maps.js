@@ -49,7 +49,7 @@
     'contributors. Imagery © Esri. Map labels and streams: OpenFreeMap (OpenMapTiles, OpenStreetMap). Main ancient roads are approximations, after standard reconstructions of the route corridors. Map engine: MapLibre GL.';
 
   // ── Small helpers ───────────────────────────────────────────
-  var MAPS_DATA_V = '3268e940';     // set by tools/stamp_assets.py from the contents of data/maps, so updated maps are fetched fresh
+  var MAPS_DATA_V = '0c75ba3c';     // set by tools/stamp_assets.py from the contents of data/maps, so updated maps are fetched fresh
   function getJSON(url) {
     if (/^data\/maps\//.test(url)) url += (url.indexOf('?') < 0 ? '?v=' : '&v=') + MAPS_DATA_V;
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' (' + r.status + ')'); return r.json(); });
@@ -1021,7 +1021,7 @@
     ctx.mk = mk;
     ctx.marks = { moves: {}, symbol: {} };
     if (spec.base) {                                   // bare base map: only the named places, as small dots
-      (spec.named || []).forEach(function (p) { mk(el('div', 'dbm-basedot'), p.ll); });
+      (spec.named || []).forEach(function (p) { mk(el('div', 'dbm-basedot' + (p.dot ? ' dbm-basedot-' + p.dot : '')), p.ll); });   // p.dot: other | site | base | police (drafts only)
       ctx.hn = hn;
       return;
     }
@@ -1155,7 +1155,7 @@
       var id = 'move-' + m.n;
       if (!map.getLayer(id)) return;
       map.setPaintProperty(id, 'line-color', '#c8102e');
-      map.setPaintProperty(id, 'line-width', 1.5);
+      map.setPaintProperty(id, 'line-width', m.bw || 1.5);                 // bw: a draft's own line weight (e.g. hundreds / dozens / a few)
       map.setPaintProperty(id, 'line-dasharray', spec.baseDash || [1, 0]);    // baseDash: e.g. [0.01, 2.4] for a dotted line
       map.setLayoutProperty(id, 'line-cap', spec.baseDash ? 'round' : 'butt');
     });

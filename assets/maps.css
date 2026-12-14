@@ -250,4 +250,10 @@ body.dbm-locked { overflow: hidden; }
 
 /* Bare base map ("base": true, map drafts only): the named places as small black dots */
 .dbm-basedot { width: 5.25px; height: 5.25px; border-radius: 50%; background: #111; pointer-events: none; }
+/* base drafts with several kinds of point (p.dot): hollow = other place, square = site, diamond = base, olive = police */
+.dbm-basedot-other { background: #fff; border: 1.2px solid #111; box-sizing: border-box; }
+.dbm-basedot-site { border-radius: 0; }
+.dbm-basedot-base { background: none; }
+.dbm-basedot-base::before { content: ''; position: absolute; inset: 0; background: #4d5a0c; transform: rotate(45deg); }   /* the marker's own transform is MapLibre's */
+.dbm-basedot-police { width: 4.5px; height: 4.5px; background: #8a9a1f; }
 .dbm-basescale { position: absolute; left: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 2; pointer-events: none; opacity: 0.8; }
