@@ -646,7 +646,7 @@
   var BB = 'https://khmoofwmfyhpnxtbsswv.supabase.co/functions/v1/bible-text';
   function uiLang() { try { var l = localStorage.getItem('dbs-lang'); return l === 'sv' || l === 'he' ? l : 'en'; } catch (e) { return 'en'; } }
   // With the English interface the Swedish texts are not offered; with the Swedish interface everything is.
-  // The English texts (ESV, NKJV, NASB) are open to every signed-in account (John, 13 Dec 2026); the Swedish and
+  // The English texts (ESV, NKJV, NASB) are open to everyone, signed in or not (John, 16 Dec 2026); the Swedish and
   // Hebrew texts stay on SFB_READERS' accounts only.
   function sweOk(k) { var v = SWE[k]; return !!(v && (v.local || (v.id ? YV.key : v.fileset)) && !(v.lang === 'sv' && uiLang() === 'en') && (v.lang === 'en' || sfbOk)); }
   var NT_BOOKS = 'MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV';
@@ -784,7 +784,7 @@
     '2TI': '2 Timotheos', TIT: 'Titus', PHM: 'Filemon', HEB: 'Hebreer.', JAS: 'Jakob', '1PE': '1 Petrus', '2PE': '2 Petrus',
     '1JN': '1 Johannes', '2JN': '2 Johannes', '3JN': '3 Johannes', JUD: 'Juda', REV: 'Uppenbarelsen'
   };
-  function transOk() { return sfbOk || acctOk; }   // may this reader see the Translation menu?
+  function transOk() { return true; }   // the Translation menu (English texts) is open to everyone, signed in or not (John, 16 Dec 2026)
   // ?dbv=1: this page shows the day in the DBV whatever text is chosen (not saved). Used in a hidden frame so that the
   // copied text and the ebook are always the DBV: the licensed texts (ESV, NKJV, NASB …) are for reading on the site
   // only (John, 13 Dec 2026).

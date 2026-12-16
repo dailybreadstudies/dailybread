@@ -232,7 +232,7 @@ book, Ryle on the Gospels, filling from the sections studied) is kept in the cod
   Israel's 1995 Modern Hebrew NT (Bible Brain HBRHMTN_ET), fetched per chapter (`loadOrigH95`), footer credit added.
 - Bible Brain texts (SFB98, SFB 2015, ESV, NKJV, NASB 1995; English interface lists only the English ones): fetched through the Supabase function `bible-text` (key in its secret
   BIBLE_BRAIN_KEY); plain verses laid out in the BSB's paragraphs; no filters (licensed). Hidden until `fileset` is set.
-- **13 Dec 2026 (John): the English texts (ESV, NKJV, NASB) and the Translation menu are open to every signed-in account** (`acctOk` / `transOk()` in reader.js; `sweOk` keeps the Swedish and Hebrew texts on SFB_READERS only). The menu's "Daily Bread Version (DBV)" name and DBV credit line follow the menu. Still John-only: Swedish/Hebrew texts, Hebrew rows, Hebrew NT 1995.
+- **13 Dec 2026 (John): the English texts (ESV, NKJV, NASB) and the Translation menu are open to every signed-in account**; **since 16 Dec 2026 to everyone, signed in or not** (`transOk()` returns true in reader.js; `sweOk` keeps the Swedish and Hebrew texts on SFB_READERS only). The menu's "Daily Bread Version (DBV)" name and DBV credit line follow the menu. Still John-only: Swedish/Hebrew texts, Hebrew rows, Hebrew NT 1995.
 
 ## Interface language — English / Svenska (assets/i18n.js, Nov 2026 — private test)
 
