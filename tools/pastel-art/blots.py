@@ -15,8 +15,11 @@ def blot(seed,rx=104,ry=72):
         u=r.uniform(0,6.28); q=r.uniform(1.17,1.24); s=r.uniform(2,5.5); v=np.linspace(0,6.283,8,endpoint=False); w=s*(1+r.uniform(-.15,.15,8))
         d+=closed(np.c_[130+rx*q*np.cos(u)+w*np.cos(v)*1.15,95+ry*q*np.sin(u)+w*np.sin(v)])
     return d
-SEEDS = dict(today=5, history=1, blessings=12, torah=3, prophets=10, writings=11, apostles=7, commentary=8, journal=2)
+SEEDS = dict(today=5, blessings=12, torah=3, prophets=10, writings=11, apostles=7, commentary=8, journal=2)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'img', 'pastel')
+# Jerusalem is a wide, low picture, so its blot is long and flat
+with open(os.path.join(OUT, 'blot-history.svg'), 'w') as f:
+    f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 8 350 175"><path d="%s"/></svg>' % blot(14, 130, 56))
 for name, seed in SEEDS.items():
     with open(os.path.join(OUT, 'blot-%s.svg' % name), 'w') as f:
         f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 280 210"><path d="%s"/></svg>' % blot(seed))
