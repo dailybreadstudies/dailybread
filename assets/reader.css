@@ -220,6 +220,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: 0.00
   text-align: center; font-family: var(--display); font-size: 0.92rem;
   color: var(--muted); margin-bottom: 0.6rem;
 }
+a.parsha-name { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--accent-soft); text-underline-offset: 4px; }   /* opens torah-portions.html */
+a.parsha-name:hover { color: var(--accent-deep); }
+a.parsha-name:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; border-radius: 3px; }
 .day-plan { list-style: none; margin: 2.1rem 0 2.3rem; padding: 0 0 1.4rem; border-bottom: 1px solid var(--rule);
   display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; row-gap: 0.32rem; }
 /* rows share one grid, so every reference starts at the same place (one em after the longest section name) */
@@ -280,6 +283,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: 0.00
   .dp-label { letter-spacing: 0.1em; font-size: 0.68rem; }
   .dp-ref { font-size: 1rem; }
   .parsha-name { display: block; }   /* phones: "Torah Portion:" on one line, the portion's name on the next */
+  a.parsha-name { width: fit-content; margin-inline: auto; }
   .page-parsha:not(.page-weekday) { font: 400 0.8rem/1.35 var(--sans); }   /* same small type as the audio line ("4 readings · Berean …"), to save room */
 }
 .page-refs {

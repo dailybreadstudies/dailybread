@@ -1868,8 +1868,11 @@
       (isSat ? 'Shabbat' : dObj.toLocaleDateString('en-GB', { weekday: 'long' })) + '</span>' +
       '<span id="day-events">' + dayEventsHtml(planEvents(day)) + '</span></p>';
     if (day.parsha) {
-      header += '<p class="page-parsha">Torah Portion: <span class="parsha-name"><em>' + day.parsha.name + '</em>' +
-        (day.parsha.meaning ? ' (' + day.parsha.meaning + ')' : '') + '</span></p>';
+      // the portion's name opens the table of all the portions with its row marked (Classic only)
+      var pTag = KIDS ? 'span' : 'a';
+      header += '<p class="page-parsha">Torah Portion: <' + pTag + ' class="parsha-name"' +
+        (KIDS ? '' : ' href="torah-portions.html?d=' + day.date + '"') + '><em>' + day.parsha.name + '</em>' +
+        (day.parsha.meaning ? ' (' + day.parsha.meaning + ')' : '') + '</' + pTag + '></p>';
     }
     // The day's readings: section, reference and a check once marked complete
     header += '<ol class="day-plan" aria-label="Today’s readings">' +

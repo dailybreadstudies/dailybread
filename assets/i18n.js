@@ -459,7 +459,10 @@
       if (!em || !/^Torah Portion/.test(el.textContent)) return;
       var name = em.textContent.trim();
       el.setAttribute('data-he', '');
-      el.innerHTML = 'פרשת <span class="parsha-name">' + (HE_PARASHA[name] || name) + '</span>';
+      var pn = em.parentNode;      // kept as it is: on Today it links to the table of portions
+      pn.textContent = HE_PARASHA[name] || name;
+      el.textContent = 'פרשת ';
+      el.appendChild(pn);
     });
     // the reading's subtitle: "הקריאה השביעית בפרשת וישב" (the Hebrew name only, no gloss)
     all(base, '.sr-parsha:not([data-he])').forEach(function (el) {

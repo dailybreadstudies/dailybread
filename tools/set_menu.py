@@ -12,7 +12,7 @@ import re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MENU = [('./', 'Today', 'index.html'), ('progress.html', 'Progress', 'progress.html'), ('listen.html', 'Listen', 'listen.html'),
         ('deeper.html', 'Learn', 'deeper.html'), None, ('about.html', 'About', 'about.html'), ('kids/', 'Kids', None)]
-PAGES = ['index.html', 'progress.html', 'listen.html', 'about.html', 'contact.html', 'give.html', 'maps-test.html', 'deeper.html', 'guide.html', 'study.html', 'read.html', 'account.html', 'signin.html', 'privacy.html']
+PAGES = ['index.html', 'progress.html', 'listen.html', 'about.html', 'contact.html', 'give.html', 'maps-test.html', 'deeper.html', 'guide.html', 'study.html', 'read.html', 'torah-portions.html', 'account.html', 'signin.html', 'privacy.html']
 
 
 def nav(page):
