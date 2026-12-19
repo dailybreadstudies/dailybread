@@ -1,4 +1,5 @@
-/* Daily Bread Online — an article from Dig deeper (read.html?d=YYYY-MM-DD&a=weekly)
+/* Daily Bread Online — an article from Dig deeper (read.html?d=YYYY-MM-DD&a=weekly),
+ * or the commentary on any portion by name, from the table on Torah Portions (read.html?p=vayigash)
  *
  * Lars Enarson's commentary for the week's Torah portion (data/commentary.json, keyed by the parasha name in the day
  * files), laid out as an article: a full-width banner with the portion's photo (moving gently on scroll, read.html),
@@ -16,6 +17,8 @@
   var date = q.get('d') || today();
   var back = document.getElementById('ar-back');
   if (back) back.href = 'deeper.html?d=' + date;
+  var portion = (q.get('p') || '').toLowerCase().replace(/[^a-z]/g, '');   // a portion's name in plain letters, as the row ids there
+  if (portion && back) { back.href = 'torah-portions.html'; back.innerHTML = '&larr; Back to Torah Portions'; }
   if (a !== 'weekly' || !box) return;
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -25,7 +28,7 @@
   // Hebrew words in the commentary (e.g. ha-makom (הַמָּקוֹם)) in SBL Hebrew, isolated so the punctuation around them stays put
   var HEB_RUN = /[֑-״יִ-ﭏ]+(?:[ ־]+[֑-״יִ-ﭏ]+)*/g;
   function lordify(t) { return t.replace(HEB_RUN, '<bdi class="cm-he" lang="he">$&</bdi>').replace(/\bLORD\b/g, '<span class="lord">Lord</span>'); }
-  function fail(msg) { box.innerHTML = '<section class="ar-body"><p class="ar-private">' + msg + ' <a href="deeper.html?d=' + date + '">Back to Dig deeper</a>.</p></section>'; }
+  function fail(msg) { box.innerHTML = '<section class="ar-body"><p class="ar-private">' + msg + (portion ? ' <a href="torah-portions.html">Back to Torah Portions</a>' : ' <a href="deeper.html?d=' + date + '">Back to Dig deeper</a>') + '.</p></section>'; }
 
   // Going further, as on the Learn page (deeper.html #torah): the book and the Torah Class side by side
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -47,9 +50,11 @@
         '<a class="ar-btn" href="https://www.larsenarson.com/torah" rel="noopener">Try two weeks free</a>' +
       '</div></div></div></section>';
 
-  Promise.all([getJSON('data/days/' + date + '.json'), getJSON('data/commentary.json', true)]).then(function (r) {
-    var day = r[0], parsha = day.parsha && day.parsha.name, c = parsha && (r[1].portions || {})[parsha];
-    if (!c) return fail('There is no commentary for this week yet.');
+  Promise.all([portion ? {} : getJSON('data/days/' + date + '.json'), getJSON('data/commentary.json', true)]).then(function (r) {
+    var day = r[0];
+    if (portion) Object.keys(r[1].portions || {}).forEach(function (n) { if (n.toLowerCase().replace(/[^a-z]/g, '') === portion) day = { parsha: { name: n } }; });
+    var parsha = day.parsha && day.parsha.name, c = parsha && (r[1].portions || {})[parsha];
+    if (!c) return fail(portion ? 'There is no commentary on this portion yet.' : 'There is no commentary for this week yet.');
     var tw = esc(c.title).split(' '), k = c.em ? c.em.split(' ').length : tw.length > 3 ? 2 : 1;   // the last word or two in italics
     var img = c.image || 'deeper-scrolls';
     var first = true;
@@ -64,7 +69,7 @@
     }).join('') + (c.excerpt ? '<p class="cm-p cm-more">…</p>' : '');
     box.innerHTML =
       '<header class="ar-hero"><div class="ar-bg" aria-hidden="true"' + (c.pos ? ' style="background-position:' + esc(c.pos) + '"' : '') + '></div>' +
-        '<div class="ar-in"><p class="ar-eyebrow" id="cm-eyebrow">This week’s commentary · <em>' + esc(parsha) + '</em></p>' +
+        '<div class="ar-in"><p class="ar-eyebrow" id="cm-eyebrow">' + (portion ? 'Torah commentary' : 'This week’s commentary') + ' · <em>' + esc(parsha) + '</em></p>' +
         '<h1 class="ar-title" id="cm-hero-title">' + tw.slice(0, -k).join(' ') + ' <em>' + tw.slice(-k).join(' ') + '</em></h1>' +
         '<p class="ar-from" id="cm-hero-from">An excerpt from Lars Enarson’s commentary on <em>' + esc(parsha) + '</em>' +
           (day.parsha.meaning ? ' (' + esc(day.parsha.meaning) + ')' : '') + ', from <em>Messiah in the Torah</em>, Vol. I.</p></div></header>' +

@@ -41,7 +41,7 @@
     .tp-table th, .tp-table td { text-align: start; vertical-align: baseline; padding: 0.8rem 1.2rem 0.8rem 0; border-bottom: 1px solid var(--rule); }
     .tp-table thead th { font: 600 0.68rem/1.4 var(--sans); letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent);
       border-top: 1px solid var(--line-strong); border-bottom-color: var(--line-strong); }
-    .tp-table th:nth-child(1) { width: 20%; } .tp-table th:nth-child(2) { width: 21%; } .tp-table th:nth-child(3) { width: 19%; } .tp-table th:nth-child(4) { width: 21%; }
+    .tp-table th:nth-child(1) { width: 17.5%; } .tp-table th:nth-child(2) { width: 18%; } .tp-table th:nth-child(3) { width: 17.5%; } .tp-table th:nth-child(4) { width: 19%; } .tp-table th:nth-child(6) { width: 11.5%; }
     .tp-table tbody th { position: relative; font: 600 1.12rem/1.5 var(--serif); color: var(--heading); }
     .tp-table td { font: 400 1.05rem/1.5 var(--serif); color: var(--ink); }
     .tp-table .tp-m { font-style: italic; color: var(--ink-soft); }
@@ -50,6 +50,13 @@
     :is(.tp-table td, .tp-lead) a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent-line); text-decoration-thickness: 1px; text-underline-offset: 4px; }
     :is(.tp-table td, .tp-lead) a:hover { color: var(--accent-deep); text-decoration-color: var(--accent); }
     :is(.tp-table td, .tp-lead) a:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; border-radius: 3px; }
+    /* Lars Enarson's commentary, for the portions that have an article (filled in by assets/portions.js) */
+    .tp-table .tp-c { text-align: center; padding-inline-end: 0; white-space: nowrap; }
+    .tp-table thead .tp-c { letter-spacing: 0.1em; }
+    .tp-table td.tp-c a { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: -10px 0; vertical-align: middle;
+      border-radius: 50%; color: var(--accent); text-decoration: none; transition: background 0.2s, color 0.2s; }
+    .tp-table td.tp-c a:hover { background: var(--accent); color: var(--on-accent); }
+    .tp-c svg { width: 20px; height: 20px; }
     /* Portions that may be read together: a dotted bracket in the margin, as in the journal */
     .tp-dbl-a th::before, .tp-dbl-b th::before { content: ''; position: absolute; inset-inline-start: -15px; width: 7px; border-inline-start: 2px dotted var(--accent-soft); }
     .tp-dbl-a th::before { top: 1.6rem; bottom: -1px; border-top: 2px dotted var(--accent-soft); }
@@ -74,6 +81,14 @@
     .tp-btn { display: inline-flex; align-items: center; height: 48px; padding: 0 26px; border-radius: 24px; background: var(--accent); color: var(--on-accent);
       font: 600 0.8rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
     .tp-btn:hover { background: var(--accent-deep); }
+    /* The two-volume commentary */
+    .tp-ad { padding: clamp(56px, 10vh, 110px) 0; }
+    .tp-cm[hidden] + .tp-ad { margin-top: 3rem; border-top: 1px solid var(--rule); }
+    .tp-ad .tp-in { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 100px); align-items: center; }
+    .tp-ad .tp-p { font-size: clamp(1.05rem, 1.3vw, 1.18rem); line-height: 1.75; color: var(--ink-soft); margin: 0 0 1.8rem; max-width: 32em; text-wrap: pretty; }
+    .tp-book-img { display: block; text-align: center; transition: transform 0.3s; }
+    .tp-book-img:hover { transform: translateY(-4px); }
+    .tp-book-img img { width: min(100%, 340px); height: auto; filter: drop-shadow(0 16px 24px rgba(55,44,35,0.28)); }
     .tp-foot { max-width: 1480px; margin: 0 auto; padding: 28px clamp(26px, 6vw, 96px) 40px; font: 400 0.74rem/1.9 var(--sans); color: var(--faint-text); }
     .tp-foot a { color: inherit; text-underline-offset: 2px; text-decoration-color: var(--rule); }
     @media (prefers-reduced-motion: reduce) { .tp-img { transition: none; } }
@@ -81,6 +96,8 @@
       .tp-head, .tp-book { display: block; }
       .tp-bh { position: static; margin-bottom: 1rem; }
       .tp-en { display: inline; }
+      .tp-table th:nth-child(6) { width: 6%; }
+      .tp-table thead .tp-c { font-size: 0; }   /* no room for the word: the icon speaks for itself */
       .tp-table th, .tp-table td { padding-inline-end: 0.8rem; }
       .tp-table td { font-size: 0.96rem; }
     }
@@ -98,13 +115,18 @@
       .tp-table .tp-m { grid-column: 3; font-size: 0.86rem; align-self: baseline; }
       .tp-table td { font-size: 0.86rem; line-height: 1.45; }
       .tp-table tbody tr { position: relative; }
+      .tp-table thead .tp-c { display: none; }
+      .tp-table tbody th { grid-row: 1; } .tp-table .tp-m { grid-row: 1; }
+      .tp-table td.tp-c { grid-row: 1; grid-column: 2; justify-self: end; align-self: center; line-height: 1; }
+      .tp-table td.tp-c a { width: 40px; height: 40px; margin: -12px 0; }
       .tp-dbl-a th::before { top: 1.3rem; bottom: -1px; }
       .tp-dbl-b th::before { top: 0; height: 1.3rem; }
       .tp-table tr.is-week { background: var(--tint); box-shadow: inset 3px 0 0 var(--accent); }
       .tp-table tr.is-week > * { background: none; }
       .tp-table tr.is-week th { box-shadow: none; padding-inline-start: 12px; }
       .tp-table tr.is-week td:nth-of-type(2) { padding-inline-start: 12px; }
-      .tp-cm .tp-in { grid-template-columns: 1fr; }
+      .tp-cm .tp-in, .tp-ad .tp-in { grid-template-columns: 1fr; }
+      .tp-book-img { order: -1; } .tp-book-img img { width: 230px; }
       .tp-btn { width: 100%; justify-content: center; }
     }
   </style>
@@ -128,20 +150,20 @@
 <section class="tp-book">
 <h2 class="tp-bh" id="tp-b1">Beresheet <span class="tp-sl">/</span> <span class="tp-en">Genesis</span></h2>
 <table class="tp-table" aria-labelledby="tp-b1">
-  <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Torah</th><th scope="col">Haftarah</th><th scope="col">Apostles</th></tr></thead>
+  <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Torah</th><th scope="col">Haftarah</th><th scope="col">Apostles</th><th scope="col" class="tp-c">Commentary</th></tr></thead>
   <tbody>
-    <tr id="beresheet"><th scope="row">Beresheet</th><td class="tp-m">In the beginning</td><td><a href="./?r=GEN.1.1-6.8">Genesis 1:1–6:8</a></td><td><a href="./?r=ISA.42.5-43.10">Isa. 42:5–43:10</a></td><td><a href="./?r=JHN.1.1-17">Jn. 1:1–⁠17</a>;<br><a href="./?r=ROM.1.18-32">Ro. 1:18–⁠32</a></td></tr>
-    <tr id="noach"><th scope="row">Noach</th><td class="tp-m">Noah</td><td><a href="./?r=GEN.6.9-11.32">6:9–11:32</a></td><td><a href="./?r=ISA.54.1-55.5">Isa. 54:1–55:5</a></td><td><a href="./?r=LUK.17.20-27">Lk. 17:20–⁠27</a>;<br><a href="./?r=2PE.3.1-14">2 Pet. 3:1–⁠14</a></td></tr>
-    <tr id="lechlecha"><th scope="row">Lech Lecha</th><td class="tp-m">Go forth</td><td><a href="./?r=GEN.12-17">12–⁠17</a></td><td><a href="./?r=ISA.40.27-41.16">Isa. 40:27–41:16</a></td><td><a href="./?r=ROM.4.1-12">Ro. 4:1–⁠12</a>;<br><a href="./?r=JHN.8.51-58">Jn. 8:51–⁠58</a></td></tr>
-    <tr id="vayera"><th scope="row">Vayera</th><td class="tp-m">He appeared</td><td><a href="./?r=GEN.18-22">18–⁠22</a></td><td><a href="./?r=2KI.4.1-37">2 Ki. 4:1–⁠37</a></td><td><a href="./?r=HEB.11.8-19">Heb. 11:8–⁠19</a></td></tr>
-    <tr id="chayeisarah"><th scope="row">Chayei Sarah</th><td class="tp-m">Sarah’s life</td><td><a href="./?r=GEN.23.1-25.18">23:1–25:18</a></td><td><a href="./?r=1KI.1.1-31">1 Ki. 1:1–⁠31</a></td><td><a href="./?r=GAL.4.21-31">Gal. 4:21–⁠31</a></td></tr>
-    <tr id="toldot"><th scope="row">Toldot</th><td class="tp-m">Generations</td><td><a href="./?r=GEN.25.19-28.9">25:19–28:9</a></td><td><a href="./?r=MAL.1.1-2.7">Mal. 1:1–2:7</a></td><td><a href="./?r=ROM.9.1-18">Ro. 9:1–⁠18</a></td></tr>
-    <tr id="vayetze"><th scope="row">Vayetze</th><td class="tp-m">He went out</td><td><a href="./?r=GEN.28.10-32.2">28:10–32:2[3]</a></td><td><a href="./?r=HOS.12.12-14.9">Hos. 12:12[13]–14:9[10]</a></td><td><a href="./?r=JHN.1.43-51">Jn. 1:43–⁠51</a></td></tr>
-    <tr id="vayishlach"><th scope="row">Vayishlach</th><td class="tp-m">He sent</td><td><a href="./?r=GEN.32.3-36.43">32:3[4]–36:43</a></td><td><a href="./?r=HOS.11.7-12.11">Hos. 11:7–12:11[12]</a></td><td><a href="./?r=MAT.2.13-23">Mt. 2:13–⁠23</a></td></tr>
-    <tr id="vayeshev"><th scope="row">Vayeshev</th><td class="tp-m">He settled</td><td><a href="./?r=GEN.37-40">37–⁠40</a></td><td><a href="./?r=AMO.2.6-3.8">Am. 2:6–3:8</a></td><td><a href="./?r=ACT.7.9-16">Acts 7:9–⁠16</a></td></tr>
-    <tr id="miketz"><th scope="row">Miketz</th><td class="tp-m">At the end</td><td><a href="./?r=GEN.41.1-44.17">41:1–44:17</a></td><td><a href="./?r=1KI.3.15-4.1">1 Ki. 3:15–4:1</a></td><td><a href="./?r=PHP.2.1-11">Phil. 2:1–⁠11</a></td></tr>
-    <tr id="vayigash"><th scope="row">Vayigash</th><td class="tp-m">He drew near</td><td><a href="./?r=GEN.44.18-47.27">44:18–47:27</a></td><td><a href="./?r=EZK.37.15-28">Eze. 37:15–⁠28</a></td><td><a href="./?r=ACT.3.11-26">Acts 3:11–⁠26</a></td></tr>
-    <tr id="vayechi"><th scope="row">Vayechi</th><td class="tp-m">He lived</td><td><a href="./?r=GEN.47.28-50.26">47:28–50:26</a></td><td><a href="./?r=1KI.2.1-12">1 Ki. 2:1–⁠12</a></td><td><a href="./?r=REV.7.1-8">Rev. 7:1–⁠8</a></td></tr>
+    <tr id="beresheet"><th scope="row">Beresheet</th><td class="tp-m">In the beginning</td><td><a href="./?r=GEN.1.1-6.8">Genesis 1:1–6:8</a></td><td><a href="./?r=ISA.42.5-43.10">Isa. 42:5–43:10</a></td><td><a href="./?r=JHN.1.1-17">Jn. 1:1–⁠17</a>;<br><a href="./?r=ROM.1.18-32">Ro. 1:18–⁠32</a></td><td class="tp-c"></td></tr>
+    <tr id="noach"><th scope="row">Noach</th><td class="tp-m">Noah</td><td><a href="./?r=GEN.6.9-11.32">6:9–11:32</a></td><td><a href="./?r=ISA.54.1-55.5">Isa. 54:1–55:5</a></td><td><a href="./?r=LUK.17.20-27">Lk. 17:20–⁠27</a>;<br><a href="./?r=2PE.3.1-14">2 Pet. 3:1–⁠14</a></td><td class="tp-c"></td></tr>
+    <tr id="lechlecha"><th scope="row">Lech Lecha</th><td class="tp-m">Go forth</td><td><a href="./?r=GEN.12-17">12–⁠17</a></td><td><a href="./?r=ISA.40.27-41.16">Isa. 40:27–41:16</a></td><td><a href="./?r=ROM.4.1-12">Ro. 4:1–⁠12</a>;<br><a href="./?r=JHN.8.51-58">Jn. 8:51–⁠58</a></td><td class="tp-c"></td></tr>
+    <tr id="vayera"><th scope="row">Vayera</th><td class="tp-m">He appeared</td><td><a href="./?r=GEN.18-22">18–⁠22</a></td><td><a href="./?r=2KI.4.1-37">2 Ki. 4:1–⁠37</a></td><td><a href="./?r=HEB.11.8-19">Heb. 11:8–⁠19</a></td><td class="tp-c"></td></tr>
+    <tr id="chayeisarah"><th scope="row">Chayei Sarah</th><td class="tp-m">Sarah’s life</td><td><a href="./?r=GEN.23.1-25.18">23:1–25:18</a></td><td><a href="./?r=1KI.1.1-31">1 Ki. 1:1–⁠31</a></td><td><a href="./?r=GAL.4.21-31">Gal. 4:21–⁠31</a></td><td class="tp-c"></td></tr>
+    <tr id="toldot"><th scope="row">Toldot</th><td class="tp-m">Generations</td><td><a href="./?r=GEN.25.19-28.9">25:19–28:9</a></td><td><a href="./?r=MAL.1.1-2.7">Mal. 1:1–2:7</a></td><td><a href="./?r=ROM.9.1-18">Ro. 9:1–⁠18</a></td><td class="tp-c"></td></tr>
+    <tr id="vayetze"><th scope="row">Vayetze</th><td class="tp-m">He went out</td><td><a href="./?r=GEN.28.10-32.2">28:10–32:2[3]</a></td><td><a href="./?r=HOS.12.12-14.9">Hos. 12:12[13]–14:9[10]</a></td><td><a href="./?r=JHN.1.43-51">Jn. 1:43–⁠51</a></td><td class="tp-c"></td></tr>
+    <tr id="vayishlach"><th scope="row">Vayishlach</th><td class="tp-m">He sent</td><td><a href="./?r=GEN.32.3-36.43">32:3[4]–36:43</a></td><td><a href="./?r=HOS.11.7-12.11">Hos. 11:7–12:11[12]</a></td><td><a href="./?r=MAT.2.13-23">Mt. 2:13–⁠23</a></td><td class="tp-c"></td></tr>
+    <tr id="vayeshev"><th scope="row">Vayeshev</th><td class="tp-m">He settled</td><td><a href="./?r=GEN.37-40">37–⁠40</a></td><td><a href="./?r=AMO.2.6-3.8">Am. 2:6–3:8</a></td><td><a href="./?r=ACT.7.9-16">Acts 7:9–⁠16</a></td><td class="tp-c"></td></tr>
+    <tr id="miketz"><th scope="row">Miketz</th><td class="tp-m">At the end</td><td><a href="./?r=GEN.41.1-44.17">41:1–44:17</a></td><td><a href="./?r=1KI.3.15-4.1">1 Ki. 3:15–4:1</a></td><td><a href="./?r=PHP.2.1-11">Phil. 2:1–⁠11</a></td><td class="tp-c"></td></tr>
+    <tr id="vayigash"><th scope="row">Vayigash</th><td class="tp-m">He drew near</td><td><a href="./?r=GEN.44.18-47.27">44:18–47:27</a></td><td><a href="./?r=EZK.37.15-28">Eze. 37:15–⁠28</a></td><td><a href="./?r=ACT.3.11-26">Acts 3:11–⁠26</a></td><td class="tp-c"></td></tr>
+    <tr id="vayechi"><th scope="row">Vayechi</th><td class="tp-m">He lived</td><td><a href="./?r=GEN.47.28-50.26">47:28–50:26</a></td><td><a href="./?r=1KI.2.1-12">1 Ki. 2:1–⁠12</a></td><td><a href="./?r=REV.7.1-8">Rev. 7:1–⁠8</a></td><td class="tp-c"></td></tr>
   </tbody>
 </table>
 </section>
@@ -149,19 +171,19 @@
 <section class="tp-book">
 <h2 class="tp-bh" id="tp-b2">Shmot <span class="tp-sl">/</span> <span class="tp-en">Exodus</span></h2>
 <table class="tp-table" aria-labelledby="tp-b2">
-  <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Torah</th><th scope="col">Haftarah</th><th scope="col">Apostles</th></tr></thead>
+  <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Torah</th><th scope="col">Haftarah</th><th scope="col">Apostles</th><th scope="col" class="tp-c">Commentary</th></tr></thead>
   <tbody>
-    <tr id="shmot"><th scope="row">Shmot</th><td class="tp-m">Names</td><td><a href="./?r=EXO.1.1-6.1">Exodus 1:1–6:1</a></td><td><a href="./?r=ISA.27.6-28.13_29.22-23">Isa. 27:6–28:13;<br>29:22–⁠23</a></td><td><a href="./?r=ACT.7.17-37">Acts 7:17–⁠37</a></td></tr>
-    <tr id="vaera"><th scope="row">Va’era</th><td class="tp-m">I appeared</td><td><a href="./?r=EXO.6.2-9.35">6:2–9:35</a></td><td><a href="./?r=EZK.28.25-29.21">Eze. 28:25–29:21</a></td><td><a href="./?r=REV.16.1-7">Rev. 16:1–⁠7</a></td></tr>
-    <tr id="bo"><th scope="row">Bo</th><td class="tp-m">Come</td><td><a href="./?r=EXO.10.1-13.16">10:1–13:16</a></td><td><a href="./?r=JER.46.13-28">Jer. 46:13–⁠28</a></td><td><a href="./?r=MAT.26.17-29">Mt. 26:17–⁠29</a></td></tr>
-    <tr id="beshalach"><th scope="row">Beshalach</th><td class="tp-m">When he sent</td><td><a href="./?r=EXO.13.17-17.16">13:17–17:16</a></td><td><a href="./?r=JDG.4.4-5.31">Judges 4:4–5:31</a></td><td><a href="./?r=REV.19.11-21">Rev. 19:11–⁠21</a></td></tr>
-    <tr id="yitro"><th scope="row">Yitro</th><td class="tp-m">Jethro</td><td><a href="./?r=EXO.18-20">18–⁠20</a></td><td><a href="./?r=ISA.6.1-7.6_9.6-7">Isa. 6:1–7:6;<br>9:6–⁠7[5–⁠6]</a></td><td><a href="./?r=MAT.5.13-20">Mt. 5:13–⁠20</a></td></tr>
-    <tr id="mishpatim"><th scope="row">Mishpatim</th><td class="tp-m">Judgments</td><td><a href="./?r=EXO.21-24">21–⁠24</a></td><td><a href="./?r=JER.34.8-22_33.25-26">Jer. 34:8–⁠22;<br>33:25–⁠26</a></td><td><a href="./?r=1TI.6">1 Tim. 6</a></td></tr>
-    <tr id="trumah"><th scope="row">Trumah</th><td class="tp-m">Heave offering</td><td><a href="./?r=EXO.25.1-27.19">25:1–27:19</a></td><td><a href="./?r=1KI.5.12-6.13">1 Ki. 5:12[26]–6:13</a></td><td><a href="./?r=HEB.8.1-6">Heb. 8:1–⁠6</a></td></tr>
-    <tr id="tetzaveh"><th scope="row">Tetzaveh</th><td class="tp-m">You shall command</td><td><a href="./?r=EXO.27.20-30.10">27:20–30:10</a></td><td><a href="./?r=EZK.43.10-27">Eze. 43:10–⁠27</a></td><td><a href="./?r=1PE.2.4-10">1 Pet. 2:4–⁠10</a></td></tr>
-    <tr id="kitisa"><th scope="row">Ki Tisa</th><td class="tp-m">When you count</td><td><a href="./?r=EXO.30.11-34.35">30:11–34:35</a></td><td><a href="./?r=1KI.18.1-39">1 Ki. 18:1–⁠39</a></td><td><a href="./?r=2CO.3">2 Cor. 3</a></td></tr>
-    <tr id="vayakhel" class="tp-dbl-a"><th scope="row">Vayak’hel</th><td class="tp-m">He assembled</td><td><a href="./?r=EXO.35.1-38.20">35:1–38:20</a></td><td><a href="./?r=1KI.7.40-50">1 Ki. 7:40–⁠50</a></td><td><a href="./?r=2CO.9">2 Cor. 9</a></td></tr>
-    <tr id="pekudei" class="tp-dbl-b"><th scope="row">Pekudei</th><td class="tp-m">Countings</td><td><a href="./?r=EXO.38.21-40.38">38:21–40:38</a></td><td><a href="./?r=1KI.7.51-8.21">1 Ki. 7:51–8:21</a></td><td><a href="./?r=EPH.2.13-22">Eph. 2:13–⁠22</a></td></tr>
+    <tr id="shmot"><th scope="row">Shmot</th><td class="tp-m">Names</td><td><a href="./?r=EXO.1.1-6.1">Exodus 1:1–6:1</a></td><td><a href="./?r=ISA.27.6-28.13_29.22-23">Isa. 27:6–28:13;<br>29:22–⁠23</a></td><td><a href="./?r=ACT.7.17-37">Acts 7:17–⁠37</a></td><td class="tp-c"></td></tr>
+    <tr id="vaera"><th scope="row">Va’era</th><td class="tp-m">I appeared</td><td><a href="./?r=EXO.6.2-9.35">6:2–9:35</a></td><td><a href="./?r=EZK.28.25-29.21">Eze. 28:25–29:21</a></td><td><a href="./?r=REV.16.1-7">Rev. 16:1–⁠7</a></td><td class="tp-c"></td></tr>
+    <tr id="bo"><th scope="row">Bo</th><td class="tp-m">Come</td><td><a href="./?r=EXO.10.1-13.16">10:1–13:16</a></td><td><a href="./?r=JER.46.13-28">Jer. 46:13–⁠28</a></td><td><a href="./?r=MAT.26.17-29">Mt. 26:17–⁠29</a></td><td class="tp-c"></td></tr>
+    <tr id="beshalach"><th scope="row">Beshalach</th><td class="tp-m">When he sent</td><td><a href="./?r=EXO.13.17-17.16">13:17–17:16</a></td><td><a href="./?r=JDG.4.4-5.31">Judges 4:4–5:31</a></td><td><a href="./?r=REV.19.11-21">Rev. 19:11–⁠21</a></td><td class="tp-c"></td></tr>
+    <tr id="yitro"><th scope="row">Yitro</th><td class="tp-m">Jethro</td><td><a href="./?r=EXO.18-20">18–⁠20</a></td><td><a href="./?r=ISA.6.1-7.6_9.6-7">Isa. 6:1–7:6;<br>9:6–⁠7[5–⁠6]</a></td><td><a href="./?r=MAT.5.13-20">Mt. 5:13–⁠20</a></td><td class="tp-c"></td></tr>
+    <tr id="mishpatim"><th scope="row">Mishpatim</th><td class="tp-m">Judgments</td><td><a href="./?r=EXO.21-24">21–⁠24</a></td><td><a href="./?r=JER.34.8-22_33.25-26">Jer. 34:8–⁠22;<br>33:25–⁠26</a></td><td><a href="./?r=1TI.6">1 Tim. 6</a></td><td class="tp-c"></td></tr>
+    <tr id="trumah"><th scope="row">Trumah</th><td class="tp-m">Heave offering</td><td><a href="./?r=EXO.25.1-27.19">25:1–27:19</a></td><td><a href="./?r=1KI.5.12-6.13">1 Ki. 5:12[26]–6:13</a></td><td><a href="./?r=HEB.8.1-6">Heb. 8:1–⁠6</a></td><td class="tp-c"></td></tr>
+    <tr id="tetzaveh"><th scope="row">Tetzaveh</th><td class="tp-m">You shall command</td><td><a href="./?r=EXO.27.20-30.10">27:20–30:10</a></td><td><a href="./?r=EZK.43.10-27">Eze. 43:10–⁠27</a></td><td><a href="./?r=1PE.2.4-10">1 Pet. 2:4–⁠10</a></td><td class="tp-c"></td></tr>
+    <tr id="kitisa"><th scope="row">Ki Tisa</th><td class="tp-m">When you count</td><td><a href="./?r=EXO.30.11-34.35">30:11–34:35</a></td><td><a href="./?r=1KI.18.1-39">1 Ki. 18:1–⁠39</a></td><td><a href="./?r=2CO.3">2 Cor. 3</a></td><td class="tp-c"></td></tr>
+    <tr id="vayakhel" class="tp-dbl-a"><th scope="row">Vayak’hel</th><td class="tp-m">He assembled</td><td><a href="./?r=EXO.35.1-38.20">35:1–38:20</a></td><td><a href="./?r=1KI.7.40-50">1 Ki. 7:40–⁠50</a></td><td><a href="./?r=2CO.9">2 Cor. 9</a></td><td class="tp-c"></td></tr>
+    <tr id="pekudei" class="tp-dbl-b"><th scope="row">Pekudei</th><td class="tp-m">Countings</td><td><a href="./?r=EXO.38.21-40.38">38:21–40:38</a></td><td><a href="./?r=1KI.7.51-8.21">1 Ki. 7:51–8:21</a></td><td><a href="./?r=EPH.2.13-22">Eph. 2:13–⁠22</a></td><td class="tp-c"></td></tr>
   </tbody>
 </table>
 </section>
@@ -169,18 +191,18 @@
 <section class="tp-book">
 <h2 class="tp-bh" id="tp-b3">Vayikra <span class="tp-sl">/</span> <span class="tp-en">Leviticus</span></h2>
 <table class="tp-table" aria-labelledby="tp-b3">
-  <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Torah</th><th scope="col">Haftarah</th><th scope="col">Apostles</th></tr></thead>
+  <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Torah</th><th scope="col">Haftarah</th><th scope="col">Apostles</th><th scope="col" class="tp-c">Commentary</th></tr></thead>
   <tbody>
-    <tr id="vayikra"><th scope="row">Vayikra</th><td class="tp-m">He called</td><td><a href="./?r=LEV.1-6.7">Leviticus 1–6:7[5:26]</a></td><td><a href="./?r=ISA.43.21-44.23">Isa. 43:21–44:23</a></td><td><a href="./?r=HEB.13.10-16">Heb. 13:10–⁠16</a></td></tr>
-    <tr id="tzav"><th scope="row">Tzav</th><td class="tp-m">Command</td><td><a href="./?r=LEV.6.8-8.36">6:8[1]–8:36</a></td><td><a href="./?r=JER.7.21-8.3_9.23-24">Jer. 7:21–8:3;<br>9:23–⁠24[22–⁠23]</a></td><td><a href="./?r=1JN.1.5-2.2">1 Jn. 1:5–2:2</a></td></tr>
-    <tr id="shmini"><th scope="row">Shmini</th><td class="tp-m">Eighth</td><td><a href="./?r=LEV.9-11">9–⁠11</a></td><td><a href="./?r=2SA.6.1-7.17">2 Sam. 6:1–7:17</a></td><td><a href="./?r=ACT.5.1-11">Acts 5:1–⁠11</a></td></tr>
-    <tr id="tazria" class="tp-dbl-a"><th scope="row">Tazria</th><td class="tp-m">She will conceive</td><td><a href="./?r=LEV.12-13">12–⁠13</a></td><td><a href="./?r=2KI.4.42-5.19">2 Ki. 4:42–5:19</a></td><td><a href="./?r=LUK.2.22-40">Lk. 2:22–⁠40</a></td></tr>
-    <tr id="metzora" class="tp-dbl-b"><th scope="row">Metzora</th><td class="tp-m">Leper</td><td><a href="./?r=LEV.14-15">14–⁠15</a></td><td><a href="./?r=2KI.7.3-20">2 Ki. 7:3–⁠20</a></td><td><a href="./?r=MRK.5.24-34">Mk. 5:24–⁠34</a></td></tr>
-    <tr id="achareimot" class="tp-dbl-a"><th scope="row">Acharei Mot</th><td class="tp-m">After the death</td><td><a href="./?r=LEV.16-18">16–⁠18</a></td><td><a href="./?r=AMO.9.7-15">Amos 9:7–⁠15</a></td><td><a href="./?r=HEB.7.22-28">Heb. 7:22–⁠28</a></td></tr>
-    <tr id="kedoshim" class="tp-dbl-b"><th scope="row">Kedoshim</th><td class="tp-m">Holy</td><td><a href="./?r=LEV.19-20">19–⁠20</a></td><td><a href="./?r=EZK.22.1-16">Eze. 22:1–⁠16</a></td><td><a href="./?r=ACT.15.12-21">Acts 15:12–⁠21</a></td></tr>
-    <tr id="emor"><th scope="row">Emor</th><td class="tp-m">Speak</td><td><a href="./?r=LEV.21-24">21–⁠24</a></td><td><a href="./?r=EZK.44.15-31">Eze. 44:15–⁠31</a></td><td><a href="./?r=COL.2.16-3.4">Col. 2:16–3:4</a></td></tr>
-    <tr id="behar" class="tp-dbl-a"><th scope="row">Behar</th><td class="tp-m">On the mountain</td><td><a href="./?r=LEV.25.1-26.2">25:1–26:2</a></td><td><a href="./?r=JER.32.6-27">Jer. 32:6–⁠27</a></td><td><a href="./?r=LUK.4.14-30">Lk. 4:14–⁠30</a></td></tr>
-    <tr id="bechukotai" class="tp-dbl-b"><th scope="row">Bechukotai</th><td class="tp-m">In my statutes</td><td><a href="./?r=LEV.26.3-27.34">26:3–27:34</a></td><td><a href="./?r=JER.16.19-17.14">Jer. 16:19–17:14</a></td><td><a href="./?r=JHN.14.15-27">Jn. 14:15–⁠27</a></td></tr>
+    <tr id="vayikra"><th scope="row">Vayikra</th><td class="tp-m">He called</td><td><a href="./?r=LEV.1-6.7">Leviticus 1–6:7[5:26]</a></td><td><a href="./?r=ISA.43.21-44.23">Isa. 43:21–44:23</a></td><td><a href="./?r=HEB.13.10-16">Heb. 13:10–⁠16</a></td><td class="tp-c"></td></tr>
+    <tr id="tzav"><th scope="row">Tzav</th><td class="tp-m">Command</td><td><a href="./?r=LEV.6.8-8.36">6:8[1]–8:36</a></td><td><a href="./?r=JER.7.21-8.3_9.23-24">Jer. 7:21–8:3;<br>9:23–⁠24[22–⁠23]</a></td><td><a href="./?r=1JN.1.5-2.2">1 Jn. 1:5–2:2</a></td><td class="tp-c"></td></tr>
+    <tr id="shmini"><th scope="row">Shmini</th><td class="tp-m">Eighth</td><td><a href="./?r=LEV.9-11">9–⁠11</a></td><td><a href="./?r=2SA.6.1-7.17">2 Sam. 6:1–7:17</a></td><td><a href="./?r=ACT.5.1-11">Acts 5:1–⁠11</a></td><td class="tp-c"></td></tr>
+    <tr id="tazria" class="tp-dbl-a"><th scope="row">Tazria</th><td class="tp-m">She will conceive</td><td><a href="./?r=LEV.12-13">12–⁠13</a></td><td><a href="./?r=2KI.4.42-5.19">2 Ki. 4:42–5:19</a></td><td><a href="./?r=LUK.2.22-40">Lk. 2:22–⁠40</a></td><td class="tp-c"></td></tr>
+    <tr id="metzora" class="tp-dbl-b"><th scope="row">Metzora</th><td class="tp-m">Leper</td><td><a href="./?r=LEV.14-15">14–⁠15</a></td><td><a href="./?r=2KI.7.3-20">2 Ki. 7:3–⁠20</a></td><td><a href="./?r=MRK.5.24-34">Mk. 5:24–⁠34</a></td><td class="tp-c"></td></tr>
+    <tr id="achareimot" class="tp-dbl-a"><th scope="row">Acharei Mot</th><td class="tp-m">After the death</td><td><a href="./?r=LEV.16-18">16–⁠18</a></td><td><a href="./?r=AMO.9.7-15">Amos 9:7–⁠15</a></td><td><a href="./?r=HEB.7.22-28">Heb. 7:22–⁠28</a></td><td class="tp-c"></td></tr>
+    <tr id="kedoshim" class="tp-dbl-b"><th scope="row">Kedoshim</th><td class="tp-m">Holy</td><td><a href="./?r=LEV.19-20">19–⁠20</a></td><td><a href="./?r=EZK.22.1-16">Eze. 22:1–⁠16</a></td><td><a href="./?r=ACT.15.12-21">Acts 15:12–⁠21</a></td><td class="tp-c"></td></tr>
+    <tr id="emor"><th scope="row">Emor</th><td class="tp-m">Speak</td><td><a href="./?r=LEV.21-24">21–⁠24</a></td><td><a href="./?r=EZK.44.15-31">Eze. 44:15–⁠31</a></td><td><a href="./?r=COL.2.16-3.4">Col. 2:16–3:4</a></td><td class="tp-c"></td></tr>
+    <tr id="behar" class="tp-dbl-a"><th scope="row">Behar</th><td class="tp-m">On the mountain</td><td><a href="./?r=LEV.25.1-26.2">25:1–26:2</a></td><td><a href="./?r=JER.32.6-27">Jer. 32:6–⁠27</a></td><td><a href="./?r=LUK.4.14-30">Lk. 4:14–⁠30</a></td><td class="tp-c"></td></tr>
+    <tr id="bechukotai" class="tp-dbl-b"><th scope="row">Bechukotai</th><td class="tp-m">In my statutes</td><td><a href="./?r=LEV.26.3-27.34">26:3–27:34</a></td><td><a href="./?r=JER.16.19-17.14">Jer. 16:19–17:14</a></td><td><a href="./?r=JHN.14.15-27">Jn. 14:15–⁠27</a></td><td class="tp-c"></td></tr>
   </tbody>
 </table>
 </section>
@@ -188,18 +210,18 @@
 <section class="tp-book">
 <h2 class="tp-bh" id="tp-b4">Bamidbar <span class="tp-sl">/</span> <span class="tp-en">Numbers</span></h2>
 <table class="tp-table" aria-labelledby="tp-b4">
-  <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Torah</th><th scope="col">Haftarah</th><th scope="col">Apostles</th></tr></thead>
+  <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Torah</th><th scope="col">Haftarah</th><th scope="col">Apostles</th><th scope="col" class="tp-c">Commentary</th></tr></thead>
   <tbody>
-    <tr id="bamidbar"><th scope="row">Bamidbar</th><td class="tp-m">In the wilderness</td><td><a href="./?r=NUM.1.1-4.20">Numbers 1:1–4:20</a></td><td><a href="./?r=HOS.1.10-2.20">Hos. 1:10–2:20[2:1–⁠22]</a></td><td><a href="./?r=1CO.12.12-27">1 Cor. 12:12–⁠27</a></td></tr>
-    <tr id="nasso"><th scope="row">Nasso</th><td class="tp-m">Take up</td><td><a href="./?r=NUM.4.21-7.89">4:21–7:89</a></td><td><a href="./?r=JDG.13.2-25">Judges 13:2–⁠25</a></td><td><a href="./?r=ACT.21.17-26_24.14-18">Acts 21:17–⁠26;<br>24:14–⁠18</a></td></tr>
-    <tr id="behaalotcha"><th scope="row">Beha’alotcha</th><td class="tp-m">When you set up</td><td><a href="./?r=NUM.8-12">8–⁠12</a></td><td><a href="./?r=ZEC.2.10-4.7">Zec. 2:10[14]–4:7</a></td><td><a href="./?r=EPH.5.8-20">Eph. 5:8–⁠20</a></td></tr>
-    <tr id="shlach"><th scope="row">Shlach</th><td class="tp-m">Send</td><td><a href="./?r=NUM.13-15">13–⁠15</a></td><td><a href="./?r=JOS.2.1-24">Jos. 2:1–⁠24</a></td><td><a href="./?r=HEB.3.7-4.13">Heb. 3:7–4:13</a></td></tr>
-    <tr id="korach"><th scope="row">Korach</th><td class="tp-m">Korah</td><td><a href="./?r=NUM.16-18">16–⁠18</a></td><td><a href="./?r=1SA.11.14-12.22">1 Sam. 11:14–12:22</a></td><td><a href="./?r=1TH.5.12-22">1 Thess. 5:12–⁠22</a>;<br><a href="./?r=JUD.1">Judah (Jude) 1</a></td></tr>
-    <tr id="chukat" class="tp-dbl-a"><th scope="row">Chukat</th><td class="tp-m">Statute</td><td><a href="./?r=NUM.19.1-22.1">19:1–22:1</a></td><td><a href="./?r=JDG.11.1-33">Judges 11:1–⁠33</a></td><td><a href="./?r=JHN.3.1-18">Jn. 3:1–⁠18</a></td></tr>
-    <tr id="balak" class="tp-dbl-b"><th scope="row">Balak</th><td class="tp-m">Balak</td><td><a href="./?r=NUM.22.2-25.9">22:2–25:9</a></td><td><a href="./?r=MIC.5.7-6.8">Micah 5:7[6]–6:8</a></td><td><a href="./?r=2PE.2">2 Pet. 2</a></td></tr>
-    <tr id="pinchas"><th scope="row">Pinchas</th><td class="tp-m">Phinehas</td><td><a href="./?r=NUM.25.10-29.40">25:10–29:40[30:1]</a></td><td><a href="./?r=1KI.18.46-19.21">1 Ki. 18:46–19:21</a></td><td><a href="./?r=1CO.6.9-20">1 Cor. 6:9–⁠20</a></td></tr>
-    <tr id="mattot" class="tp-dbl-a"><th scope="row">Mattot</th><td class="tp-m">Tribes</td><td><a href="./?r=NUM.30.1-32.42">30:1[2]–32:42</a></td><td><a href="./?r=JER.1.1-2.3">Jer. 1:1–2:3</a></td><td><a href="./?r=MAT.5.33-37">Mt. 5:33–⁠37</a></td></tr>
-    <tr id="massei" class="tp-dbl-b"><th scope="row">Massei</th><td class="tp-m">Journeys</td><td><a href="./?r=NUM.33-36">33–⁠36</a></td><td><a href="./?r=JER.2.4-28_3.4">Jer. 2:4–⁠28;<br>3:4</a></td><td><a href="./?r=JAS.4.1-12">Jas. 4:1–⁠12</a></td></tr>
+    <tr id="bamidbar"><th scope="row">Bamidbar</th><td class="tp-m">In the wilderness</td><td><a href="./?r=NUM.1.1-4.20">Numbers 1:1–4:20</a></td><td><a href="./?r=HOS.1.10-2.20">Hos. 1:10–2:20[2:1–⁠22]</a></td><td><a href="./?r=1CO.12.12-27">1 Cor. 12:12–⁠27</a></td><td class="tp-c"></td></tr>
+    <tr id="nasso"><th scope="row">Nasso</th><td class="tp-m">Take up</td><td><a href="./?r=NUM.4.21-7.89">4:21–7:89</a></td><td><a href="./?r=JDG.13.2-25">Judges 13:2–⁠25</a></td><td><a href="./?r=ACT.21.17-26_24.14-18">Acts 21:17–⁠26;<br>24:14–⁠18</a></td><td class="tp-c"></td></tr>
+    <tr id="behaalotcha"><th scope="row">Beha’alotcha</th><td class="tp-m">When you set up</td><td><a href="./?r=NUM.8-12">8–⁠12</a></td><td><a href="./?r=ZEC.2.10-4.7">Zec. 2:10[14]–4:7</a></td><td><a href="./?r=EPH.5.8-20">Eph. 5:8–⁠20</a></td><td class="tp-c"></td></tr>
+    <tr id="shlach"><th scope="row">Shlach</th><td class="tp-m">Send</td><td><a href="./?r=NUM.13-15">13–⁠15</a></td><td><a href="./?r=JOS.2.1-24">Jos. 2:1–⁠24</a></td><td><a href="./?r=HEB.3.7-4.13">Heb. 3:7–4:13</a></td><td class="tp-c"></td></tr>
+    <tr id="korach"><th scope="row">Korach</th><td class="tp-m">Korah</td><td><a href="./?r=NUM.16-18">16–⁠18</a></td><td><a href="./?r=1SA.11.14-12.22">1 Sam. 11:14–12:22</a></td><td><a href="./?r=1TH.5.12-22">1 Thess. 5:12–⁠22</a>;<br><a href="./?r=JUD.1">Judah (Jude) 1</a></td><td class="tp-c"></td></tr>
+    <tr id="chukat" class="tp-dbl-a"><th scope="row">Chukat</th><td class="tp-m">Statute</td><td><a href="./?r=NUM.19.1-22.1">19:1–22:1</a></td><td><a href="./?r=JDG.11.1-33">Judges 11:1–⁠33</a></td><td><a href="./?r=JHN.3.1-18">Jn. 3:1–⁠18</a></td><td class="tp-c"></td></tr>
+    <tr id="balak" class="tp-dbl-b"><th scope="row">Balak</th><td class="tp-m">Balak</td><td><a href="./?r=NUM.22.2-25.9">22:2–25:9</a></td><td><a href="./?r=MIC.5.7-6.8">Micah 5:7[6]–6:8</a></td><td><a href="./?r=2PE.2">2 Pet. 2</a></td><td class="tp-c"></td></tr>
+    <tr id="pinchas"><th scope="row">Pinchas</th><td class="tp-m">Phinehas</td><td><a href="./?r=NUM.25.10-29.40">25:10–29:40[30:1]</a></td><td><a href="./?r=1KI.18.46-19.21">1 Ki. 18:46–19:21</a></td><td><a href="./?r=1CO.6.9-20">1 Cor. 6:9–⁠20</a></td><td class="tp-c"></td></tr>
+    <tr id="mattot" class="tp-dbl-a"><th scope="row">Mattot</th><td class="tp-m">Tribes</td><td><a href="./?r=NUM.30.1-32.42">30:1[2]–32:42</a></td><td><a href="./?r=JER.1.1-2.3">Jer. 1:1–2:3</a></td><td><a href="./?r=MAT.5.33-37">Mt. 5:33–⁠37</a></td><td class="tp-c"></td></tr>
+    <tr id="massei" class="tp-dbl-b"><th scope="row">Massei</th><td class="tp-m">Journeys</td><td><a href="./?r=NUM.33-36">33–⁠36</a></td><td><a href="./?r=JER.2.4-28_3.4">Jer. 2:4–⁠28;<br>3:4</a></td><td><a href="./?r=JAS.4.1-12">Jas. 4:1–⁠12</a></td><td class="tp-c"></td></tr>
   </tbody>
 </table>
 </section>
@@ -207,19 +229,19 @@
 <section class="tp-book">
 <h2 class="tp-bh" id="tp-b5">Dvarim <span class="tp-sl">/</span> <span class="tp-en">Deuteronomy</span></h2>
 <table class="tp-table" aria-labelledby="tp-b5">
-  <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Torah</th><th scope="col">Haftarah</th><th scope="col">Apostles</th></tr></thead>
+  <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Torah</th><th scope="col">Haftarah</th><th scope="col">Apostles</th><th scope="col" class="tp-c">Commentary</th></tr></thead>
   <tbody>
-    <tr id="dvarim"><th scope="row">Dvarim</th><td class="tp-m">Words</td><td><a href="./?r=DEU.1.1-3.22">Deuteronomy 1:1–3:22</a></td><td><a href="./?r=ISA.1.1-27">Isa. 1:1–⁠27</a></td><td><a href="./?r=MAT.3.1-12">Mt. 3:1–⁠12</a></td></tr>
-    <tr id="vaetchanan"><th scope="row">Va’etchanan</th><td class="tp-m">I pleaded</td><td><a href="./?r=DEU.3.23-7.11">3:23–7:11</a></td><td><a href="./?r=ISA.40.1-26">Isa. 40:1–⁠26</a></td><td><a href="./?r=MAT.4.1-11">Mt. 4:1–⁠11</a></td></tr>
-    <tr id="ekev"><th scope="row">Ekev</th><td class="tp-m">Consequence</td><td><a href="./?r=DEU.7.12-11.25">7:12–11:25</a></td><td><a href="./?r=ISA.49.14-51.3">Isa. 49:14–51:3</a></td><td><a href="./?r=JAS.5.7-11">Jas. 5:7–⁠11</a></td></tr>
-    <tr id="reeh"><th scope="row">Re’eh</th><td class="tp-m">See</td><td><a href="./?r=DEU.11.26-16.17">11:26–16:17</a></td><td><a href="./?r=ISA.54.11-55.5">Isa. 54:11–55:5</a></td><td><a href="./?r=REV.21.9-27">Rev. 21:9–⁠27</a></td></tr>
-    <tr id="shoftim"><th scope="row">Shoftim</th><td class="tp-m">Judges</td><td><a href="./?r=DEU.16.18-21.9">16:18–21:9</a></td><td><a href="./?r=ISA.51.12-52.12">Isa. 51:12–52:12</a></td><td><a href="./?r=1PE.1.3-13">1 Pet. 1:3–⁠13</a></td></tr>
-    <tr id="kitetze"><th scope="row">Ki Tetze</th><td class="tp-m">When you go out</td><td><a href="./?r=DEU.21.10-25.19">21:10–25:19</a></td><td><a href="./?r=ISA.54.1-10">Isa. 54:1–⁠10</a></td><td><a href="./?r=ROM.8.18-30">Ro. 8:18–⁠30</a>;<br><a href="./?r=LUK.20.27-38">Lk. 20:27–⁠38</a></td></tr>
-    <tr id="kitavo"><th scope="row">Ki Tavo</th><td class="tp-m">When you come in</td><td><a href="./?r=DEU.26.1-29.9">26:1–29:9[8]</a></td><td><a href="./?r=ISA.60.1-22">Isa. 60:1–⁠22</a></td><td><a href="./?r=ROM.8.31-39">Ro. 8:31–⁠39</a>;<br><a href="./?r=ROM.11.1-15">Ro. 11:1–⁠15</a></td></tr>
-    <tr id="nitzavim" class="tp-dbl-a"><th scope="row">Nitzavim</th><td class="tp-m">Standing</td><td><a href="./?r=DEU.29.10-30.20">29:10[9]–30:20</a></td><td><a href="./?r=ISA.61.10-63.9">Isa. 61:10–63:9</a></td><td><a href="./?r=ROM.9.30-10.13">Ro. 9:30–10:13</a></td></tr>
-    <tr id="vayelech" class="tp-dbl-b"><th scope="row">Vayelech</th><td class="tp-m">He went</td><td><a href="./?r=DEU.31">31</a></td><td><a href="./?r=HOS.14.1-9">Hos. 14:1–⁠9[2–⁠10]</a>;<br><a href="./?r=MIC.7.18-20">Micah 7:18–⁠20</a>;<br><a href="./?r=JOL.2.15-27">Joel 2:15–⁠27</a></td><td><a href="./?r=LUK.12.35-44">Lk. 12:35–⁠44</a></td></tr>
-    <tr id="haazinu"><th scope="row">Ha’azinu</th><td class="tp-m">Listen</td><td><a href="./?r=DEU.32">32</a></td><td><a href="./?r=2SA.22.1-51">2 Sam. 22:1–⁠51</a></td><td><a href="./?r=REV.15.1-4">Rev. 15:1–⁠4</a></td></tr>
-    <tr id="vezothabracha"><th scope="row">Vezot Habracha</th><td class="tp-m">This is the blessing</td><td><a href="./?r=DEU.33-34">33–⁠34</a></td><td><a href="./?r=JOS.1.1-18">Jos. 1:1–⁠18</a></td><td><a href="./?r=LUK.24.44-53">Lk. 24:44–⁠53</a></td></tr>
+    <tr id="dvarim"><th scope="row">Dvarim</th><td class="tp-m">Words</td><td><a href="./?r=DEU.1.1-3.22">Deuteronomy 1:1–3:22</a></td><td><a href="./?r=ISA.1.1-27">Isa. 1:1–⁠27</a></td><td><a href="./?r=MAT.3.1-12">Mt. 3:1–⁠12</a></td><td class="tp-c"></td></tr>
+    <tr id="vaetchanan"><th scope="row">Va’etchanan</th><td class="tp-m">I pleaded</td><td><a href="./?r=DEU.3.23-7.11">3:23–7:11</a></td><td><a href="./?r=ISA.40.1-26">Isa. 40:1–⁠26</a></td><td><a href="./?r=MAT.4.1-11">Mt. 4:1–⁠11</a></td><td class="tp-c"></td></tr>
+    <tr id="ekev"><th scope="row">Ekev</th><td class="tp-m">Consequence</td><td><a href="./?r=DEU.7.12-11.25">7:12–11:25</a></td><td><a href="./?r=ISA.49.14-51.3">Isa. 49:14–51:3</a></td><td><a href="./?r=JAS.5.7-11">Jas. 5:7–⁠11</a></td><td class="tp-c"></td></tr>
+    <tr id="reeh"><th scope="row">Re’eh</th><td class="tp-m">See</td><td><a href="./?r=DEU.11.26-16.17">11:26–16:17</a></td><td><a href="./?r=ISA.54.11-55.5">Isa. 54:11–55:5</a></td><td><a href="./?r=REV.21.9-27">Rev. 21:9–⁠27</a></td><td class="tp-c"></td></tr>
+    <tr id="shoftim"><th scope="row">Shoftim</th><td class="tp-m">Judges</td><td><a href="./?r=DEU.16.18-21.9">16:18–21:9</a></td><td><a href="./?r=ISA.51.12-52.12">Isa. 51:12–52:12</a></td><td><a href="./?r=1PE.1.3-13">1 Pet. 1:3–⁠13</a></td><td class="tp-c"></td></tr>
+    <tr id="kitetze"><th scope="row">Ki Tetze</th><td class="tp-m">When you go out</td><td><a href="./?r=DEU.21.10-25.19">21:10–25:19</a></td><td><a href="./?r=ISA.54.1-10">Isa. 54:1–⁠10</a></td><td><a href="./?r=ROM.8.18-30">Ro. 8:18–⁠30</a>;<br><a href="./?r=LUK.20.27-38">Lk. 20:27–⁠38</a></td><td class="tp-c"></td></tr>
+    <tr id="kitavo"><th scope="row">Ki Tavo</th><td class="tp-m">When you come in</td><td><a href="./?r=DEU.26.1-29.9">26:1–29:9[8]</a></td><td><a href="./?r=ISA.60.1-22">Isa. 60:1–⁠22</a></td><td><a href="./?r=ROM.8.31-39">Ro. 8:31–⁠39</a>;<br><a href="./?r=ROM.11.1-15">Ro. 11:1–⁠15</a></td><td class="tp-c"></td></tr>
+    <tr id="nitzavim" class="tp-dbl-a"><th scope="row">Nitzavim</th><td class="tp-m">Standing</td><td><a href="./?r=DEU.29.10-30.20">29:10[9]–30:20</a></td><td><a href="./?r=ISA.61.10-63.9">Isa. 61:10–63:9</a></td><td><a href="./?r=ROM.9.30-10.13">Ro. 9:30–10:13</a></td><td class="tp-c"></td></tr>
+    <tr id="vayelech" class="tp-dbl-b"><th scope="row">Vayelech</th><td class="tp-m">He went</td><td><a href="./?r=DEU.31">31</a></td><td><a href="./?r=HOS.14.1-9">Hos. 14:1–⁠9[2–⁠10]</a>;<br><a href="./?r=MIC.7.18-20">Micah 7:18–⁠20</a>;<br><a href="./?r=JOL.2.15-27">Joel 2:15–⁠27</a></td><td><a href="./?r=LUK.12.35-44">Lk. 12:35–⁠44</a></td><td class="tp-c"></td></tr>
+    <tr id="haazinu"><th scope="row">Ha’azinu</th><td class="tp-m">Listen</td><td><a href="./?r=DEU.32">32</a></td><td><a href="./?r=2SA.22.1-51">2 Sam. 22:1–⁠51</a></td><td><a href="./?r=REV.15.1-4">Rev. 15:1–⁠4</a></td><td class="tp-c"></td></tr>
+    <tr id="vezothabracha"><th scope="row">Vezot Habracha</th><td class="tp-m">This is the blessing</td><td><a href="./?r=DEU.33-34">33–⁠34</a></td><td><a href="./?r=JOS.1.1-18">Jos. 1:1–⁠18</a></td><td><a href="./?r=LUK.24.44-53">Lk. 24:44–⁠53</a></td><td class="tp-c"></td></tr>
   </tbody>
 </table>
 </section>
@@ -239,6 +261,19 @@
     </div>
   </div>
 </section>
+
+<!-- The commentary itself, in print -->
+<section class="tp-ad">
+  <div class="tp-in">
+    <div>
+      <p class="tp-k">Torah commentary · Lars Enarson</p>
+      <h2 class="tp-t">Messiah in the <em>Torah</em></h2>
+      <p class="tp-p">1,300 pages of commentary on every weekly portion and the five feasts, in two hardcover volumes, written over twelve years with one goal: discipleship to Jesus.</p>
+      <a class="tp-btn" href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener">Get the two-volume set</a>
+    </div>
+    <a class="tp-book-img" href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener" tabindex="-1" aria-hidden="true"><picture><source srcset="assets/img/messiah-in-the-torah.webp" type="image/webp"><img src="assets/img/messiah-in-the-torah.png" width="760" height="1051" loading="lazy" decoding="async" alt=""></picture></a>
+  </div>
+</section>
 </main>
 
 <footer class="tp-foot">Daily Bread Online · Published by <a href="https://arielmedia.shop" rel="noopener">Ariel Media</a> · <a href="guide.html">Guide</a> · <a href="contact.html">Contact</a></footer>
@@ -246,6 +281,6 @@
 <script>document.documentElement.style.setProperty('--tb-off', '0px');   /* the top bar scrolls away with the page */</script>
 <script src="assets/i18n.js?v=5208cec1" defer></script>
 <script src="assets/account.js?v=b8406115"></script>
-<script src="assets/portions.js?v=768208c8"></script>
+<script src="assets/portions.js?v=c84f596f"></script>
 </body>
 </html>

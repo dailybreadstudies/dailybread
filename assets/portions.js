@@ -2,7 +2,7 @@
  *
  * The table itself is in the page. This marks the row of the day's portion (both rows of a double portion such as
  * "Chukat–Balak"; none in a feast week such as Pesach), brings it into view, and shows the week's commentary by
- * Lars Enarson at the foot when there is one. Without ?d= it uses today.
+ * Lars Enarson at the foot when there is one, and gives every portion with a commentary its icon in the last column. Without ?d= it uses today.
  */
 (function () {
   'use strict';
@@ -22,6 +22,19 @@
     }).filter(Boolean);
   }
 
+  // The last column: an icon for every portion that has an article (new entries in data/commentary.json appear by themselves)
+  var BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M6.5 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.5H7.5A2 2 0 0 1 5.5 18.5V4.5a1 1 0 0 1 1-1z"/><path d="M5.5 18.5a2 2 0 0 1 2-2H18"/><path d="M9 7.5h5.5M9 10.5h5.5"/></svg>';
+  var commentary = getJSON('data/commentary.json');
+  commentary.then(function (all) {
+    Object.keys(all.portions || {}).forEach(function (n) {
+      rowsOf(n).forEach(function (tr) {
+        var label = 'Lars Enarson’s commentary on ' + esc(n) + ': ' + esc(all.portions[n].title);
+        tr.querySelector('td.tp-c').innerHTML = '<a href="read.html?p=' + tr.id + '" title="' + label + '" aria-label="' + label + '">' + BOOK + '</a>';
+      });
+    });
+  }).catch(function () { /* no icons */ });
+
   getJSON('data/days/' + date + '.json').then(function (day) {
     var name = day.parsha && day.parsha.name;
     if (!name) return;
@@ -31,7 +44,7 @@
     var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
     if (rows.length && !(nav && nav.type === 'back_forward')) rows[0].scrollIntoView({ block: 'center' });
 
-    return getJSON('data/commentary.json').then(function (all) {
+    return commentary.then(function (all) {
       var c = (all.portions || {})[name];
       if (!c) return;
       var href = 'read.html?d=' + date + '&a=weekly';

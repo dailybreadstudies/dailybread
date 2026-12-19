@@ -28,7 +28,8 @@ GitHub Pages publishes in a minute or two. Always `git pull` first — other ses
 - `torah-portions.html?d=DATE` — **Torah Portions** (Dec 2026): the journal's table of all 54 portions (meaning, Torah, standard Haftarah, suggested
   Apostles; dotted bracket = may be read together), written straight in the page from the 5787 journal pp. 11–14; every passage opens in the Bible reader as only that selection, on one page with its range as the title (the whole Torah portion too: `./?r=GEN.44.18-47.27`, `GEN.12-17`; `./?r=ISA.42.5-43.10`, parts joined by `_`: `ISA.27.6-28.13_29.22-23`; `parseSelection`/`renderSelection` in reader.js; English numbering). Not in the menu: opened from the
   portion's name on Today (dotted underline, Classic only). assets/portions.js marks that day's row (both rows of a double portion, none in a
-  feast week) and shows that week's commentary teaser at the foot when data/commentary.json has one.
+  feast week), shows that week's commentary teaser at the foot when data/commentary.json has one, and puts a book icon in the last column
+  for every portion in commentary.json (→ `read.html?p=vayigash`, the article by portion name, without a date). Then an ad for the two-volume set.
 - `maps-test.html` — copy of index for trying map changes (keep its settings panel and blessings in step with index).
 - Shared top bar on all pages: John's SVG wordmark (assets/img/logo-dark.svg, inlined in each page, fill = theme heading colour, 15px tall; on phones the logo is centred with the menu below it) + TODAY · PROGRESS · LISTEN · LEARN · ABOUT · KIDS (+ GIVE; right end reserved for future sign-in). The menu is written into
   every Classic page by `python3 tools/set_menu.py` (edit MENU there). On phones it takes two rows (TODAY PROGRESS LISTEN LEARN /
