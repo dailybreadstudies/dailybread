@@ -456,7 +456,7 @@ on a dark device): change both. Not on Kids (make_kids_pages.py drops it). A new
 To open it to everyone, see the note at the top of pastel.js. 
 **Pastel pictures (19 Dec 2026):** six of John's painted pictures replace the line drawings in Pastel: blessings (lamp), torah (scroll), prophets (shofar),
 writings (harp), apostles (boat), commentary (menorah). All in pastel.css as backgrounds of `.sec-ic` (a little larger: 150 × 124), files in
-`assets/img/pastel/` (the lamp has a `-dark` copy with a fainter glow). Still to come: today, history, journal: run `tools/pastel-art/prepare.py`, then add the name to the rules (raise `?v=` when replacing a picture).
+`assets/img/pastel/` (the lamp has a `-dark` copy with a fainter glow). Behind each of the nine lies a pale ink blot (`.sec-ic::before`, shapes `blot-*.svg` from `tools/pastel-art/blots.py`, colours `--p-blot`, `--p-blot2`; John wants them subtle). Still to come: today, history, journal: run `tools/pastel-art/prepare.py`, then add the name to the rules (raise `?v=` when replacing a picture).
 
 ## Ideas discussed, not built yet
 - **Sign-in, progress sync and the Ariel Media email list: full plan agreed in `docs/SIGN-IN-PLAN.md`** (start once dailybread.online is connected).

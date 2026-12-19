@@ -41,6 +41,8 @@
   --p-on: #2b3a67;
   --p-track: #8b9ad9;
   --p-icon: #7f8fd3;
+  --p-blot: #f9ecdf;
+  --p-blot2: #f6eeee;
 }
 :root:root:root[data-palette="pastel"][data-theme="sepia"] {
   --paper: #f4ebdd;
@@ -79,6 +81,8 @@
   --p-on: #2b3a67;
   --p-track: #8b9ad9;
   --p-icon: #7382c4;
+  --p-blot: #eedfca;
+  --p-blot2: #ecdfd5;
 }
 /* Listen is always a dark page */
 :root:root:root[data-palette="pastel"][data-theme="dark"],
@@ -120,6 +124,8 @@
   --p-on: #161619;
   --p-track: #8b9ad9;
   --p-icon: #8b9ad9;
+  --p-blot: #272220;
+  --p-blot2: #242229;
 }
 @media (prefers-color-scheme: dark) {
   :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) {
@@ -159,6 +165,8 @@
     --p-on: #161619;
     --p-track: #8b9ad9;
     --p-icon: #8b9ad9;
+    --p-blot: #272220;
+    --p-blot2: #242229;
   }
 }
 
@@ -194,19 +202,35 @@
 
 /* John's painted pictures in place of the line drawings (assets/img/pastel/, made by tools/pastel-art/prepare.py); only fetched
    when Pastel shows them. Today, Today in History and the journal keep the line drawing until their pictures come. */
-:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary) { width: 150px; height: 124px; background: center / contain no-repeat;
+:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary) { width: 150px; height: 124px; }
+:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary)::after { content: ""; position: absolute; inset: 0; background: center / contain no-repeat;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 :root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary) svg { display: none; }
-:root:root:root[data-palette="pastel"] .sec-ic.sec-blessings { background-image: url("img/pastel/blessings.webp?v=1"); }
-:root:root:root[data-palette="pastel"] .sec-ic.sec-torah { background-image: url("img/pastel/torah.webp?v=1"); }
-:root:root:root[data-palette="pastel"] .sec-ic.sec-prophets { background-image: url("img/pastel/prophets.webp?v=1"); }
-:root:root:root[data-palette="pastel"] .sec-ic.sec-writings { background-image: url("img/pastel/writings.webp?v=1"); }
-:root:root:root[data-palette="pastel"] .sec-ic.sec-apostles { background-image: url("img/pastel/apostles.webp?v=1"); }
-:root:root:root[data-palette="pastel"] .sec-ic.sec-commentary { background-image: url("img/pastel/commentary.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-blessings::after { background-image: url("img/pastel/blessings.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-torah::after { background-image: url("img/pastel/torah.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-prophets::after { background-image: url("img/pastel/prophets.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-writings::after { background-image: url("img/pastel/writings.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-apostles::after { background-image: url("img/pastel/apostles.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-commentary::after { background-image: url("img/pastel/commentary.webp?v=1"); }
 :root:root:root[data-palette="pastel"][data-theme="dark"] .sec-ic { filter: brightness(0.94); }
-:root:root:root[data-palette="pastel"][data-theme="dark"] .sec-ic.sec-blessings { background-image: url("img/pastel/blessings-dark.webp?v=1"); }   /* a fainter glow */
+:root:root:root[data-palette="pastel"][data-theme="dark"] .sec-ic.sec-blessings::after { background-image: url("img/pastel/blessings-dark.webp?v=1"); }   /* a fainter glow */
 @media (prefers-color-scheme: dark) { :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .sec-ic { filter: brightness(0.94); }
-  :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .sec-ic.sec-blessings { background-image: url("img/pastel/blessings-dark.webp?v=1"); } }
+  :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .sec-ic.sec-blessings::after { background-image: url("img/pastel/blessings-dark.webp?v=1"); } }
+
+/* A pale ink blot behind every section picture: its shape from tools/pastel-art/blots.py, peach behind the cooler pictures, pink behind the orange ones */
+:root:root:root[data-palette="pastel"] .sec-ic { position: relative; isolation: isolate; }
+:root:root:root[data-palette="pastel"] .sec-ic::before { content: ""; position: absolute; z-index: -1; width: 222px; height: 166.5px; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  background: var(--p-blot); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; pointer-events: none; }
+:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-history, .sec-prophets, .sec-writings, .sec-journal)::before { background: var(--p-blot2); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-today::before { -webkit-mask-image: url("img/pastel/blot-today.svg?v=1"); mask-image: url("img/pastel/blot-today.svg?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-history::before { -webkit-mask-image: url("img/pastel/blot-history.svg?v=1"); mask-image: url("img/pastel/blot-history.svg?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-blessings::before { -webkit-mask-image: url("img/pastel/blot-blessings.svg?v=1"); mask-image: url("img/pastel/blot-blessings.svg?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-torah::before { -webkit-mask-image: url("img/pastel/blot-torah.svg?v=1"); mask-image: url("img/pastel/blot-torah.svg?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-prophets::before { -webkit-mask-image: url("img/pastel/blot-prophets.svg?v=1"); mask-image: url("img/pastel/blot-prophets.svg?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-writings::before { -webkit-mask-image: url("img/pastel/blot-writings.svg?v=1"); mask-image: url("img/pastel/blot-writings.svg?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-apostles::before { -webkit-mask-image: url("img/pastel/blot-apostles.svg?v=1"); mask-image: url("img/pastel/blot-apostles.svg?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-commentary::before { -webkit-mask-image: url("img/pastel/blot-commentary.svg?v=1"); mask-image: url("img/pastel/blot-commentary.svg?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-journal::before { -webkit-mask-image: url("img/pastel/blot-journal.svg?v=1"); mask-image: url("img/pastel/blot-journal.svg?v=1"); }
 
 /* Blue written into single pages: the flashcards (a light card on a photo in every mode) and the "Completed" badge */
 :root:root:root[data-palette="pastel"] .dose-box .fc-card .fc-gloss, :root:root:root[data-palette="pastel"] .pc-ok { color: #4f5e9e; }
