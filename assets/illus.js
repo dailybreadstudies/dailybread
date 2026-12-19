@@ -56,11 +56,20 @@
   }
   var byId = {};
 
+  // The Illustrations switch in the settings menu (assets/sections.js) sets html.illus-off
+  function isOff() { return document.documentElement.classList.contains('illus-off'); }
+  function refresh() {
+    var pins = document.querySelectorAll('.dbi-pin');
+    if (!isOff()) { if (document.getElementById('portions')) decorate(); return; }
+    if (state.open) close();
+    Array.prototype.forEach.call(pins, function (p) { p.remove(); });
+  }
+
   // ── Buttons beside the verses ──────────────────────────────
   function decorate(root) {
     root = root || document;
     return index().then(function (list) {
-      if (!list.length) return;
+      if (!list.length || isOff()) return;
       root.querySelectorAll('section.portion[data-book]').forEach(function (sec) {
         var book = sec.getAttribute('data-book'), scr = sec.querySelector('.scripture');
         if (!scr) return;
@@ -244,6 +253,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 
-  window.DBIllus = { decorate: decorate, open: open, close: close };
+  window.DBIllus = { decorate: decorate, open: open, close: close, refresh: refresh };
   window.DBLightbox = { open: lbOpen, close: lbClose };
 })();

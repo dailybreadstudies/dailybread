@@ -1,8 +1,9 @@
 /* Section icons on Today (Dec 2026): a fine-line drawing above each section, to break up the text.
  * John's account only for now: nothing is added, and the drawings are not even fetched, for anyone else.
  * To open them to everyone, let allowed() resolve true. Drawings: tools/section-icons/build.py -> data/section-icons.json.
- * "Illuminated" in the settings menu (Display) turns them on and off: the switch is added here, for the same readers; its value is
- * settings.illuminated in reader.js, which announces it as html[data-illuminated] and the event 'dbs-illuminated'.
+ * "Illustrations" in the settings menu (Display) turns them on and off, and with them the illustrations beside the verses
+ * (illus.js, html.illus-off). The switch is added here, for the same readers; its value is settings.illustrations in
+ * reader.js, which announces it as html[data-illustrations] and the event 'dbs-illustrations'.
  * The icons are added beside what reader.js draws (which it redraws freely): decorate() only adds what is missing.
  */
 (function () {
@@ -17,21 +18,18 @@
   var WRITINGS = ['PSA', 'PRO', 'JOB', 'SNG', 'RUT', 'LAM', 'ECC', 'EST', 'DAN', 'EZR', 'NEH', '1CH', '2CH'];
   var LABELS = { commentary: { en: 'Commentary', sv: 'Kommentar', he: 'פירוש' }, journal: { en: 'The printed journal', sv: 'Den tryckta dagboken', he: 'היומן המודפס' } };
 
-  var SWITCH = { en: ['Illuminated', 'Section drawings, as in old manuscripts'],
-    sv: ['Illuminerad', 'Teckningar som i gamla handskrifter'],
-    he: ['מאויר', 'איורים כמו בכתבי יד עתיקים'] };
+  var SWITCH = { en: 'Illustrations', sv: 'Illustrationer', he: 'איורים' };
   function lang() { return (root.lang || 'en').slice(0, 2); }
   function menu(ok) {
-    var b = document.querySelector('#settings-panel [data-setting="illuminated"]');
+    var b = document.querySelector('#settings-panel [data-setting="illustrations"]');
     if (!ok) { if (b) b.remove(); return; }
     var sw = document.querySelector('#settings-panel .sp-swatches'), sec = sw && sw.closest('.sp-sec');
     if (b || !sec) return;
-    var t = SWITCH[lang()] || SWITCH.en;
     b = document.createElement('button');
-    b.type = 'button'; b.className = 'sp-switch';
-    b.setAttribute('role', 'switch'); b.setAttribute('data-setting', 'illuminated');
-    b.setAttribute('aria-checked', String(root.getAttribute('data-illuminated') !== 'off'));
-    b.innerHTML = '<span class="sp-switch-text"><span class="sp-switch-title">' + t[0] + '</span><span class="sp-switch-sub">' + t[1] + '</span></span>' +
+    b.type = 'button'; b.className = 'sp-switch sp-switch-row';
+    b.setAttribute('role', 'switch'); b.setAttribute('data-setting', 'illustrations');
+    b.setAttribute('aria-checked', String(root.getAttribute('data-illustrations') !== 'off'));
+    b.innerHTML = '<span class="sp-label">' + (SWITCH[lang()] || SWITCH.en) + '</span>' +
       '<span class="sp-track" aria-hidden="true"><span class="sp-thumb"></span></span>';
     sec.appendChild(b);
   }
@@ -100,7 +98,9 @@
   }
   var mayUse = false;
   function apply() {
-    var want = mayUse && root.getAttribute('data-illuminated') !== 'off';
+    var want = mayUse && root.getAttribute('data-illustrations') !== 'off';
+    root.classList.toggle('illus-off', mayUse && !want);
+    if (window.DBIllus && DBIllus.refresh) DBIllus.refresh();
     if (want === on) return;
     on = want;
     root.classList.toggle('sec-icons', on);
@@ -113,7 +113,7 @@
       .catch(function () { on = false; root.classList.remove('sec-icons'); clear(); });
   }
   function start() { allowed().then(function (ok) { mayUse = ok; menu(ok); apply(); }); }
-  document.addEventListener('dbs-illuminated', apply);
+  document.addEventListener('dbs-illustrations', apply);
   start();
   document.addEventListener('dbs-account-changed', start);
 })();
