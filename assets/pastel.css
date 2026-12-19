@@ -2,18 +2,18 @@
    html[data-palette="pastel"]). Colours only: no sizes, spacing or fonts. It has its own Light, Sepia and Dark, and Auto follows
    the device, through the same data-theme as reader.css. Tokens as in reader.css, plus:
    --p-nav top bar · --p-apricot the lighter apricot (underlines, checks, play) · --p-logo DAILY BREAD · --p-mount a map mark kept as it was.
-   --accent is the deeper apricot for links and small text, --muted/--accent-soft/--accent-faint the labels: all at least 4.5:1.
+   Main colour: periwinkle. --p-main/--p-hover the pastel fills, --p-on the dark text on them; --accent a soft indigo for links and small text, --muted/--accent-soft/--accent-faint the labels: all at least 4.5:1.
    Not touched: the Progress section colours (--bb0–3) and the maps (--dbm-*). The repeated :root only outweighs reader.css. */
 :root:root:root[data-palette="pastel"] {
   --paper: #fdfcfa;
   --ink: #1e222e;
   --ink-soft: #434753;
   --muted: #6b655f;
-  --accent: #9a5424;
-  --accent-deep: #6f3c19;
+  --accent: #4f5e9e;
+  --accent-deep: #2b3a67;
   --accent-soft: #6b655f;
   --accent-faint: #6b655f;
-  --accent-line: #eacdb5;
+  --accent-line: #f0c09a;
   --line-strong: #d9d3cb;
   --tint: #efebe5;
   --rule: #e9e5df;
@@ -23,11 +23,11 @@
   --faint-text: #6b655f;
   --surface: #f6f4f1;
   --surface-glass: rgba(246, 244, 241, 0.94);
-  --on-accent: #ffffff;
-  --done: #4a5fbe;
+  --on-accent: #2b3a67;
+  --done: #4f5e9e;
   --done-fill: #d48752;
-  --done-bg: #eceffa;
-  --done-line: #c3cbee;
+  --done-bg: #fcefe4;
+  --done-line: #f5cba7;
   --verse: #1e222e;
   --heading: #1e222e;
   --track: #d6d0c8;
@@ -36,17 +36,22 @@
   --p-apricot: #d48752;
   --p-logo: #2b3a67;
   --p-mount: #977a62;
+  --p-main: #b9c4ef;
+  --p-hover: #a6b3e8;
+  --p-on: #2b3a67;
+  --p-track: #8b9ad9;
+  --p-icon: #7f8fd3;
 }
 :root:root:root[data-palette="pastel"][data-theme="sepia"] {
   --paper: #f4ebdd;
   --ink: #2b2520;
   --ink-soft: #4b4138;
   --muted: #675849;
-  --accent: #874c25;
-  --accent-deep: #613518;
+  --accent: #4a5791;
+  --accent-deep: #344269;
   --accent-soft: #675849;
   --accent-faint: #675849;
-  --accent-line: #dcb999;
+  --accent-line: #dca77f;
   --line-strong: #cdbfa8;
   --tint: #e2d6c1;
   --rule: #dfd3c0;
@@ -56,11 +61,11 @@
   --faint-text: #675849;
   --surface: #eae0ce;
   --surface-glass: rgba(234, 224, 206, 0.95);
-  --on-accent: #fffaf2;
-  --done: #4055b5;
+  --on-accent: #2b3a67;
+  --done: #4a5791;
   --done-fill: #c97a44;
-  --done-bg: #e3e2e6;
-  --done-line: #b4bbdc;
+  --done-bg: #f5d9c0;
+  --done-line: #e6b48d;
   --verse: #2b2520;
   --heading: #2b2520;
   --track: #cfc1a9;
@@ -69,6 +74,11 @@
   --p-apricot: #c97a44;
   --p-logo: #344269;
   --p-mount: #93724f;
+  --p-main: #b6bfe4;
+  --p-hover: #a5b0dc;
+  --p-on: #2b3a67;
+  --p-track: #8b9ad9;
+  --p-icon: #7382c4;
 }
 /* Listen is always a dark page */
 :root:root:root[data-palette="pastel"][data-theme="dark"],
@@ -78,11 +88,11 @@
   --ink: #f2efe9;
   --ink-soft: #cdc8c0;
   --muted: #a39e96;
-  --accent: #e8a87c;
-  --accent-deep: #f5cba7;
+  --accent: #aab6e8;
+  --accent-deep: #ccd4f5;
   --accent-soft: #a39e96;
   --accent-faint: #a39e96;
-  --accent-line: #5c4738;
+  --accent-line: #6b4e3a;
   --line-strong: #43454f;
   --tint: #282a31;
   --rule: #2c2d35;
@@ -93,10 +103,10 @@
   --surface: #1e1f24;
   --surface-glass: rgba(30, 31, 36, 0.94);
   --on-accent: #161619;
-  --done: #a9b5e6;
+  --done: #f5cba7;
   --done-fill: #e8a87c;
-  --done-bg: #23273b;
-  --done-line: #4a5486;
+  --done-bg: #33281f;
+  --done-line: #6b4e3a;
   --verse: #f2efe9;
   --heading: #f2efe9;
   --track: #43454f;
@@ -105,6 +115,11 @@
   --p-apricot: #e8a87c;
   --p-logo: #8b9ad9;
   --p-mount: #ab8d72;
+  --p-main: #8b9ad9;
+  --p-hover: #a9b5e6;
+  --p-on: #161619;
+  --p-track: #8b9ad9;
+  --p-icon: #8b9ad9;
 }
 @media (prefers-color-scheme: dark) {
   :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) {
@@ -112,11 +127,11 @@
     --ink: #f2efe9;
     --ink-soft: #cdc8c0;
     --muted: #a39e96;
-    --accent: #e8a87c;
-    --accent-deep: #f5cba7;
+    --accent: #aab6e8;
+    --accent-deep: #ccd4f5;
     --accent-soft: #a39e96;
     --accent-faint: #a39e96;
-    --accent-line: #5c4738;
+    --accent-line: #6b4e3a;
     --line-strong: #43454f;
     --tint: #282a31;
     --rule: #2c2d35;
@@ -127,10 +142,10 @@
     --surface: #1e1f24;
     --surface-glass: rgba(30, 31, 36, 0.94);
     --on-accent: #161619;
-    --done: #a9b5e6;
+    --done: #f5cba7;
     --done-fill: #e8a87c;
-    --done-bg: #23273b;
-    --done-line: #4a5486;
+    --done-bg: #33281f;
+    --done-line: #6b4e3a;
     --verse: #f2efe9;
     --heading: #f2efe9;
     --track: #43454f;
@@ -139,6 +154,11 @@
     --p-apricot: #e8a87c;
     --p-logo: #8b9ad9;
     --p-mount: #ab8d72;
+    --p-main: #8b9ad9;
+    --p-hover: #a9b5e6;
+    --p-on: #161619;
+    --p-track: #8b9ad9;
+    --p-icon: #8b9ad9;
   }
 }
 
@@ -146,25 +166,38 @@
 :root:root:root[data-palette="pastel"] .tb-logo { color: var(--p-logo); }
 :root:root:root[data-palette="pastel"] .tb-logo:hover { color: var(--done); }
 
+/* Pastel periwinkle fills with dark text: buttons and chosen options */
+:root:root:root[data-palette="pastel"] :is(.nav-btn.primary, .sp-seg button[aria-pressed="true"], .cal-day.is-selected, .bp-go-btn, .bp-ch.is-selected, .bp-book.is-open, .pg-btn, .acct-btn:not(.ghost), .ar-btn, .ab-btn.primary, .fc-dir button[aria-checked="true"], .dbm-seg button[aria-pressed="true"], .ls-sub-btn, .tp-btn) {
+  background: var(--p-main); border-color: var(--p-main); color: var(--p-on); }
+:root:root:root[data-palette="pastel"] :is(.nav-btn.primary, .bp-go-btn, .bp-book.is-open, .pg-btn, .acct-btn:not(.ghost), .ar-btn, .ab-btn.primary, .ls-sub-btn, .tp-btn, .tp-table td.tp-c a):hover {
+  background: var(--p-hover); border-color: var(--p-hover); color: var(--p-on); }
+:root:root:root[data-palette="pastel"] :is(.sp-switch[aria-checked="true"] .sp-track, .acct-switch input:checked + .acct-switch-track) { background: var(--p-track); }
+:root:root:root[data-palette="pastel"] .acct-family input:checked + .acct-family-box { background: var(--p-main); border-color: var(--p-main); }
+:root:root:root[data-palette="pastel"] .sp-sw[aria-pressed="true"] .sp-sw-dot { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14), 0 0 0 2px var(--surface), 0 0 0 4px var(--p-track); }
+
 /* The lighter apricot: underlines, marks, play */
 :root:root:root[data-palette="pastel"] .tb-nav a[aria-current="page"]:not(.tb-give-m) { border-bottom-color: var(--p-apricot); }
 :root:root:root[data-palette="pastel"] :is(.day-event, .parsha-name, .sr-parsha) { text-decoration-color: var(--p-apricot); }
 :root:root:root[data-palette="pastel"] .dp-item.is-current .dp-check { border-color: var(--p-apricot); }
 :root:root:root[data-palette="pastel"] :is(.pr-bar span, .pg-yearbar span, .cal-dot.on) { background: var(--p-apricot); }
+:root:root:root[data-palette="pastel"] .pd-seek { background: linear-gradient(to right, var(--p-apricot) var(--pd-fill), var(--track) var(--pd-fill)); }
+:root:root:root[data-palette="pastel"] .pd-seek::-webkit-slider-thumb { background: var(--p-apricot); }
+:root:root:root[data-palette="pastel"] .pd-seek::-moz-range-thumb, :root:root:root[data-palette="pastel"] .pd-seek::-moz-range-progress { background: var(--p-apricot); }
 :root:root:root[data-palette="pastel"] .pod-btn { border-color: var(--p-apricot); color: var(--p-apricot); }
-:root:root:root[data-palette="pastel"] :is(.dp-listen.is-open .pod-btn, .chapter-nav .ba-btn.is-open, .pd-play) { background: var(--p-apricot); border-color: var(--p-apricot); color: var(--paper); }
-:root:root:root[data-palette="pastel"] .pd-play:hover { background: var(--accent); }
+:root:root:root[data-palette="pastel"] :is(.dp-listen.is-open .pod-btn, .ls-ep.is-open .pod-btn, .chapter-nav .ba-btn.is-open, .pd-play) { background: var(--p-apricot); border-color: var(--p-apricot); color: var(--paper); }
+:root:root:root[data-palette="pastel"] .pd-play:hover { background: var(--p-hover); color: var(--p-on); }
 
-/* The section drawings: indigo / periwinkle, their captions like the other labels */
-:root:root:root[data-palette="pastel"] .sec-ic { color: var(--p-logo); }
+/* The section drawings: periwinkle, their captions like the other labels */
+:root:root:root[data-palette="pastel"] .sec-ic { color: var(--p-icon); }
 :root:root:root[data-palette="pastel"] :is(.dp-label, .page-weekday:not(.is-holy), .sec-label) { color: var(--muted); }
 :root:root:root[data-palette="pastel"] .dp-item.is-listening .dp-label { color: var(--accent); }
 
 /* Blue written into single pages: the flashcards (a light card on a photo in every mode) and the "Completed" badge */
-:root:root:root[data-palette="pastel"] .dose-box .fc-card .fc-gloss, :root:root:root[data-palette="pastel"] .pc-ok { color: #4a5fbe; }
+:root:root:root[data-palette="pastel"] .dose-box .fc-card .fc-gloss, :root:root:root[data-palette="pastel"] .pc-ok { color: #4f5e9e; }
 :root:root:root[data-palette="pastel"] .dose-box .fc-bar i { background: #8b9ad9; }
-:root:root:root[data-palette="pastel"] .dose-box :is(.ab-btn.primary, .fc-grade .fc-got) { background: #4a5fbe; border-color: #4a5fbe; color: #fff; }
-:root:root:root[data-palette="pastel"] .dose-box :is(.ab-btn.primary, .fc-grade .fc-got):hover { background: #2b3a67; border-color: #2b3a67; }
+:root:root:root[data-palette="pastel"] .dose-box .fc-card a { color: #4f5e9e; }
+:root:root:root[data-palette="pastel"] .dose-box :is(.ab-btn.primary, .fc-grade .fc-got) { background: #b9c4ef; border-color: #b9c4ef; color: #2b3a67; }
+:root:root:root[data-palette="pastel"] .dose-box :is(.ab-btn.primary, .fc-grade .fc-got):hover { background: #a6b3e8; border-color: #a6b3e8; color: #2b3a67; }
 
 /* Maps stay as they are: the hill mark in the map key and on the map */
 :root:root:root[data-palette="pastel"] [fill="var(--accent-soft)"] { fill: var(--p-mount); }

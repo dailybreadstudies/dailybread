@@ -448,8 +448,9 @@ Settings menu → Display → **Theme: Classic · Pastel** (under Appearance). C
 Auto (`data-theme`) work with both. `assets/pastel.js` (in the `<head>` of every Classic page, after the Light/Dark script) sets
 `html[data-palette="pastel"]`, checks the account and adds the menu row; the choice is kept per device in `localStorage['dbs-palette']`,
 and "Reset to defaults" returns to Classic. `assets/pastel.css` holds the colours only (the reader.css tokens, plus a few rules).
-John's palette: apricot, periwinkle, indigo. `--accent` is a deeper apricot for links and small text and the labels are a little darker than his list (both at least
-4.5:1); `--p-apricot` is his lighter one for underlines, checks and play. "Mark … Complete" and "Well done!" are periwinkle.
+Main colour: pastel periwinkle (`--p-main`, with indigo text on it) for buttons and chosen options; John found the first version's deep apricot
+too harsh, so do not bring burnt orange back. `--accent` is a soft indigo for links and small text, the labels a little darker than his list (at least 4.5:1);
+`--p-apricot` is his apricot for underlines, checks and play. "Mark … Complete" turns soft peach when done.
 Progress section colours (`--bb0–3`) and the maps (`--dbm-*`) are left alone; Bible text is neutral. The dark block is written twice (Dark, and Auto
 on a dark device): change both. Not on Kids (make_kids_pages.py drops it). A new Classic page needs the pastel.css link and the pastel.js script.
 To open it to everyone, see the note at the top of pastel.js. Next: his nine grainy pastel illustrations (transparent PNGs) for this theme.
