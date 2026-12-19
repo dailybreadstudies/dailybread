@@ -77,7 +77,7 @@
     var plan = reader.querySelector('#day-header .day-plan');
     if (!plan) return;                                        // the Bible view, Torah Portions …: Today only
     put(document.getElementById('page-date'), 'today');
-    each('#history-box', function (b) { put(b, 'history'); });
+    each('#today-box', function (b) { put(b, 'history'); });   // Jerusalem, once for Today and Today in History (either may be missing: sections.css)
     each('.pray-intro', function (p) { put(p, 'blessings'); });
     each('section.portion[data-book] > .division-label', function (l) { put(l, section(l.parentNode.getAttribute('data-book'))); });
     each('.done-row > .journal-line', function (l) {

@@ -438,6 +438,7 @@ History (Jerusalem: wall, gate and houses, a little wider than the rest: `WIDE` 
 Commentary (menorah, above the line about *Messiah in the Torah* after the Torah reading), the printed journal (above the journal line).
 `assets/sections.js` adds them beside what reader.js draws (MutationObserver; the icon of a reading follows its book) and
 `assets/sections.css` styles them, all under `html.sec-icons`. Nobody else downloads the drawings (`data/section-icons.json`).
+Jerusalem stands once, above the Today box, for Today and Today in History together; it shows when either of them does (Dec 2026).
 **Illustrations** (a switch at the end of Display in the settings menu, added by sections.js for the same account;
 `settings.illustrations`, on by default) turns on and off both these icons and the illustration buttons beside the verses (illus.js,
 `html.illus-off`); maps, finds and family trees stay. To open them to everyone: let `allowed()` in sections.js resolve true. Drawings are made by `tools/section-icons/build.py`; after a

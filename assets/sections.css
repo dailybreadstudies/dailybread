@@ -5,8 +5,8 @@
 .sec-ic.sec-today { margin: 0 auto 0.9rem; }
 .sec-ic:is(.sec-torah, .sec-prophets, .sec-writings, .sec-apostles) { margin-top: 0.4rem; }
 .bless-apparatus ~ .sec-ic:is(.sec-torah, .sec-prophets, .sec-writings, .sec-apostles) { margin-top: 3.4rem; }
-.sec-ic:has(+ .history-box[hidden]) { display: none; }
-html.sec-icons .sec-ic + .history-box { margin-top: 0; }
+/* Jerusalem stands above Today and Today in History together: hidden only when neither box shows */
+.sec-history:has(+ .today-box:is([hidden], :empty) + .history-box[hidden]) { display: none; }
 html.sec-icons .pray-intro { text-align: center; }
 html.sec-icons .bless-apparatus { margin-top: 0.9rem; border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
 html.sec-icons .bless-apparatus > summary { text-align: center; justify-content: center; }
@@ -14,6 +14,6 @@ html.sec-icons .bless-apparatus > summary { text-align: center; justify-content:
 html.sec-icons .done-row > .sec-label + .journal-line { margin-top: 0; }
 html.sec-icons .day-done:not([hidden]) ~ .journal-line:not(.deeper-line) { display: block; }
 html.i18n-sv :is(.sec-commentary, .sec-commentary + .sec-label) { display: none; }   /* the commentary line is left out in Swedish */
-html[data-rtl] .sec-history { display: none; }   /* Today in History is not shown in Hebrew */
+html[data-rtl] .sec-history:has(+ .today-box:is([hidden], :empty)) { display: none; }   /* Today in History is not shown in Hebrew */
 @media (max-width: 600px) { .sec-ic { width: 88px; height: 88px; margin-top: 3rem; } .sec-ic.sec-history { width: 105.6px; } }
 @media print { .sec-ic { width: 70px; height: 70px; } .sec-ic.sec-history { width: 84px; } }
