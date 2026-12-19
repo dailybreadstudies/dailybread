@@ -203,6 +203,31 @@ for k in (112,122,132): i.t([at(-1,k),at(-.8,k+2),at(-.6,k+3),at(-.42,k+3)] if 0
 e=ell(*cen[-1],13.500,4.600,math.degrees(math.atan2(nor[n][1],nor[n][0]))+180); i.s(e); i.s(affinity.scale(e,.74,.62),1)
 ang=math.degrees(math.atan2(nor[0][1],nor[0][0])); i.s(ell(*cen[0],4,1.900,ang),1.3)
 i.k=affinity.scale(affinity.translate(i.k,-3.500,4),1.06,1.06,origin=(60,60))
+N['shofar-plain']=i
+# PROPHETS — the classical ram's horn (John, 19 Dec 2026; the plainer one is kept in spare.json): a slim smooth mouth end,
+# one full curl that thickens steadily, growth rings right across it with the edge swelling between them, a wide bell
+i=F()
+L=LineString(P("M14 42C15 62 31 80 54 80C77 80 93 63 98 36")); n=300
+cen=[L.interpolate(k/n,normalized=True).coords[0] for k in range(n+1)]; nor=[]
+for k in range(n+1):
+    a,b=cen[max(0,k-3)],cen[min(n,k+3)]; l=math.hypot(b[0]-a[0],b[1]-a[1]); nor.append((-(b[1]-a[1])/l,(b[0]-a[0])/l))
+rings=[.27,.345,.42,.495,.57,.645,.725,.81,.9]
+def hw(t): return 2.3+12.6*t**1.45
+def swell(t):                                                    # 0 at a ring, out between two rings
+    for a,b in zip(rings,rings[1:]):
+        if a<=t<=b: return (.2+.75*t)*math.sin(math.pi*(t-a)/(b-a))**.9
+    return 0
+def pt(u,k): k=max(0,min(n,k)); w=(hw(k/n)+swell(k/n))*u; return (cen[k][0]+nor[k][0]*w,cen[k][1]+nor[k][1]*w)
+i.s([pt(1,k) for k in range(n+1)]+[pt(-1,k) for k in range(n,-1,-1)],1.5)
+for m,t in enumerate(rings):                                     # the rings, bowed toward the mouth end
+    k=t*n; a,b=P(f"M{pt(1,round(k))[0]} {pt(1,round(k))[1]}L{pt(-1,round(k))[0]} {pt(-1,round(k))[1]}")[0],pt(-1,round(k))
+    c=pt(0,round(k)-round(6+13*t)); e=P(f"M{a[0]} {a[1]}Q{c[0]} {c[1]} {b[0]} {b[1]}")
+    i.t(e if m%2==0 else e[:int(len(e)*.7)],1.05 if m%2==0 else .9)
+ang=math.degrees(math.atan2(nor[n][1],nor[n][0])); R=hw(1)+.4
+lip=lambda f,g:affinity.translate(affinity.rotate(Polygon([(R*f*math.cos(q),R*g*math.sin(q)*(1+.13*math.sin(2*q+.5))) for q in [math.pi*v/60 for v in range(120)]]),ang,origin=(0,0)),*cen[n])
+i.s(lip(1,.37),1.5); i.s(lip(.75,.2),1)                          # the mouth of the bell, not quite even
+a0=math.degrees(math.atan2(nor[0][1],nor[0][0])); i.s(ell(*cen[0],3.6,1.5,a0),1.3)
+i.k=affinity.rotate(i.k,9,origin=(60,60)); x0,y0,x1,y1=i.k.bounds; f=min(106/(x1-x0),1.08); i.k=affinity.translate(affinity.scale(i.k,f,f,origin=((x0+x1)/2,(y0+y1)/2)),60-(x0+x1)/2,60-(y0+y1)/2)
 N['prophets']=i
 # WRITINGS — kinnor
 i=F()
@@ -268,6 +293,6 @@ N['journal']=i
 N['blessings'],N['commentary']=N['commentary'],N['blessings']
 if __name__=='__main__':
     D={k:v.path() for k,v in N.items()}
-    json.dump({k:D.pop(k) for k in ('temple','scroll-upright')},open(os.path.join(os.path.dirname(__file__),'spare.json'),'w'))   # not used on the site
+    json.dump({k:D.pop(k) for k in ('temple','scroll-upright','shofar-plain')},open(os.path.join(os.path.dirname(__file__),'spare.json'),'w'))   # not used on the site
     json.dump(D,open(os.path.join(ROOT,'data/section-icons.json'),'w'),separators=(',',':'))
     print({k:len(v) for k,v in D.items()})
