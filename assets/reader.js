@@ -1888,7 +1888,9 @@
     header += '<ol class="day-plan" aria-label="Today’s readings">' +
       refs.map(function (r, i) {
         var p = day.portions[i];
-        return '<li class="dp-item" data-n="' + (i + 1) + '">' +
+        // a fast day's synagogue readings stand a little apart from the day's own (John, Dec 2026)
+        var gap = i > 0 && (p.label === 'Synagogue') !== (day.portions[i - 1].label === 'Synagogue');
+        return '<li class="dp-item' + (gap ? ' dp-gap' : '') + '" data-n="' + (i + 1) + '">' +
           '<button type="button" class="dp-check" data-read="' + (i + 1) + '" aria-pressed="false" aria-label="Mark ' + p.label + ' complete">' +
           '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' +
           '<a class="dp-row" href="#' + (i + 1) + '" data-n="' + (i + 1) + '">' +

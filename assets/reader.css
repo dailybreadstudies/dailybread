@@ -243,6 +243,7 @@ a.parsha-name:focus-visible { outline: 2px solid var(--accent-soft); outline-off
   transition: background 0.2s, border-color 0.2s, color 0.2s; }
 .dp-check:hover { border-color: var(--done); color: var(--done-line); }
 .dp-check:focus-visible { outline: 2px solid var(--done-line); outline-offset: 2px; }
+.dp-gap :is(.dp-check, .dp-label, .dp-ref, .dp-copy) { margin-top: 0.95rem; }   /* before the synagogue readings of a fast day, and after them */
 .dp-item.is-read .dp-check { background: var(--done-fill); border-color: var(--done-fill); color: var(--paper); }
 .dp-item.is-read .dp-ref { color: var(--muted); }
 .dp-item.is-current .dp-ref { color: var(--heading); font-weight: 600; }
