@@ -241,13 +241,18 @@
 :root:root:root[data-palette="pastel"] .day-land ~ .reader { z-index: 1; padding-top: calc(clamp(210px, 29vw, 420px) * 0.63 - 1.2rem); }
 :root:root:root[data-palette="pastel"] .day-land ~ .reader :is(.page-date, .page-parsha) { text-shadow: 0 0 6px var(--paper), 0 0 12px var(--paper), 0 0 18px var(--paper); }
 :root:root:root[data-palette="pastel"] .day-land ~ .reader .sec-today { display: none; }
-:root:root:root[data-palette="pastel"] .day-land[data-wd="0"] { background-image: url("img/pastel/days/0.webp?v=1"); background-position: center 8%; }
-:root:root:root[data-palette="pastel"] .day-land[data-wd="1"] { background-image: url("img/pastel/days/1.webp?v=1"); }
-:root:root:root[data-palette="pastel"] .day-land[data-wd="2"] { background-image: url("img/pastel/days/2.webp?v=1"); }
-:root:root:root[data-palette="pastel"] .day-land[data-wd="3"] { background-image: url("img/pastel/days/3.webp?v=1"); }
-:root:root:root[data-palette="pastel"] .day-land[data-wd="4"] { background-image: url("img/pastel/days/4.webp?v=1"); }
-:root:root:root[data-palette="pastel"] .day-land[data-wd="5"] { background-image: url("img/pastel/days/5.webp?v=1"); }
-:root:root:root[data-palette="pastel"] .day-land[data-wd="6"] { background-image: url("img/pastel/days/6.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="0"] { background-image: url("img/pastel/days/0.webp?v=2"); background-position: center 90%; }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="1"] { background-image: url("img/pastel/days/1.webp?v=2"); background-position: center 88%; }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="2"] { background-image: url("img/pastel/days/2.webp?v=2"); background-position: center 100%; }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="3"] { background-image: url("img/pastel/days/3.webp?v=2"); background-position: center 50%; }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="4"] { background-image: url("img/pastel/days/4.webp?v=2"); background-position: center 45%; }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="5"] { background-image: url("img/pastel/days/5.webp?v=2"); background-position: center 100%; }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="6"] { background-image: url("img/pastel/days/6.webp?v=2"); background-position: center 78%; }
+/* phones: closer in on the Temple, clear of the date */
+@media (max-width: 600px) {
+  :root:root:root[data-palette="pastel"] .day-land[data-wd="5"] { background-size: auto 145%; background-position: 50% 100%; }
+  :root:root:root[data-palette="pastel"] .day-land[data-wd="6"] { background-size: auto 145%; background-position: 72% 85%; }
+}
 :root:root:root[data-palette="pastel"][data-theme="dark"] .day-land { filter: brightness(0.72); }
 @media (prefers-color-scheme: dark) { :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .day-land { filter: brightness(0.72); } }
 @media print { :root:root:root[data-palette="pastel"] .day-land { display: none; } :root:root:root[data-palette="pastel"] .day-land ~ .reader { padding-top: 0; } }
