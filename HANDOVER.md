@@ -432,6 +432,15 @@ in the day's order). Progress page: year bar, totals, by-section bars, catch-up 
   and `kids/about.html` (“The reading plan covers October 4, 2026 – October 24, 2027 (Simchat Torah 5787 through Simchat Torah 5788)”).
   Also check the Kids journal product link (`dailybread2027boys`) and any “15 years strong!” style counts.
 
+## Section icons on Today (Dec 2026 — John's account only)
+Fine-line drawings above each section, to break up the text: Today (sunrise over the Judean hills, above the date), Today in
+History (Temple front), Blessings (oil lamp), Torah/Maftir (scroll), Prophets/Haftarah (shofar), Writings (kinnor), Apostles (boat),
+Commentary (menorah, above the line about *Messiah in the Torah* after the Torah reading), the printed journal (above the journal line).
+`assets/sections.js` adds them beside what reader.js draws (MutationObserver; the icon of a reading follows its book) and
+`assets/sections.css` styles them, all under `html.sec-icons`. Nobody else downloads the drawings (`data/section-icons.json`).
+To open them to everyone: let `allowed()` in sections.js resolve true. Drawings are made by `tools/section-icons/build.py`; after a
+change raise `V` in sections.js. Design choices (John): one colour, no circle around them, no crosses, nothing like the Dome of the Rock.
+
 ## Ideas discussed, not built yet
 - **Sign-in, progress sync and the Ariel Media email list: full plan agreed in `docs/SIGN-IN-PLAN.md`** (start once dailybread.online is connected).
 - Four section progress bars across the whole year (needs the full plan loaded).
