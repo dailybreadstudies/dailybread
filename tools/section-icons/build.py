@@ -187,7 +187,8 @@ for o,ph in ((back,0),(front,.5)):
     i.s(el(o,LEN+1.8,RD*.6),.95)
     h=unary_union([shaft(LEN+2.2,LEN+11,1.25),ell(*at(o,LEN+12.5),3.4,2.1,math.degrees(TH)),el(o,LEN+2.2,1.25)]).buffer(.6).buffer(-.6)
     i.s(h,1.2)
-x0,y0,x1,y1=i.k.bounds; f=min(108/(x1-x0),1.06); i.k=affinity.translate(affinity.scale(i.k,f,f,origin=((x0+x1)/2,(y0+y1)/2)),60-(x0+x1)/2,60-(y0+y1)/2)
+i.k=affinity.rotate(i.k,13,origin=(60,60))      # 13 degrees further clockwise (John)
+x0,y0,x1,y1=i.k.bounds; f=min(108/max(x1-x0,y1-y0),1.12); i.k=affinity.translate(affinity.scale(i.k,f,f,origin=((x0+x1)/2,(y0+y1)/2)),60-(x0+x1)/2,60-(y0+y1)/2)
 N['torah']=i
 # PROPHETS — shofar
 i=F()
