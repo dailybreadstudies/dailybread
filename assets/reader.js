@@ -2187,9 +2187,13 @@
     });
     if (changed) { if (progress.since && cycleOf(progress.since) < now) progress.since = null; saveProgress(); }
   }
-  function isChapterMarked(book, c) { return !!progress.chapters[book + '.' + c]; }
-  function setChapterMarked(book, c, on) {
-    if (on) progress.chapters[book + '.' + c] = todayISO(); else delete progress.chapters[book + '.' + c];
+  // A mark's passage as parseRef reads it: 'GEN.1' → 'GEN 1'; a selection 'ISA.27.6-28.13_29.22-23' → 'ISA 27:6-28:13; 29:22-23'
+  function markRef(k) {
+    var i = k.indexOf('.');
+    return k.slice(0, i) + ' ' + k.slice(i + 1).replace(/\./g, ':').replace(/_/g, '; ');
+  }
+  function setMark(key, on) {   // key: a chapter 'GEN.1' or a selection 'GEN.44.18-47.27', kept (and synced) in the same list
+    if (on) progress.chapters[key] = todayISO(); else delete progress.chapters[key];
     saveProgress();
   }
   function migrateProgress() {               // once the plan is known: whole days marked earlier → all their readings
@@ -2470,11 +2474,11 @@
       Object.keys(progress.read).forEach(function (d) {
         (progress.read[d] || []).forEach(function (n) { var x = fullPlan[d] && fullPlan[d][n - 1]; if (x) out.push(x[1]); });
       });
-      Object.keys(progress.chapters).forEach(function (k) { out.push(k.replace('.', ' ')); });
+      Object.keys(progress.chapters).forEach(function (k) { out.push(markRef(k)); });
     } else {
       var a = progress.archive[y] || { read: {}, chapters: {} };
       Object.keys(a.read).forEach(function (d) { a.read[d].forEach(function (x) { if (x[1]) out.push(x[1]); }); });
-      Object.keys(a.chapters).forEach(function (k) { out.push(k.replace('.', ' ')); });
+      Object.keys(a.chapters).forEach(function (k) { out.push(markRef(k)); });
     }
     return out;
   }
@@ -2619,10 +2623,11 @@
     if (past.length) {
       html += '<h2 class="pg-h">Past years</h2><ul class="bb-past">' + past.map(function (y) {
         var a = progress.archive[y], pt = bibleTally(+y);
+        var chs = Object.keys(a.chapters).filter(function (k) { return /^\w+\.\d+$/.test(k); }).length, sels = Object.keys(a.chapters).length - chs;
         var n = Object.keys(a.read).reduce(function (sum, d) { return sum + a.read[d].length; }, 0);
         return '<li><span class="bb-past-y">' + y + '</span><span>' + pctText(pt.all.wordsRead, pt.all.words) + ' ' + WHOLE + '</span>' +
           '<span class="bb-past-n">' + [n ? num(n) + (n === 1 ? ' reading' : ' readings') : '',
-            Object.keys(a.chapters).length ? num(Object.keys(a.chapters).length) + (Object.keys(a.chapters).length === 1 ? ' chapter' : ' chapters') : '']
+            chs ? num(chs) + (chs === 1 ? ' chapter' : ' chapters') : '', sels ? num(sels) + (sels === 1 ? ' passage' : ' passages') : '']
             .filter(Boolean).join(' &middot; ') + '</span></li>';
       }).join('') + '</ul>';
     }
@@ -4358,7 +4363,7 @@
     var m = String(text).trim().match(/^([1-3]?[A-Za-z]{2,3})\.([\d.]+-[\d.]+(?:_[\d.-]+)*|[\d.]+(?:_[\d.-]+)+)$/), r;
     var book = m && m[1].toUpperCase(), n = m && chapterCount(book);
     if (!n) return null;
-    try { r = parseRef(book + ' ' + m[2].replace(/\./g, ':').replace(/_/g, '; ')); } catch (e) { return null; }
+    try { r = parseRef(markRef(book + '.' + m[2])); } catch (e) { return null; }
     var ok = (r.parts || [r]).every(function (p) { return p.c1 >= 1 && p.c2 >= p.c1 && p.c2 <= n; });
     return ok ? r : null;
   }
@@ -4494,43 +4499,49 @@
   }
   function chapterLabel(n) { return n ? labelRef(n.book, n.c) : ''; }
 
-  // "Mark Genesis 1 Read" under a chapter in the Bible reader: counts towards "Your Bible" on the Progress page.
-  // A chapter already covered by this year's completed daily readings shows as read without a mark of its own.
-  function chapterVerseCount() {
-    var last = 0;
-    document.querySelectorAll('.bible-view .verse-num[data-v]').forEach(function (el) { last = Math.max(last, +el.getAttribute('data-v') || 0); });
+  // "Mark Genesis 1 Read" under a chapter in the Bible reader, or "Mark Ezekiel 37:15–28 Read" under a selection: counts
+  // its verses towards "Your Bible" on the Progress page (each verse once, however often it is marked).
+  // A passage already covered by this year's daily readings and other marks shows as read without a mark of its own.
+  function lastVerseOf(c) {   // the last verse of a chapter of the text on the page
+    var ch = current.bookData && current.bookData.chapters[c - 1], last = 0;
+    ((ch && ch.b) || []).forEach(function (bl) { (bl.c || []).forEach(function (it) { if (typeof it === 'number') last = Math.max(last, it); }); });
     return last;
   }
-  function chapterInDailyReadings(book, c) {
-    var last = chapterVerseCount();
-    if (!last) return false;
-    var refs = [];
-    Object.keys(progress.read).forEach(function (d) {
-      (progress.read[d] || []).forEach(function (n) { var x = fullPlan[d] && fullPlan[d][n - 1]; if (x) refs.push(x[1]); });
+  function pageKey() { return current.sel ? current.key : current.book + '.' + current.c; }
+  function coveredBy(refs) {
+    var book = current.book, n = {};
+    function last(b, c) { return b !== book ? 0 : n[c] === undefined ? (n[c] = lastVerseOf(c)) : n[c]; }
+    var want = readVerses([markRef(pageKey())], last)[book], got = readVerses(refs, last)[book] || {};
+    return !!want && Object.keys(want).every(function (c) {
+      return Object.keys(want[c]).every(function (v) { return got[c] && got[c][v]; });
     });
-    var got = (readVerses(refs, function (b, ch) { return b === book && ch === c ? last : 0; })[book] || {})[c] || {};
-    for (var v = 1; v <= last; v++) if (!got[v]) return false;
-    return true;
   }
   function drawChapterDone() {
     var btn = document.querySelector('[data-chapter-read]');
     if (!btn || !current || !current.bible) return;
-    var ref = labelRef(current.book, current.c), marked = isChapterMarked(current.book, current.c);
-    var daily = !marked && chapterInDailyReadings(current.book, current.c);
-    btn.setAttribute('aria-pressed', String(marked || daily));
-    btn.disabled = daily;
-    btn.querySelector('.done-label').textContent = marked || daily ? ref + ' Read' : 'Mark ' + ref + ' Read';
+    var ref = current.sel ? displayRef(current.sel) : labelRef(current.book, current.c), marked = !!progress.chapters[pageKey()];
+    var daily = [];
+    if (!marked) Object.keys(progress.read).forEach(function (d) {
+      (progress.read[d] || []).forEach(function (n) { var x = fullPlan[d] && fullPlan[d][n - 1]; if (x) daily.push(x[1]); });
+    });
+    var byDaily = !marked && coveredBy(daily), byMarks = !marked && !byDaily && coveredBy(yearRefs());
+    var read = marked || byDaily || byMarks;
+    btn.setAttribute('aria-pressed', String(read));
+    btn.disabled = byDaily || byMarks;
+    btn.querySelector('.done-label').textContent = read ? ref + ' Read' : 'Mark ' + ref + ' Read';
     btn.title = marked ? 'Tap to undo' : '';
     var note = btn.parentNode.querySelector('.chapter-done-note');
-    note.innerHTML = daily ? 'Read in your daily readings this year.'
+    note.innerHTML = byDaily ? 'Read in your daily readings this year.'
+      : byMarks ? 'Already read this year, in other passages you have marked.'
       : marked ? 'Counted in <a href="progress.html">Your Bible</a> for ' + PLAN_YEAR + '.' : '';
   }
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-chapter-read]');
     if (!btn || btn.disabled || !current || !current.bible) return;
-    setChapterMarked(current.book, current.c, !isChapterMarked(current.book, current.c));
+    setMark(pageKey(), !progress.chapters[pageKey()]);
     drawChapterDone();
   });
+  window.addEventListener('dbs-progress-synced', drawChapterDone);
 
   function renderChapter(data, c, v) {
     current = { bible: true, book: data.id, c: c, bookData: data };
@@ -4576,8 +4587,8 @@
     }
   }
 
-  // A selection: its range in the title, no chapter arrows and no "Mark Read" (that is for whole chapters); the chapters
-  // it comes from are one tap away at the foot
+  // A selection: its range in the title, no chapter arrows; "Mark … Read" counts just these verses, and the
+  // chapters it comes from are one tap away at the foot
   function renderSelection(data, r, key) {
     current = { bible: true, book: data.id, c: r.c1, bookData: data, sel: r, key: key };
     closePop();
@@ -4594,6 +4605,8 @@
       scriptureDiv(passage) + passage.html + '</div>' +
       (passage.originalOnly || passage.he ? '' : '<div class="apparatus"><div class="apparatus-title">Translation Notes</div><div class="footnote-list">' +
       renderNotes(passage.notes, ref) + '</div></div>') + renderTextNotes(passage.textNotes) +
+      '<div class="chapter-done"><button type="button" class="done-btn" data-chapter-read aria-pressed="false">' + CHECK_SVG +
+      '<span class="done-label">Mark ' + escapeAttr(ref) + ' Read</span></button><p class="chapter-done-note"></p></div>' +
       '<p class="sel-more">Open the whole chapter: ' + cs.map(function (c) {
         return '<a href="?r=' + data.id + '.' + c + '" data-open="' + data.id + '.' + c + '">' + labelRef(data.id, c) + '</a>';
       }).join(' &middot; ') + '</p></section>';
@@ -4601,6 +4614,7 @@
     applyDivineName(document.getElementById('portions'));
     sfbDecorate();
     decorateMaps();
+    drawChapterDone();
     if (window.DBPodcast && DBPodcast.refresh) DBPodcast.refresh();
   }
 

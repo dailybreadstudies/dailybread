@@ -403,6 +403,9 @@ Hebrew Names also changes the names of books named after a person (`HEB_BOOKS` i
   Section colours (validated for colour-blindness): Torah rust, Prophets teal, Writings gold, Apostles indigo (`--bb0..3`).
 - Bible reader: "Mark <Book> <c> Read" under each chapter → `progress.chapters['GEN.1'] = date`; shown as read (disabled)
   when this year's completed daily readings already cover the whole chapter.
+  Selections (`?r=GEN.44.18-47.27`) have the same button; the mark goes in the same list under the selection's own key
+  (`progress.chapters['GEN.44.18-47.27']`, read back by `markRef`), so it syncs and archives like a chapter and counts just its verses.
+  A chapter or selection whose verses are all covered by other marks also shows as read.
 - Years: `PLAN_YEAR` (5787). A date's year = the loaded plan's year if inside PLAN_START..PLAN_END, else Hebrew year with
   1–22 Tishrei counting to the year before. On load, marks from earlier years move to `progress.archive[year]`
   (readings stored with their passages) and show under "Past years". When the 5788 plan is loaded, update
