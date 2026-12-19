@@ -434,7 +434,7 @@ in the day's order). Progress page: year bar, totals, by-section bars, catch-up 
 
 ## Section icons on Today (Dec 2026 — John's account only)
 Fine-line drawings above each section, to break up the text: Today (sunrise over the Judean hills, above the date), Today in
-History (Temple front), Blessings (oil lamp), Torah/Maftir (scroll), Prophets/Haftarah (shofar), Writings (kinnor), Apostles (boat),
+History (Jerusalem: wall, gate and houses; the Temple front it had first is kept in `tools/section-icons/spare.json`), Blessings (oil lamp), Torah/Maftir (scroll), Prophets/Haftarah (shofar), Writings (kinnor), Apostles (boat),
 Commentary (menorah, above the line about *Messiah in the Torah* after the Torah reading), the printed journal (above the journal line).
 `assets/sections.js` adds them beside what reader.js draws (MutationObserver; the icon of a reading follows its book) and
 `assets/sections.css` styles them, all under `html.sec-icons`. Nobody else downloads the drawings (`data/section-icons.json`).

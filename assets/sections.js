@@ -11,7 +11,7 @@
   var body = document.body, root = document.documentElement, reader = document.getElementById('reader');
   if (!reader || !window.MutationObserver || body.getAttribute('data-edition') === 'kids' || (body.getAttribute('data-page') || 'today') !== 'today') return;
   var JOHN = '301fb8e297be6804fe1d29bf3fc1c0cbc65e92409cb1a8578fc8f880398b1a80';   // SHA-256 of the account email, as in tracks.js
-  var V = 1;             // raise when data/section-icons.json changes
+  var V = 2;             // raise when data/section-icons.json changes
   var on = false, icons = null, watcher = null;
   var TORAH = ['GEN', 'EXO', 'LEV', 'NUM', 'DEU'];
   var PROPHETS = ['JOS', 'JDG', '1SA', '2SA', '1KI', '2KI', 'ISA', 'JER', 'EZK', 'HOS', 'JOL', 'AMO', 'OBA', 'JON', 'MIC', 'NAM', 'HAB', 'ZEP', 'HAG', 'ZEC', 'MAL'];

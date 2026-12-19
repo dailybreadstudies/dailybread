@@ -73,7 +73,7 @@ i.l(fr); i.t("M34 101.500C46 99 54 103 64 106C71 108 79 107.500 85 105.500")
 for x,y,h in ((24,75.600,23),(32.500,74.800,16)):
     t=poly(f"M{x} {y}C{x-3.800} {y-2} {x-2.800} {y-h*.6} {x} {y-h}C{x+2.800} {y-h*.6} {x+3.800} {y-2} {x} {y}z"); i.s(t,1.3,gap=1.5); i.t([(x,y),(x,y+3.500)],1.2)
 N['today']=i
-# TODAY IN HISTORY — the Temple front
+# SPARE — the Temple front (was Today in History until 19 Dec 2026; kept in spare.json)
 i=F(); J=dict(join=2)
 for k,(a,y) in enumerate([(14,99),(19,94.500),(24,90)]): i.s(box(a,y,120-a,y+4.500),1.3,**J)
 i.s(box(30,36,90,90),**J)
@@ -86,6 +86,34 @@ for k in range(7):
     x=30.6+k*8.6; i.l([(x,25),(x,21.5),(x+1.8,21.5),(x+1.8,18),(x+5.4,18),(x+5.4,21.5),(x+7.2,21.5),(x+7.2,25)],1.15,join=2)
 for k in range(0):
     x=30+k*6.750; pass
+N['temple']=i
+# TODAY IN HISTORY — Jerusalem: the city wall with its gate, flat-roofed and domed houses climbing the hill behind it.
+# No minarets, and only small house domes of even size (nothing like the Dome of the Rock).
+i=F(); G=1.3
+def win(x,y,w=2.6,h=4.6): i.s(poly(f"M{x-w/2} {y+h}V{y+w/2}a{w/2} {w/2} 0 0 1 {w} 0V{y+h}z"),.9)
+def flat(x0,x1,y,eave=1.6):
+    i.s(box(x0,y,x1,90),1.35,join=2); i.s(box(x0-eave,y-3.2,x1+eave,y),1.25,join=2)
+def dome(x0,x1,y,h=.46):
+    r=(x1-x0)/2-1.6; i.s(poly([((x0+x1)/2+r*math.cos(math.radians(a)),y-r*2*h*math.sin(math.radians(a))) for a in range(0,181,4)]),1.35)
+    i.s(box(x0,y,x1,90),1.35,join=2)
+def cyp(x,y,h,w=3.9): i.s(poly(f"M{x} {y}C{x-w*1.1} {y-2} {x-w*.8} {y-h*.6} {x} {y-h}C{x+w*.8} {y-h*.6} {x+w*1.1} {y-2} {x} {y}z"),1.25,gap=1)
+cyp(13.5,84,24); cyp(22,84,17,3.2); cyp(107,84,21)
+flat(47,69,37,1.5); win(53.5,43); win(62.5,43)
+dome(69,84,47); win(77.5,52)
+flat(31,47,49,1.5); win(37,54.5)
+flat(38,54,66,1.5); win(46,70.5,2.6,4)
+dome(54,72,58); win(63,63.5)
+flat(72,89,63,1.5); win(77.5,68,2.6,4.2); win(83.8,68,2.6,4.2)
+dome(25,38,65.5); win(31.5,69.8,2.6,4.2)
+dome(89,102,69)
+st=106/25; P0=[(7,101)]
+for k in range(25):
+    y=78.5 if k%2==0 else 81; P0+=[(7+k*st,y),(7+(k+1)*st,y)]
+i.s(Polygon(P0+[(113,101)]),1.35,join=2)
+for a,b,y in ((12,20,87),(26,34,91),(15,22,95.5),(74,81,88),(93,101,87),(84,91,92.5),(99,107,95.5)): i.t([(a,y),(b,y)],.9)
+i.s(poly("M47 101V92.500a7 7 0 0 1 14 0V101z"),1.4); i.t("M44.300 92.500a9.700 9.700 0 0 1 19.400 0",.9)
+i.l([(4,101),(116,101)],1.5)
+i.t("M26 107H94",1.1); i.k=affinity.translate(i.k,0,-7)
 N['history']=i
 # BLESSINGS — menorah, semicircular branches on a three-footed base
 i=F(); cy=38
@@ -207,5 +235,6 @@ N['journal']=i
 N['blessings'],N['commentary']=N['commentary'],N['blessings']
 if __name__=='__main__':
     D={k:v.path() for k,v in N.items()}
+    json.dump({'temple':D.pop('temple')},open(os.path.join(os.path.dirname(__file__),'spare.json'),'w'))   # not used on the site
     json.dump(D,open(os.path.join(ROOT,'data/section-icons.json'),'w'),separators=(',',':'))
     print({k:len(v) for k,v in D.items()})
