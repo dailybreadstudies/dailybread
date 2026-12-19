@@ -984,7 +984,9 @@ a.sref:hover { color: var(--accent-deep); text-decoration-color: var(--accent-so
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 clamp(16px, 3.2vw, 40px);
   border-bottom: 1px solid var(--rule); background: var(--paper);
   background: color-mix(in oklab, var(--paper) 96%, #000);              /* older browsers: 4% darker */
-  background: oklch(from var(--paper) calc(l * 0.96) calc(c * 0.6) h); } /* 4% darker and less saturated than the page, in every theme */
+  background: oklch(from var(--paper) calc(l * 0.96) calc(c * 0.6) h); } /* 4% darker and less saturated than the page (light, dark) */
+:root[data-theme="sepia"] .topbar { background: color-mix(in oklab, var(--paper) 97%, #000);   /* sepia: the page's own tone, only a touch darker (less saturated it looked grey) */
+  background: oklch(from var(--paper) calc(l * 0.972) calc(c * 1.08) h); }
 .tb-logo { justify-self: start; display: flex; align-items: center; padding: 4px 0; color: var(--heading); text-decoration: none; }
 .tb-logo-img { display: block; height: 15px; width: auto; fill: currentColor; }   /* assets/img/logo-dark.svg, drawn in the theme's heading colour */
 .tb-logo:hover { color: var(--accent-deep); }
