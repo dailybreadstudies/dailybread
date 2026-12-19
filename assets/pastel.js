@@ -1,29 +1,41 @@
-/* "Pastel", an optional colour theme (Dec 2026): the colours are in assets/pastel.css, under html[data-palette="pastel"].
- * John's account only for now: the choice "Theme: Classic · Pastel" is added to the settings menu (Display, under Appearance)
- * for that account alone, and nobody else's page changes. To open it to everyone, let allowed() resolve true and drop the
- * dbs-auth test in wanted(). Light, Sepia, Dark and Auto stay a separate choice (settings.theme in reader.js).
- * Loaded in the <head>, so a saved choice is in place before the page paints. Kept in localStorage 'dbs-palette'.
+/* The Theme menu (Dec 2026): Clean · Line Art · Illuminated Pastel, one dropdown under Appearance in the settings menu.
+ *   clean  — the site as everyone has it, no section drawings
+ *   line   — the fine-line drawings above the sections of Today (assets/sections.js)
+ *   pastel — John's painted pictures, the landscape of the day and the pastel colours (assets/pastel.css, html[data-palette="pastel"])
+ * John's account only for now: nobody else has the menu, and their pages do not change. To open it to everyone, let allowed()
+ * resolve true here and in sections.js, drop the email() test in show(), and make 'clean' the default in saved().
+ * Light, Sepia, Dark and Auto stay a separate choice (settings.theme in reader.js).
+ * Loaded in the <head>, so a saved choice is in place before the page paints. Kept in localStorage 'dbs-look'.
  */
 (function () {
   'use strict';
-  var root = document.documentElement, KEY = 'dbs-palette';
+  var root = document.documentElement, KEY = 'dbs-look', LOOKS = ['clean', 'line', 'pastel'], DEFAULT = 'line';
   if (root.classList.contains('kids')) return;
   var JOHN = '301fb8e297be6804fe1d29bf3fc1c0cbc65e92409cb1a8578fc8f880398b1a80';   // SHA-256 of the account email, as in tracks.js
-  var TEXT = { en: ['Theme', 'Classic', 'Pastel'], sv: ['Tema', 'Klassiskt', 'Pastell'], he: ['ערכת צבעים', 'קלאסי', 'פסטל'] };
+  var TEXT = { en: ['Theme', 'Clean', 'Line Art', 'Illuminated Pastel'], sv: ['Tema', 'Ren', 'Linjeteckning', 'Illuminerad pastell'],
+    he: ['ערכת עיצוב', 'נקי', 'איורי קו', 'פסטל מאויר'] };
   var mayUse = false;
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function email() { try { return (JSON.parse(get('dbs-auth') || 'null') || {}).email || ''; } catch (e) { return ''; } }
-  function wanted() { return get(KEY) === 'pastel' && !!email(); }
-  function show(on) {
-    if (on) root.setAttribute('data-palette', 'pastel'); else root.removeAttribute('data-palette');
-    Array.prototype.forEach.call(document.querySelectorAll('#settings-panel [data-palette-opt]'), function (b) {
-      b.setAttribute('aria-pressed', String((b.getAttribute('data-palette-opt') === 'pastel') === on));
-    });
+  function saved() {
+    var v = get(KEY);
+    if (LOOKS.indexOf(v) >= 0) return v;
+    if (get('dbs-palette') === 'pastel') return 'pastel';      // the two settings this menu replaced (19 Dec 2026)
+    try { if (JSON.parse(get('dbs-settings') || '{}').illustrations === false) return 'clean'; } catch (e) { /* ignore */ }
+    return DEFAULT;
+  }
+  function show(ok) {
+    var v = ok && email() ? saved() : 'clean', before = root.getAttribute('data-look');
+    root.setAttribute('data-look', v);
+    if (v === 'pastel') root.setAttribute('data-palette', 'pastel'); else root.removeAttribute('data-palette');
+    var sel = document.querySelector('#settings-panel [data-look-select]');
+    if (sel) sel.value = v;
+    if (v !== before) document.dispatchEvent(new Event('dbs-look'));
   }
   function choose(v) {
-    try { if (v === 'pastel') localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) { /* this visit only */ }
-    show(v === 'pastel');
+    try { localStorage.setItem(KEY, v); localStorage.removeItem('dbs-palette'); } catch (e) { /* private browsing */ }
+    show(true);
   }
   function allowed() {
     var e = email();
@@ -39,21 +51,18 @@
     var t = TEXT[(root.lang || 'en').slice(0, 2)] || TEXT.en;
     row = document.createElement('div');
     row.className = 'sp-row sp-pal';
-    row.innerHTML = '<span class="sp-label">' + t[0] + '</span><div class="sp-seg sp-ctl" role="group" aria-label="' + t[0] + '">' +
-      '<button type="button" data-palette-opt="classic">' + t[1] + '</button><button type="button" data-palette-opt="pastel">' + t[2] + '</button></div>';
+    row.innerHTML = '<span class="sp-label">' + t[0] + '</span><select class="sp-select sp-ctl" data-look-select aria-label="' + t[0] + '">' +
+      LOOKS.map(function (v, i) { return '<option value="' + v + '">' + t[i + 1] + '</option>'; }).join('') + '</select>';
     sw.closest('.sp-row').insertAdjacentElement('afterend', row);
-    row.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-palette-opt]');
-      if (b) choose(b.getAttribute('data-palette-opt'));
-    });
+    row.querySelector('select').addEventListener('change', function () { choose(this.value); });
   }
-  function start() { allowed().then(function (ok) { mayUse = ok; menu(); show(ok && wanted()); }); }
+  function start() { allowed().then(function (ok) { mayUse = ok; menu(); show(ok); }); }
 
-  show(wanted());
+  show(true);
   function ready() {
     start();
     var reset = document.querySelector('#settings-panel [data-reset]');
-    if (reset) reset.addEventListener('click', function () { if (mayUse) choose('classic'); });   // "Reset to defaults"
+    if (reset) reset.addEventListener('click', function () { if (mayUse) choose(DEFAULT); });   // "Reset to defaults"
     document.addEventListener('dbs-account-changed', start);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();

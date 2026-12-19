@@ -77,7 +77,7 @@
 
   // Which page this is: 'today' (index.html) or 'progress' (progress.html)
   var PAGE = document.body.getAttribute('data-page') || 'today';
-  var settings = { size: 1, font: 'serif', theme: 'system', divineName: 'lord', messianic: true, illustrations: true, hebrewNames: false, location: null, original: 'off', cantillation: false, blessingsOpen: false, justify: true, layout: 'spaced', verseNumbers: true, apostlesTwice: false, apostlesSince: null, ntOrig: 'grc', heNT: 'delitzsch', otOrig: 'he', showOG: false, marginTitles: true, version: 'bsb', heDivine: 'pointed', heFont: '', heVerseNums: 'letters' };
+  var settings = { size: 1, font: 'serif', theme: 'system', divineName: 'lord', messianic: true, hebrewNames: false, location: null, original: 'off', cantillation: false, blessingsOpen: false, justify: true, layout: 'spaced', verseNumbers: true, apostlesTwice: false, apostlesSince: null, ntOrig: 'grc', heNT: 'delitzsch', otOrig: 'he', showOG: false, marginTitles: true, version: 'bsb', heDivine: 'pointed', heFont: '', heVerseNums: 'letters' };
   var DEFAULTS = JSON.parse(JSON.stringify(settings));   // for "Reset to defaults" in the A/א menu
   try {
     var saved = JSON.parse(localStorage.getItem(KEY + 'settings') || '{}');
@@ -356,8 +356,6 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { msubFontsReady = 1; queueMsub(); });
 
   function applyLook() {
-    document.documentElement.setAttribute('data-illustrations', settings.illustrations === false ? 'off' : 'on');   // the Illustrations switch (assets/sections.js)
-    document.dispatchEvent(new Event('dbs-illustrations'));
     queueMsub();
     document.documentElement.style.fontSize = SIZES[settings.size] + '%';
     document.documentElement.classList.toggle('font-sans', settings.font === 'sans');
@@ -3233,7 +3231,7 @@
         else if (current && current.day) loadDay(current.day.date, true);
         return;
       }
-      if (key === 'justify' || key === 'verseNumbers' || key === 'marginTitles' || key === 'illustrations') applyLook();   // display only
+      if (key === 'justify' || key === 'verseNumbers' || key === 'marginTitles') applyLook();   // display only
       else rerender();   // re-render with the new wording
     }
     saveSettings();

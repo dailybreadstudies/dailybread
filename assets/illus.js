@@ -56,7 +56,7 @@
   }
   var byId = {};
 
-  // The Illustrations switch in the settings menu (assets/sections.js) sets html.illus-off
+  // html.illus-off hides the illustration buttons (not set by anything since the Theme menu replaced the Illustrations switch, Dec 2026)
   function isOff() { return document.documentElement.classList.contains('illus-off'); }
   function refresh() {
     var pins = document.querySelectorAll('.dbi-pin');

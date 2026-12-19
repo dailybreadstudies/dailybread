@@ -439,16 +439,16 @@ Commentary (menorah, above the line about *Messiah in the Torah* after the Torah
 `assets/sections.js` adds them beside what reader.js draws (MutationObserver; the icon of a reading follows its book) and
 `assets/sections.css` styles them, all under `html.sec-icons`. Nobody else downloads the drawings (`data/section-icons.json`).
 Jerusalem stands once, above the Today box, for Today and Today in History together; it shows when either of them does (Dec 2026).
-**Illustrations** (a switch at the end of Display in the settings menu, added by sections.js for the same account;
-`settings.illustrations`, on by default) turns on and off both these icons and the illustration buttons beside the verses (illus.js,
-`html.illus-off`); maps, finds and family trees stay. To open them to everyone: let `allowed()` in sections.js resolve true. Drawings are made by `tools/section-icons/build.py`; after a
+The **Theme** menu decides whether they show (see Pastel below). To open them to everyone: let `allowed()` in sections.js resolve true. Drawings are made by `tools/section-icons/build.py`; after a
 change raise `V` in sections.js. Design choices (John): one colour, no circle around them, no crosses, nothing like the Dome of the Rock.
 
 ## Pastel, an optional colour theme (Dec 2026 — John's account only)
-Settings menu → Display → **Theme: Classic · Pastel** (under Appearance). Classic is the default and unchanged; Light, Sepia, Dark and
-Auto (`data-theme`) work with both. `assets/pastel.js` (in the `<head>` of every Classic page, after the Light/Dark script) sets
-`html[data-palette="pastel"]`, checks the account and adds the menu row; the choice is kept per device in `localStorage['dbs-palette']`,
-and "Reset to defaults" returns to Classic. `assets/pastel.css` holds the colours only (the reader.css tokens, plus a few rules).
+Settings menu → Display → **Theme**, one dropdown: **Clean** (no section drawings; what everyone else sees) · **Line Art** (the fine-line drawings) ·
+**Illuminated Pastel**. It replaced the Classic/Pastel choice and the Illustrations switch (19 Dec 2026). Light, Sepia, Dark and Auto (`data-theme`) work with all three.
+`assets/pastel.js` (in the `<head>` of every Classic page, after the Light/Dark script) sets `html[data-look]` and, for Pastel, `html[data-palette="pastel"]`,
+checks the account and adds the menu row; kept per device in `localStorage['dbs-look']`; "Reset to defaults" gives Line Art.
+The illustrations beside the verses (illus.js) show in all three themes, like maps and finds.
+`assets/pastel.css` holds the colours only (the reader.css tokens, plus a few rules).
 Main colour: pastel periwinkle (`--p-main`, with indigo text on it) for buttons and chosen options; John found the first version's deep apricot
 too harsh, so do not bring burnt orange back. `--accent` is a soft indigo for links and small text, the labels a little darker than his list (at least 4.5:1);
 `--p-apricot` is his apricot for underlines, checks and play. "Mark … Complete" turns soft peach when done.
