@@ -1195,7 +1195,7 @@
       saveSettings();
       note.hidden = e.target.value !== 'bsb';
       refreshPanel();
-      if (current && current.bible) loadChapter(current.book, current.c, null, true);   // fetch the text again in the chosen translation
+      if (current && current.bible) reloadBible();   // fetch the text again in the chosen translation
       else if (current && current.day) loadDay(current.day.date, true);
     });
   }
@@ -3149,7 +3149,7 @@
     } else if (t.hasAttribute('data-hevn')) {
       settings.heVerseNums = t.getAttribute('data-hevn');
       saveSettings();
-      if (current && current.bible) loadChapter(current.book, current.c, null, true);   // headings and references too
+      if (current && current.bible) reloadBible();   // headings and references too
       else if (current && current.day) loadDay(current.day.date, true);
       else rerender();
     } else if (t.hasAttribute('data-hediv')) {
@@ -3159,7 +3159,7 @@
       settings.heNT = t.getAttribute('data-hent');
       if (heText() && current) {   // another Hebrew NT as the reading text: fetch it
         saveSettings();
-        if (current.bible) loadChapter(current.book, current.c, null, true); else loadDay(current.day.date, true);
+        if (current.bible) reloadBible(); else loadDay(current.day.date, true);
       } else rerender();
     } else if (t.hasAttribute('data-otorig')) {
       settings.otOrig = t.getAttribute('data-otorig');
@@ -4261,7 +4261,7 @@
   });
 
   // ── Bible: browse any chapter (separate from the daily plan) ─
-  // URL ?r=JHN.3 or ?r=JHN.3.16. The daily reading is never changed by browsing.
+  // URL ?r=JHN.3 or ?r=JHN.3.16, or only some verses: ?r=JHN.3.1-18 (parseSelection). The daily reading is never changed by browsing.
   var GROUPS = [
     ['Torah', 'תּוֹרָה', ['GEN', 'EXO', 'LEV', 'NUM', 'DEU']],
     ['Prophets', 'נְבִיאִים', ['JOS', 'JDG', '1SA', '2SA', '1KI', '2KI', 'ISA', 'JER', 'EZK', 'HOS', 'JOL', 'AMO', 'OBA',
@@ -4352,6 +4352,24 @@
     return { book: book, c: c, v: m[3] ? +m[3] : null };
   }
 
+  // A selection of verses in the Bible reader: ?r=ISA.42.5-43.10, or in parts ?r=ISA.27.6-28.13_29.22-23 → as parseRef;
+  // null when it is an ordinary chapter or verse (parseTarget)
+  function parseSelection(text) {
+    var m = String(text).trim().match(/^([1-3]?[A-Za-z]{2,3})\.([\d.]+-[\d.]+(?:_[\d.-]+)*|[\d.]+(?:_[\d.-]+)+)$/), r;
+    var book = m && m[1].toUpperCase(), n = m && chapterCount(book);
+    if (!n) return null;
+    try { r = parseRef(book + ' ' + m[2].replace(/\./g, ':').replace(/_/g, '; ')); } catch (e) { return null; }
+    var ok = (r.parts || [r]).every(function (p) { return p.c1 >= 1 && p.c2 >= p.c1 && p.c2 <= n; });
+    return ok ? r : null;
+  }
+  // Open what ?r= asks for: a selection, or a chapter (at a verse)
+  function openTarget(text, replace) {
+    var sel = parseSelection(text);
+    if (sel) return loadSelection(sel, text, replace);
+    var t = parseTarget(text);
+    return t ? loadChapter(t.book, t.c, t.v, replace) : null;
+  }
+
   // Turn scripture references in note / intro text into tappable links
   var REF_RE = null;
   function refRegex() {
@@ -4412,11 +4430,12 @@
   function rerender() {
     if (!current) return;
     var ids = current.bible ? [current.book] : Object.keys(current.books);
-    if (current.bible) origChapters[current.book] = [current.c];
+    if (current.bible) origChapters[current.book] = current.sel ? selChapters(current.sel) : [current.c];
     else ids.forEach(function (id) { origChapters[id] = chaptersOf(current.day, id); });
     var anchor = readingAnchor();
     neededOrig(ids).then(function () {
-      if (current.bible) renderChapter(current.bookData, current.c, null);
+      if (current.sel) renderSelection(current.bookData, current.sel, current.key);
+      else if (current.bible) renderChapter(current.bookData, current.c, null);
       else renderDay(current.day, current.books);
       restoreAnchor(anchor);
     });
@@ -4437,6 +4456,27 @@
     });
   }
 
+  function selChapters(r) {
+    var cs = [];
+    (r.parts || [r]).forEach(function (p) { for (var c = p.c1; c <= p.c2; c++) if (cs.indexOf(c) < 0) cs.push(c); });
+    return cs;
+  }
+  // Only the chosen verses, as one reading (the Haftarah and Apostles links on torah-portions.html)
+  function loadSelection(r, key, replace) {
+    origChapters[r.book] = selChapters(r);
+    return Promise.all([loadText(r.book, [r]), neededOrig([r.book])]).then(function (res) {
+      var url = location.pathname + '?r=' + key;
+      if (replace) history.replaceState({ r: key }, '', url); else history.pushState({ r: key }, '', url);
+      renderSelection(res[0], r, key);
+      window.scrollTo(0, 0);
+    }).catch(function (err) {
+      document.getElementById('portions').innerHTML = '<p class="status">Sorry, that passage could not be loaded. (' + err.message + ')</p>';
+    });
+  }
+  function reloadBible() {   // the same chapter or selection again, e.g. in another translation
+    return current.sel ? loadSelection(current.sel, current.key, true) : loadChapter(current.book, current.c, null, true);
+  }
+
   function neighbour(book, c, dir) {
     var order = [].concat.apply([], GROUPS.map(function (g) { return g[2]; }));   // the Bible menu's order
     var i = order.indexOf(book);
@@ -4448,7 +4488,7 @@
     return i > 0 ? { book: order[i - 1], c: chapterCount(order[i - 1]) } : null;
   }
   function stepChapter(dir) {
-    if (!current || !current.bible) return;
+    if (!current || !current.bible || current.sel) return;
     var n = neighbour(current.book, current.c, dir);
     if (n) loadChapter(n.book, n.c);
   }
@@ -4534,6 +4574,34 @@
         setTimeout(function () { mark.scrollIntoView({ block: 'center' }); }, 30);
       }
     }
+  }
+
+  // A selection: its range in the title, no chapter arrows and no "Mark Read" (that is for whole chapters); the chapters
+  // it comes from are one tap away at the foot
+  function renderSelection(data, r, key) {
+    current = { bible: true, book: data.id, c: r.c1, bookData: data, sel: r, key: key };
+    closePop();
+    var passage = renderParts(data, r, 1), g = groupOf(data.id), ref = displayRef(r);
+    document.getElementById('day-header').innerHTML = '';
+    var dt = document.getElementById('day-tools'); if (dt) dt.innerHTML = '';
+    document.title = ref + (KIDS ? ' · Daily Bread for Kids' : ' · Daily Bread Online');
+    var cs = selChapters(r);
+    document.getElementById('portions').innerHTML =
+      '<section class="portion active bible-view is-selection" data-book="' + data.id + '" data-c="' + r.c1 + '" aria-label="' + escapeAttr(ref) + '">' +
+      '<p class="division-label">' + g[0] + ' <span class="he">' + noNikud(g[1]) + '</span></p>' +
+      '<h2 class="chapter-head"><span>' + ref + audioButton('bible:' + key, r, data) + '</span></h2>' +
+      (passage.titles.length ? '<p class="chapter-sub">' + passage.titles.join(' &middot; ') + '</p>' : '') +
+      scriptureDiv(passage) + passage.html + '</div>' +
+      (passage.originalOnly || passage.he ? '' : '<div class="apparatus"><div class="apparatus-title">Translation Notes</div><div class="footnote-list">' +
+      renderNotes(passage.notes, ref) + '</div></div>') + renderTextNotes(passage.textNotes) +
+      '<p class="sel-more">Open the whole chapter: ' + cs.map(function (c) {
+        return '<a href="?r=' + data.id + '.' + c + '" data-open="' + data.id + '.' + c + '">' + labelRef(data.id, c) + '</a>';
+      }).join(' &middot; ') + '</p></section>';
+    applyFilters(document.getElementById('portions'));
+    applyDivineName(document.getElementById('portions'));
+    sfbDecorate();
+    decorateMaps();
+    if (window.DBPodcast && DBPodcast.refresh) DBPodcast.refresh();
   }
 
   // Bible picker panel
@@ -4730,7 +4798,7 @@
   window.addEventListener('popstate', function () {
     var q = new URLSearchParams(location.search);
     var r = q.get('r'), d = q.get('d');
-    if (r) { var t = parseTarget(r); if (t) loadChapter(t.book, t.c, t.v, true); return; }
+    if (r) { openTarget(r, true); return; }
     if (!d) d = pickDate(planDays);
     if (planDays.indexOf(d) >= 0 && (!current || !current.day || current.day.date !== d)) loadDay(d, true);
   });
@@ -4749,8 +4817,8 @@
       hebrewNames = namesReplacer(res[2]);
       if (PAGE === 'progress') { drawProgressPage(); return; }
       var r = new URLSearchParams(location.search).get('r');
-      var t = r && parseTarget(r);
-      if (t) return loadChapter(t.book, t.c, t.v, true);
+      var opened = r && openTarget(r, true);
+      if (opened) return opened;
       return loadDay(pickDate(planDays), true);
     })
     .catch(function (err) {

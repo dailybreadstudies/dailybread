@@ -26,7 +26,7 @@ GitHub Pages publishes in a minute or two. Always `git pull` first — other ses
   **$29/month and the 2-week trial are written in the page — update if they change**). Planned next: Introduction to the Bible.
 - After the Torah reading on Today (Classic only), one quiet line: "Go deeper into <portion> with … Messiah in the Torah … Torah Class".
 - `torah-portions.html?d=DATE` — **Torah Portions** (Dec 2026): the journal's table of all 54 portions (meaning, Torah, standard Haftarah, suggested
-  Apostles; dotted bracket = may be read together), written straight in the page from the 5787 journal pp. 11–14; every passage links to its first verse in the Bible reader (`./?r=`, English numbering). Not in the menu: opened from the
+  Apostles; dotted bracket = may be read together), written straight in the page from the 5787 journal pp. 11–14; the Torah passages link to their first verse in the Bible reader (`./?r=GEN.6.9`), the Haftarah and Apostles open only the selection with its range as the title (`./?r=ISA.42.5-43.10`, parts joined by `_`: `ISA.27.6-28.13_29.22-23`; `parseSelection`/`renderSelection` in reader.js; English numbering). Not in the menu: opened from the
   portion's name on Today (dotted underline, Classic only). assets/portions.js marks that day's row (both rows of a double portion, none in a
   feast week) and shows that week's commentary teaser at the foot when data/commentary.json has one.
 - `maps-test.html` — copy of index for trying map changes (keep its settings panel and blessings in step with index).

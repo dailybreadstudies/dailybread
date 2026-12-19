@@ -1204,6 +1204,8 @@ html.no-verses .scripture .verse-num { font-size: 0; margin: 0; }
 .bb-past-y { color: var(--heading); font-variant-numeric: tabular-nums; }
 .bb-past-n { color: var(--muted); }
 /* Bible reader: mark a chapter read */
+.sel-more { text-align: center; margin: 2.2rem 0 1rem; font: 400 0.85rem/1.8 var(--sans); color: var(--muted); }
+.sel-more a { color: var(--accent); white-space: nowrap; text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
 .chapter-done { text-align: center; margin: 2.2rem 0 0.4rem; }
 .chapter-done .done-btn { margin: 0 auto; }
 .chapter-done .done-btn:disabled { cursor: default; }
