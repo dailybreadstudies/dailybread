@@ -201,7 +201,7 @@
 :root:root:root[data-palette="pastel"] .dp-item.is-listening .dp-label { color: var(--accent); }
 
 /* John's painted pictures in place of the line drawings (assets/img/pastel/, made by tools/pastel-art/prepare.py); only fetched
-   when Pastel shows them. Jerusalem has its own rules below. */
+   when Pastel shows them. Today in History has its own rules below. */
 :root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary, .sec-journal) { width: 150px; height: 124px; }
 :root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary, .sec-journal)::after { content: ""; position: absolute; inset: 0; background: center / contain no-repeat;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -226,10 +226,10 @@
   background: var(--p-blot); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; pointer-events: none; }
 :root:root:root[data-palette="pastel"] .sec-ic:is(.sec-history, .sec-prophets, .sec-writings, .sec-journal)::before { background: var(--p-blot2); }
 :root:root:root[data-palette="pastel"] .sec-ic.sec-today::before { -webkit-mask-image: url("img/pastel/blot-today.svg?v=1"); mask-image: url("img/pastel/blot-today.svg?v=1"); }
-/* Jerusalem (Today and Today in History): a wide, low picture on a long, flat blot */
-:root:root:root[data-palette="pastel"] .sec-ic.sec-history { width: min(258px, 70vw); height: auto; margin-bottom: 1.7rem; aspect-ratio: 3.05; }
+/* Books, scrolls and an hourglass (Today and Today in History): a wide, low picture on a long, flat blot */
+:root:root:root[data-palette="pastel"] .sec-ic.sec-history { width: min(258px, 70vw); height: auto; margin-bottom: 1.7rem; aspect-ratio: 3.02; }
 :root:root:root[data-palette="pastel"] .sec-ic.sec-history svg { display: none; }
-:root:root:root[data-palette="pastel"] .sec-ic.sec-history::after { content: ""; position: absolute; inset: 0; background: url("img/pastel/history.webp?v=1") center / contain no-repeat;
+:root:root:root[data-palette="pastel"] .sec-ic.sec-history::after { content: ""; position: absolute; inset: 0; background: url("img/pastel/history.webp?v=2") center / contain no-repeat;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 :root:root:root[data-palette="pastel"] .sec-ic.sec-history::before { width: 135%; height: auto; aspect-ratio: 2; background: var(--p-blot);
   -webkit-mask-image: url("img/pastel/blot-history.svg?v=2"); mask-image: url("img/pastel/blot-history.svg?v=2"); }
