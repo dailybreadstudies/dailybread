@@ -443,6 +443,17 @@ Commentary (menorah, above the line about *Messiah in the Torah* after the Torah
 `html.illus-off`); maps, finds and family trees stay. To open them to everyone: let `allowed()` in sections.js resolve true. Drawings are made by `tools/section-icons/build.py`; after a
 change raise `V` in sections.js. Design choices (John): one colour, no circle around them, no crosses, nothing like the Dome of the Rock.
 
+## Pastel, an optional colour theme (Dec 2026 — John's account only)
+Settings menu → Display → **Theme: Classic · Pastel** (under Appearance). Classic is the default and unchanged; Light, Sepia, Dark and
+Auto (`data-theme`) work with both. `assets/pastel.js` (in the `<head>` of every Classic page, after the Light/Dark script) sets
+`html[data-palette="pastel"]`, checks the account and adds the menu row; the choice is kept per device in `localStorage['dbs-palette']`,
+and "Reset to defaults" returns to Classic. `assets/pastel.css` holds the colours only (the reader.css tokens, plus a few rules).
+John's palette: apricot, periwinkle, indigo. `--accent` is a deeper apricot for links and small text and the labels are a little darker than his list (both at least
+4.5:1); `--p-apricot` is his lighter one for underlines, checks and play. "Mark … Complete" and "Well done!" are periwinkle.
+Progress section colours (`--bb0–3`) and the maps (`--dbm-*`) are left alone; Bible text is neutral. The dark block is written twice (Dark, and Auto
+on a dark device): change both. Not on Kids (make_kids_pages.py drops it). A new Classic page needs the pastel.css link and the pastel.js script.
+To open it to everyone, see the note at the top of pastel.js. Next: his nine grainy pastel illustrations (transparent PNGs) for this theme.
+
 ## Ideas discussed, not built yet
 - **Sign-in, progress sync and the Ariel Media email list: full plan agreed in `docs/SIGN-IN-PLAN.md`** (start once dailybread.online is connected).
 - Four section progress bars across the whole year (needs the full plan loaded).

@@ -57,6 +57,9 @@ def kidsify(html, page):
                   r'\1\n  <link rel="stylesheet" href="../assets/kids.css">', html, count=1)
     if '../assets/kids.css' not in html:
         raise SystemExit('make_kids_pages: could not add kids.css')
+    # Pastel is a Classic colour theme
+    html = re.sub(r'\s*<link rel="stylesheet" href="\.\./assets/pastel\.css[^"]*">', '', html)
+    html = re.sub(r'\s*<script src="\.\./assets/pastel\.js[^"]*"></script>', '', html)
     # The Busy Moms podcast is not offered on Kids
     html = re.sub(r'\s*<link rel="stylesheet" href="\.\./assets/podcast\.css[^"]*">', '', html)
     html = re.sub(r'<script src="\.\./assets/podcast\.js[^"]*"></script>\n?', '', html)
