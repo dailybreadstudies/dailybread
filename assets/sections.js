@@ -1,6 +1,8 @@
 /* Section icons on Today (Dec 2026): a fine-line drawing above each section, to break up the text.
  * John's account only for now: nothing is added, and the drawings are not even fetched, for anyone else.
  * To open them to everyone, let allowed() resolve true. Drawings: tools/section-icons/build.py -> data/section-icons.json.
+ * "Illuminated" in the settings menu (Display) turns them on and off: the switch is added here, for the same readers; its value is
+ * settings.illuminated in reader.js, which announces it as html[data-illuminated] and the event 'dbs-illuminated'.
  * The icons are added beside what reader.js draws (which it redraws freely): decorate() only adds what is missing.
  */
 (function () {
@@ -14,6 +16,25 @@
   var PROPHETS = ['JOS', 'JDG', '1SA', '2SA', '1KI', '2KI', 'ISA', 'JER', 'EZK', 'HOS', 'JOL', 'AMO', 'OBA', 'JON', 'MIC', 'NAM', 'HAB', 'ZEP', 'HAG', 'ZEC', 'MAL'];
   var WRITINGS = ['PSA', 'PRO', 'JOB', 'SNG', 'RUT', 'LAM', 'ECC', 'EST', 'DAN', 'EZR', 'NEH', '1CH', '2CH'];
   var LABELS = { commentary: { en: 'Commentary', sv: 'Kommentar', he: 'פירוש' }, journal: { en: 'The printed journal', sv: 'Den tryckta dagboken', he: 'היומן המודפס' } };
+
+  var SWITCH = { en: ['Illuminated', 'Section drawings, as in old manuscripts'],
+    sv: ['Illuminerad', 'Teckningar som i gamla handskrifter'],
+    he: ['מאויר', 'איורים כמו בכתבי יד עתיקים'] };
+  function lang() { return (root.lang || 'en').slice(0, 2); }
+  function menu(ok) {
+    var b = document.querySelector('#settings-panel [data-setting="illuminated"]');
+    if (!ok) { if (b) b.remove(); return; }
+    var sw = document.querySelector('#settings-panel .sp-swatches'), sec = sw && sw.closest('.sp-sec');
+    if (b || !sec) return;
+    var t = SWITCH[lang()] || SWITCH.en;
+    b = document.createElement('button');
+    b.type = 'button'; b.className = 'sp-switch';
+    b.setAttribute('role', 'switch'); b.setAttribute('data-setting', 'illuminated');
+    b.setAttribute('aria-checked', String(root.getAttribute('data-illuminated') !== 'off'));
+    b.innerHTML = '<span class="sp-switch-text"><span class="sp-switch-title">' + t[0] + '</span><span class="sp-switch-sub">' + t[1] + '</span></span>' +
+      '<span class="sp-track" aria-hidden="true"><span class="sp-thumb"></span></span>';
+    sec.appendChild(b);
+  }
 
   function allowed() {
     var a = null;
@@ -43,9 +64,9 @@
       prev.setAttribute('aria-hidden', 'true');
       target.parentNode.insertBefore(prev, target);
       if (label) {
-        var p = document.createElement('p'), lang = (root.lang || 'en').slice(0, 2);
+        var p = document.createElement('p');
         p.className = 'sec-label';
-        p.textContent = label[lang] || label.en;
+        p.textContent = label[lang()] || label.en;
         target.parentNode.insertBefore(p, target);
       }
     }
@@ -66,29 +87,33 @@
     });
     // Day complete: the journal keeps its own place below, so it is not also folded into "Well done!"
     each('.dd-journal', function (s) {
+      if (s.hidden) return;
       var dot = s.previousSibling;
-      if (dot && dot.nodeType === 3) dot.nodeValue = dot.nodeValue.replace(/\s*\u00b7\s*$/, '');
-      s.remove();
+      if (dot && dot.nodeType === 3) { s._before = dot.nodeValue; dot.nodeValue = dot.nodeValue.replace(/\s*\u00b7\s*$/, ''); }
+      s.hidden = true;
     });
   }
-  function start() {
-    allowed().then(function (ok) {
-      if (ok === on) return;
-      on = ok;
-      root.classList.toggle('sec-icons', ok);
-      if (!ok) {
-        if (watcher) { watcher.disconnect(); watcher = null; }
-        each('.sec-ic, .sec-label', function (x) { x.remove(); });
-        return;
-      }
-      watcher = new MutationObserver(decorate);
-      watcher.observe(reader, { childList: true, subtree: true });
-      decorate();
-      if (!icons) fetch('data/section-icons.json?v=' + V).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (d) { icons = d; each('.sec-ic', draw); })
-        .catch(function () { root.classList.remove('sec-icons'); on = false; if (watcher) watcher.disconnect(); each('.sec-ic, .sec-label', function (x) { x.remove(); }); });
-    });
+  function clear() {
+    if (watcher) { watcher.disconnect(); watcher = null; }
+    each('.sec-ic, .sec-label', function (x) { x.remove(); });
+    each('.dd-journal[hidden]', function (s) { if (s._before) s.previousSibling.nodeValue = s._before; s.hidden = false; });
   }
+  var mayUse = false;
+  function apply() {
+    var want = mayUse && root.getAttribute('data-illuminated') !== 'off';
+    if (want === on) return;
+    on = want;
+    root.classList.toggle('sec-icons', on);
+    if (!on) { clear(); return; }
+    watcher = new MutationObserver(decorate);
+    watcher.observe(reader, { childList: true, subtree: true });
+    decorate();
+    if (!icons) fetch('data/section-icons.json?v=' + V).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { icons = d; each('.sec-ic', draw); })
+      .catch(function () { on = false; root.classList.remove('sec-icons'); clear(); });
+  }
+  function start() { allowed().then(function (ok) { mayUse = ok; menu(ok); apply(); }); }
+  document.addEventListener('dbs-illuminated', apply);
   start();
   document.addEventListener('dbs-account-changed', start);
 })();

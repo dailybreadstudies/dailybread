@@ -438,7 +438,8 @@ History (Temple front), Blessings (oil lamp), Torah/Maftir (scroll), Prophets/Ha
 Commentary (menorah, above the line about *Messiah in the Torah* after the Torah reading), the printed journal (above the journal line).
 `assets/sections.js` adds them beside what reader.js draws (MutationObserver; the icon of a reading follows its book) and
 `assets/sections.css` styles them, all under `html.sec-icons`. Nobody else downloads the drawings (`data/section-icons.json`).
-To open them to everyone: let `allowed()` in sections.js resolve true. Drawings are made by `tools/section-icons/build.py`; after a
+**Illuminated** (a switch at the end of Display in the settings menu, added by sections.js for the same account; `settings.illuminated`, on
+by default) turns them on and off. To open them to everyone: let `allowed()` in sections.js resolve true. Drawings are made by `tools/section-icons/build.py`; after a
 change raise `V` in sections.js. Design choices (John): one colour, no circle around them, no crosses, nothing like the Dome of the Rock.
 
 ## Ideas discussed, not built yet
