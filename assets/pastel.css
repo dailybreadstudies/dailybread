@@ -1,5 +1,5 @@
 /* "Pastel": an optional colour theme beside the classic one (John's account only for now; assets/pastel.js sets
-   html[data-palette="pastel"]). Colours only: no sizes, spacing or fonts. It has its own Light, Sepia and Dark, and Auto follows
+   html[data-palette="pastel"]). Colours and section pictures only: no spacing or fonts. It has its own Light, Sepia and Dark, and Auto follows
    the device, through the same data-theme as reader.css. Tokens as in reader.css, plus:
    --p-nav top bar · --p-apricot the lighter apricot (underlines, checks, play) · --p-logo DAILY BREAD · --p-mount a map mark kept as it was.
    Main colour: periwinkle. --p-main/--p-hover the pastel fills, --p-on the dark text on them; --accent a soft indigo for links and small text, --muted/--accent-soft/--accent-faint the labels: all at least 4.5:1.
@@ -191,6 +191,22 @@
 :root:root:root[data-palette="pastel"] .sec-ic { color: var(--p-icon); }
 :root:root:root[data-palette="pastel"] :is(.dp-label, .page-weekday:not(.is-holy), .sec-label) { color: var(--muted); }
 :root:root:root[data-palette="pastel"] .dp-item.is-listening .dp-label { color: var(--accent); }
+
+/* John's painted pictures in place of the line drawings (assets/img/pastel/, made by tools/pastel-art/prepare.py); only fetched
+   when Pastel shows them. Today, Today in History and the journal keep the line drawing until their pictures come. */
+:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary) { width: 150px; height: 124px; background: center / contain no-repeat;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary) svg { display: none; }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-blessings { background-image: url("img/pastel/blessings.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-torah { background-image: url("img/pastel/torah.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-prophets { background-image: url("img/pastel/prophets.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-writings { background-image: url("img/pastel/writings.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-apostles { background-image: url("img/pastel/apostles.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-commentary { background-image: url("img/pastel/commentary.webp?v=1"); }
+:root:root:root[data-palette="pastel"][data-theme="dark"] .sec-ic { filter: brightness(0.94); }
+:root:root:root[data-palette="pastel"][data-theme="dark"] .sec-ic.sec-blessings { background-image: url("img/pastel/blessings-dark.webp?v=1"); }   /* a fainter glow */
+@media (prefers-color-scheme: dark) { :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .sec-ic { filter: brightness(0.94); }
+  :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .sec-ic.sec-blessings { background-image: url("img/pastel/blessings-dark.webp?v=1"); } }
 
 /* Blue written into single pages: the flashcards (a light card on a photo in every mode) and the "Completed" badge */
 :root:root:root[data-palette="pastel"] .dose-box .fc-card .fc-gloss, :root:root:root[data-palette="pastel"] .pc-ok { color: #4f5e9e; }

@@ -453,7 +453,10 @@ too harsh, so do not bring burnt orange back. `--accent` is a soft indigo for li
 `--p-apricot` is his apricot for underlines, checks and play. "Mark … Complete" turns soft peach when done.
 Progress section colours (`--bb0–3`) and the maps (`--dbm-*`) are left alone; Bible text is neutral. The dark block is written twice (Dark, and Auto
 on a dark device): change both. Not on Kids (make_kids_pages.py drops it). A new Classic page needs the pastel.css link and the pastel.js script.
-To open it to everyone, see the note at the top of pastel.js. Next: his nine grainy pastel illustrations (transparent PNGs) for this theme.
+To open it to everyone, see the note at the top of pastel.js. 
+**Pastel pictures (19 Dec 2026):** six of John's painted pictures replace the line drawings in Pastel: blessings (lamp), torah (scroll), prophets (shofar),
+writings (harp), apostles (boat), commentary (menorah). All in pastel.css as backgrounds of `.sec-ic` (a little larger: 150 × 124), files in
+`assets/img/pastel/` (the lamp has a `-dark` copy with a fainter glow). Still to come: today, history, journal: run `tools/pastel-art/prepare.py`, then add the name to the rules (raise `?v=` when replacing a picture).
 
 ## Ideas discussed, not built yet
 - **Sign-in, progress sync and the Ariel Media email list: full plan agreed in `docs/SIGN-IN-PLAN.md`** (start once dailybread.online is connected).
