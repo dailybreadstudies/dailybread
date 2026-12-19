@@ -41,7 +41,7 @@
     .tp-table th, .tp-table td { text-align: start; vertical-align: baseline; padding: 0.8rem 1.2rem 0.8rem 0; border-bottom: 1px solid var(--rule); }
     .tp-table thead th { font: 600 0.68rem/1.4 var(--sans); letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent);
       border-top: 1px solid var(--line-strong); border-bottom-color: var(--line-strong); }
-    .tp-table th:nth-child(1) { width: 17.5%; } .tp-table th:nth-child(2) { width: 18%; } .tp-table th:nth-child(3) { width: 17.5%; } .tp-table th:nth-child(4) { width: 19%; } .tp-table th:nth-child(6) { width: 11.5%; }
+    .tp-table th:nth-child(1) { width: 19%; } .tp-table th:nth-child(2) { width: 20%; } .tp-table th:nth-child(3) { width: 18.5%; } .tp-table th:nth-child(4) { width: 20.5%; } .tp-table th:nth-child(6) { width: 40px; }
     .tp-table tbody th { position: relative; font: 600 1.12rem/1.5 var(--serif); color: var(--heading); }
     .tp-table td { font: 400 1.05rem/1.5 var(--serif); color: var(--ink); }
     .tp-table .tp-m { font-style: italic; color: var(--ink-soft); }
@@ -52,7 +52,7 @@
     :is(.tp-table td, .tp-lead) a:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; border-radius: 3px; }
     /* Lars Enarson's commentary, for the portions that have an article (filled in by assets/portions.js) */
     .tp-table .tp-c { text-align: center; padding-inline-end: 0; white-space: nowrap; }
-    .tp-table thead .tp-c { letter-spacing: 0.1em; }
+    .tp-table thead .tp-c { font-size: 0; }   /* as narrow as the icon; the heading is for screen readers */
     .tp-table td.tp-c a { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: -10px 0; vertical-align: middle;
       border-radius: 50%; color: var(--accent); text-decoration: none; transition: background 0.2s, color 0.2s; }
     .tp-table td.tp-c a:hover { background: var(--accent); color: var(--on-accent); }
@@ -81,14 +81,30 @@
     .tp-btn { display: inline-flex; align-items: center; height: 48px; padding: 0 26px; border-radius: 24px; background: var(--accent); color: var(--on-accent);
       font: 600 0.8rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
     .tp-btn:hover { background: var(--accent-deep); }
-    /* The two-volume commentary */
-    .tp-ad { padding: clamp(56px, 10vh, 110px) 0; }
-    .tp-cm[hidden] + .tp-ad { margin-top: 3rem; border-top: 1px solid var(--rule); }
-    .tp-ad .tp-in { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 100px); align-items: center; }
-    .tp-ad .tp-p { font-size: clamp(1.05rem, 1.3vw, 1.18rem); line-height: 1.75; color: var(--ink-soft); margin: 0 0 1.8rem; max-width: 32em; text-wrap: pretty; }
-    .tp-book-img { display: block; text-align: center; transition: transform 0.3s; }
-    .tp-book-img:hover { transform: translateY(-4px); }
-    .tp-book-img img { width: min(100%, 340px); height: auto; filter: drop-shadow(0 16px 24px rgba(55,44,35,0.28)); }
+    /* The two-volume commentary: the photo fills the right of a page-wide dark band and fades into it under the words */
+    .tp-ad { position: relative; overflow: hidden; background: #17110c; color: #fff; display: flex; align-items: center;
+      min-height: clamp(540px, 53vw, 940px); padding: clamp(56px, 9vh, 100px) 0; }
+    .tp-cm[hidden] + .tp-ad { margin-top: 5rem; }
+    .tp-ad-pic { position: absolute; top: 0; bottom: 0; inset-inline-end: 0; width: 78%; }
+    .tp-ad-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 74%; }
+    .tp-ad-pic::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, #17110c 0%, rgba(23,17,12,0.9) 14%, rgba(23,17,12,0.5) 30%, rgba(23,17,12,0.12) 46%, rgba(23,17,12,0) 58%); }
+    .tp-ad .tp-in { position: relative; z-index: 1; width: 100%; pointer-events: none; }
+    .tp-ad-tx { max-width: min(22rem, 31vw); pointer-events: auto; }
+    .tp-ad .tp-k { color: #e9d9c6; }
+    .tp-ad .tp-t { color: #fff; font-size: clamp(2.2rem, 4.3vw, 4rem); line-height: 1.1; margin-bottom: 1.3rem; }
+    .tp-ad .tp-t em { color: #f0dcc4; }
+    .tp-ad .tp-p { font-size: clamp(1.02rem, 1.25vw, 1.18rem); line-height: 1.75; color: rgba(255,255,255,0.86); margin: 0 0 2rem; text-wrap: pretty; }
+    .tp-ad .tp-btn { background: #fff; color: #2b1f16; }
+    .tp-ad .tp-btn:hover { background: #f0dcc4; }
+    .tp-ad .tp-btn:focus-visible { outline: 2px solid #f0dcc4; outline-offset: 3px; }
+    @media (max-width: 860px) {   /* the photo on top, the words under it */
+      .tp-ad { display: block; min-height: 0; padding: 0 0 56px; }
+      .tp-ad-pic { position: relative; display: block; width: 100%; aspect-ratio: 1 / 0.92; }
+      .tp-ad-pic img { object-position: 57% 60%; }
+      .tp-ad-pic::after { background: linear-gradient(0deg, #17110c 0%, rgba(23,17,12,0.55) 12%, rgba(23,17,12,0) 30%); }
+      .tp-ad-tx { max-width: 34rem; padding-top: 1.2rem; }
+    }
     .tp-foot { max-width: 1480px; margin: 0 auto; padding: 28px clamp(26px, 6vw, 96px) 40px; font: 400 0.74rem/1.9 var(--sans); color: var(--faint-text); }
     .tp-foot a { color: inherit; text-underline-offset: 2px; text-decoration-color: var(--rule); }
     @media (prefers-reduced-motion: reduce) { .tp-img { transition: none; } }
@@ -96,8 +112,6 @@
       .tp-head, .tp-book { display: block; }
       .tp-bh { position: static; margin-bottom: 1rem; }
       .tp-en { display: inline; }
-      .tp-table th:nth-child(6) { width: 6%; }
-      .tp-table thead .tp-c { font-size: 0; }   /* no room for the word: the icon speaks for itself */
       .tp-table th, .tp-table td { padding-inline-end: 0.8rem; }
       .tp-table td { font-size: 0.96rem; }
     }
@@ -125,8 +139,7 @@
       .tp-table tr.is-week > * { background: none; }
       .tp-table tr.is-week th { box-shadow: none; padding-inline-start: 12px; }
       .tp-table tr.is-week td:nth-of-type(2) { padding-inline-start: 12px; }
-      .tp-cm .tp-in, .tp-ad .tp-in { grid-template-columns: 1fr; }
-      .tp-book-img { order: -1; } .tp-book-img img { width: 230px; }
+      .tp-cm .tp-in { grid-template-columns: 1fr; }
       .tp-btn { width: 100%; justify-content: center; }
     }
   </style>
@@ -264,14 +277,16 @@
 
 <!-- The commentary itself, in print -->
 <section class="tp-ad">
+  <a class="tp-ad-pic" href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener" tabindex="-1" aria-hidden="true"><img
+    src="assets/img/messiah-in-the-torah-shelf.jpg" srcset="assets/img/messiah-in-the-torah-shelf-sm.jpg 1100w, assets/img/messiah-in-the-torah-shelf.jpg 2000w"
+    sizes="(max-width: 860px) 110vw, 80vw" width="2000" height="1500" loading="lazy" decoding="async" alt=""></a>
   <div class="tp-in">
-    <div>
+    <div class="tp-ad-tx">
       <p class="tp-k">Torah commentary · Lars Enarson</p>
       <h2 class="tp-t">Messiah in the <em>Torah</em></h2>
       <p class="tp-p">1,300 pages of commentary on every weekly portion and the five feasts, in two hardcover volumes, written over twelve years with one goal: discipleship to Jesus.</p>
       <a class="tp-btn" href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener">Get the two-volume set</a>
     </div>
-    <a class="tp-book-img" href="https://arielmedia.shop/products/torah-2vol-set-te" rel="noopener" tabindex="-1" aria-hidden="true"><picture><source srcset="assets/img/messiah-in-the-torah.webp" type="image/webp"><img src="assets/img/messiah-in-the-torah.png" width="760" height="1051" loading="lazy" decoding="async" alt=""></picture></a>
   </div>
 </section>
 </main>

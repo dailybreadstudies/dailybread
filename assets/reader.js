@@ -1842,6 +1842,16 @@
     }).join('');
   }
 
+  function toolsBox() {   // one row under the credits: "more" at the start, the tools at the end
+    var foot = document.querySelector('.reader-footer'), tools = document.getElementById('day-tools');
+    if (foot && !tools) {
+      var row = document.createElement('div'); row.className = 'rf-row';
+      var more = foot.querySelector('.credits-more'); if (more) row.appendChild(more);
+      tools = document.createElement('div'); tools.id = 'day-tools'; tools.className = 'day-tools'; row.appendChild(tools);
+      foot.appendChild(row);
+    }
+    return tools;
+  }
   function renderDay(day, books) {
     current = { day: day, books: books };
     // Header
@@ -1892,13 +1902,7 @@
     document.getElementById('day-header').innerHTML = header;
     // John's account: copy the text of the day's readings, and the day as an ebook — two quiet pills at the very foot of the
     // page, under the credits (Dec 2026; they were icons beside each reading's heading and beside the last reading)
-    var foot = document.querySelector('.reader-footer'), tools = document.getElementById('day-tools');
-    if (foot && !tools) {   // one row under the credits: "more" at the start, the tools at the end
-      var row = document.createElement('div'); row.className = 'rf-row';
-      var more = foot.querySelector('.credits-more'); if (more) row.appendChild(more);
-      tools = document.createElement('div'); tools.id = 'day-tools'; tools.className = 'day-tools'; row.appendChild(tools);
-      foot.appendChild(row);
-    }
+    var tools = toolsBox();
     if (tools) tools.innerHTML = !KIDS ? COPY_TEXT_BTN + '<span class="dt-sep" aria-hidden="true">&middot;</span>' + EBOOK_BTN() : '';
     var dayAudio = { title: 'Today’s readings', items: [] };
     refs.forEach(function (r, i) {
@@ -3265,6 +3269,12 @@
     '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
     '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>' +
     '<span>Copy the day’s text</span></button>';
+  // In the Bible reader (a chapter, a Haftarah, a whole Torah portion): the same button for the passage on the page
+  function drawBibleTools() {
+    var box = toolsBox();
+    if (box) box.innerHTML = KIDS ? '' : COPY_TEXT_BTN.replace('Copy the text of the day’s readings', 'Copy the text with its translation notes, e.g. for an audio reader')
+      .replace('Copy the full text of today’s readings', 'Copy the full text of this passage').replace('Copy the day’s text', 'Copy the text');
+  }
   var COPY_DROP = 'button, sup, svg, img, figure, aside, div, .msub, .chapter-num, .qa, .vo-label, .lxx-ref, .lxx-alt-note, .lxx-plus, .tcm, .fn-ref';
   function readingText(sec) {
     var scr = sec.querySelector('.scripture');
@@ -3319,7 +3329,7 @@
     var text = '';
     function done() {
       var t = document.querySelector('.dp-copied') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dp-copied', role: 'status' }));
-      t.textContent = 'The day’s readings copied';
+      t.textContent = current && current.bible ? 'Text copied' : 'The day’s readings copied';
       var r = b.getBoundingClientRect();
       t.style.top = (r.top + window.scrollY - 40) + 'px';
       t.style.left = Math.max(12, Math.min(r.left + window.scrollX - 101, document.documentElement.clientWidth - 242)) + 'px';
@@ -3337,10 +3347,10 @@
       text = t;
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
     }
-    if (!useSfb()) return write(dayCopyText());
+    if (!useSfb()) return write(pageCopyText());
     // Another translation is shown: copy the day in the DBV, read from a hidden frame. ClipboardItem with a promise keeps
     // the click's permission to copy (Safari) while the frame loads.
-    var p = dbvDay().then(function (w) { return w.DBDay.text(); });
+    var p = dbvPage().then(function (w) { return w.DBDay.text(); });
     if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
       navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then(function (t) { text = t; return new Blob([t], { type: 'text/plain' }); }) })])
         .then(done, function () { p.then(write); });
@@ -3358,20 +3368,30 @@
     if (intro.title) text = intro.title + '\n\n' + intro.paras.join('\n\n') + '\n\n\n' + text;
     return speakable(text);
   }
-  // This page's day, for a page that opened it in a hidden frame (dbvDay)
+  // The passage open in the Bible reader: its reference, the text, then the translation notes as in the ebook
+  // (44:5 "the words it explains" note)
+  function bibleCopyText() {
+    var sec = document.querySelector('#portions .bible-view');
+    if (!sec) return '';
+    var ref = current.sel ? displayRef(current.sel) : labelRef(current.book, current.c), notes = noteLines(sec);
+    return speakable(ref + '\n\n' + readingText(sec) + (notes.length ? '\n\n\nTranslation Notes\n\n' + notes.join('\n\n') : ''));
+  }
+  function pageCopyText() { return current && current.bible ? bibleCopyText() : dayCopyText(); }
+  // This page's day or passage, for a page that opened it in a hidden frame (dbvPage)
   window.DBDay = {
     ready: function (date) {
+      if (current && current.bible) return pageKey() === date && !!document.querySelector('.bible-view .scripture > *');
       if (!current || !current.day || current.day.date !== date || current.bible) return false;
       var secs = document.querySelectorAll('#portions section.portion');
       return secs.length > 0 && Array.prototype.every.call(secs, function (sec) { var sc = sec.querySelector('.scripture'); return sc && sc.children.length > 0; });
     },
-    text: function () { return dayCopyText(); },
+    text: function () { return pageCopyText(); },
     parts: function () { return bibleParts(); }
   };
-  // The current day in the DBV: this page when it shows the DBV, else the same day opened with ?dbv=1 in a hidden frame
+  // The current day (or the passage in the Bible reader) in the DBV: this page when it shows the DBV, else the same day opened with ?dbv=1 in a hidden frame
   var dbvFrames = {};
-  function dbvDay() {
-    var date = current && current.day && current.day.date;
+  function dbvPage() {
+    var bible = current && current.bible, date = bible ? pageKey() : current && current.day && current.day.date;
     if (!useSfb()) return Promise.resolve(window);
     if (dbvFrames[date]) return dbvFrames[date];
     dbvFrames[date] = new Promise(function (resolve, reject) {
@@ -3388,7 +3408,7 @@
         setTimeout(function () { f.remove(); delete dbvFrames[date]; }, 60000);
       }
       f.addEventListener('load', poll);
-      f.src = 'index.html?d=' + encodeURIComponent(date) + '&dbv=1';
+      f.src = 'index.html?' + (bible ? 'r=' : 'd=') + encodeURIComponent(date) + '&dbv=1';
       document.body.appendChild(f);
     });
     return dbvFrames[date];
@@ -3594,7 +3614,7 @@
     synced.then(function () {
       // Lars Enarson's commentary and the Henry/Ryle commentaries are each their own article page (read.html) since Dec 2026
       var art = function (a) { return frameParts('read.html?d=' + day.date + '&a=' + a, a === 'weekly' ? larsDone : null); };
-      var bible = dbvDay().then(function (w) { return w.DBDay.parts(); });   // the Bible text always in the DBV
+      var bible = dbvPage().then(function (w) { return w.DBDay.parts(); });   // the Bible text always in the DBV
       return Promise.all([art('weekly'), art('prophets'), art('writings'), art('apostles'), frameParts('study.html'), bible]).then(function (r) {
         return [r[0].concat(r[1], r[2], r[3]), r[4], r[5]];
       });
@@ -4552,7 +4572,7 @@
     var prev = neighbour(data.id, c, -1), next = neighbour(data.id, c, 1);
     var ref = labelRef(data.id, c);
     document.getElementById('day-header').innerHTML = '';   // no "Back to today" button: TODAY in the top menu does that
-    var dt = document.getElementById('day-tools'); if (dt) dt.innerHTML = '';   // the day's copy / ebook pills: Today only
+    drawBibleTools();
     document.title = ref + (KIDS ? ' · Daily Bread for Kids' : ' · Daily Bread Online');
     var html = '<section class="portion active bible-view" data-book="' + data.id + '" data-c="' + c + '" aria-label="' + escapeAttr(ref) + '">' +
       '<p class="division-label">' + g[0] + ' <span class="he">' + noNikud(g[1]) + '</span></p>' +
@@ -4594,7 +4614,7 @@
     closePop();
     var passage = renderParts(data, r, 1), g = groupOf(data.id), ref = displayRef(r);
     document.getElementById('day-header').innerHTML = '';
-    var dt = document.getElementById('day-tools'); if (dt) dt.innerHTML = '';
+    drawBibleTools();
     document.title = ref + (KIDS ? ' · Daily Bread for Kids' : ' · Daily Bread Online');
     var cs = selChapters(r);
     document.getElementById('portions').innerHTML =
