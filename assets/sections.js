@@ -72,9 +72,18 @@
     draw(prev);
   }
   function each(sel, fn) { Array.prototype.forEach.call(reader.querySelectorAll(sel), fn); }
+  // The landscape at the top of Today, one for each day of the week (0 = Sunday, by the day shown): only Pastel shows it (pastel.css)
+  function landscape(plan) {
+    var h = document.querySelector('.day-land');
+    if (!plan) { if (h) h.remove(); return; }
+    if (!h) { h = document.createElement('div'); h.className = 'day-land'; h.setAttribute('aria-hidden', 'true'); body.insertBefore(h, body.firstChild); }
+    var wd = document.getElementById('day-header').getAttribute('data-wd') || '0';
+    if (h.getAttribute('data-wd') !== wd) h.setAttribute('data-wd', wd);
+  }
   function decorate() {
     if (!on) return;
     var plan = reader.querySelector('#day-header .day-plan');
+    landscape(plan);
     if (!plan) return;                                        // the Bible view, Torah Portions …: Today only
     put(document.getElementById('page-date'), 'today');
     each('#today-box', function (b) { put(b, 'history'); });   // Jerusalem, once for Today and Today in History (either may be missing: sections.css)
@@ -95,6 +104,7 @@
   function clear() {
     if (watcher) { watcher.disconnect(); watcher = null; }
     each('.sec-ic, .sec-label', function (x) { x.remove(); });
+    landscape(null);
     each('.dd-journal[hidden]', function (s) { if (s._before) s.previousSibling.nodeValue = s._before; s.hidden = false; });
   }
   var mayUse = false;

@@ -232,6 +232,26 @@
 :root:root:root[data-palette="pastel"] .sec-ic.sec-commentary::before { -webkit-mask-image: url("img/pastel/blot-commentary.svg?v=1"); mask-image: url("img/pastel/blot-commentary.svg?v=1"); }
 :root:root:root[data-palette="pastel"] .sec-ic.sec-journal::before { -webkit-mask-image: url("img/pastel/blot-journal.svg?v=1"); mask-image: url("img/pastel/blot-journal.svg?v=1"); }
 
+/* The landscape of the day at the top of Today: cropped by the menu, fading out below, the date set over its foot (John, Dec 2026).
+   One picture for each weekday, assets/img/pastel/days/0.webp (Sunday) to 6.webp (Shabbat); it takes the place of the sunrise drawing */
+:root:root:root[data-palette="pastel"] .day-land { --land-h: clamp(210px, 29vw, 420px); display: block; position: absolute; z-index: 0; top: var(--topbar-h); left: 0; right: 0; margin: 0 auto;
+  width: min(1240px, 100%); height: var(--land-h); background: center 72% / cover no-repeat; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 52% 100% at 50% 0, #000 36%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.34) 68%, rgba(0,0,0,.1) 84%, transparent 97%);
+  mask-image: radial-gradient(ellipse 52% 100% at 50% 0, #000 36%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.34) 68%, rgba(0,0,0,.1) 84%, transparent 97%); }
+:root:root:root[data-palette="pastel"] .day-land ~ .reader { z-index: 1; padding-top: calc(clamp(210px, 29vw, 420px) * 0.63 - 1.2rem); }
+:root:root:root[data-palette="pastel"] .day-land ~ .reader :is(.page-date, .page-parsha) { text-shadow: 0 0 6px var(--paper), 0 0 12px var(--paper), 0 0 18px var(--paper); }
+:root:root:root[data-palette="pastel"] .day-land ~ .reader .sec-today { display: none; }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="0"] { background-image: url("img/pastel/days/0.webp?v=1"); background-position: center 8%; }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="1"] { background-image: url("img/pastel/days/1.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="2"] { background-image: url("img/pastel/days/2.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="3"] { background-image: url("img/pastel/days/3.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="4"] { background-image: url("img/pastel/days/4.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="5"] { background-image: url("img/pastel/days/5.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .day-land[data-wd="6"] { background-image: url("img/pastel/days/6.webp?v=1"); }
+:root:root:root[data-palette="pastel"][data-theme="dark"] .day-land { filter: brightness(0.72); }
+@media (prefers-color-scheme: dark) { :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .day-land { filter: brightness(0.72); } }
+@media print { :root:root:root[data-palette="pastel"] .day-land { display: none; } :root:root:root[data-palette="pastel"] .day-land ~ .reader { padding-top: 0; } }
+
 /* Blue written into single pages: the flashcards (a light card on a photo in every mode) and the "Completed" badge */
 :root:root:root[data-palette="pastel"] .dose-box .fc-card .fc-gloss, :root:root:root[data-palette="pastel"] .pc-ok { color: #4f5e9e; }
 :root:root:root[data-palette="pastel"] .dose-box .fc-bar i { background: #8b9ad9; }
