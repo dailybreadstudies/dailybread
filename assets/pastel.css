@@ -201,20 +201,23 @@
 :root:root:root[data-palette="pastel"] .dp-item.is-listening .dp-label { color: var(--accent); }
 
 /* John's painted pictures in place of the line drawings (assets/img/pastel/, made by tools/pastel-art/prepare.py); only fetched
-   when Pastel shows them. Jerusalem has its own rules below. The journal keeps the line drawing until its picture comes. */
-:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary) { width: 150px; height: 124px; }
-:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary)::after { content: ""; position: absolute; inset: 0; background: center / contain no-repeat;
+   when Pastel shows them. Jerusalem has its own rules below. */
+:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary, .sec-journal) { width: 150px; height: 124px; }
+:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary, .sec-journal)::after { content: ""; position: absolute; inset: 0; background: center / contain no-repeat;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary) svg { display: none; }
+:root:root:root[data-palette="pastel"] .sec-ic:is(.sec-blessings, .sec-torah, .sec-prophets, .sec-writings, .sec-apostles, .sec-commentary, .sec-journal) svg { display: none; }
 :root:root:root[data-palette="pastel"] .sec-ic.sec-blessings::after { background-image: url("img/pastel/blessings.webp?v=1"); }
 :root:root:root[data-palette="pastel"] .sec-ic.sec-torah::after { background-image: url("img/pastel/torah.webp?v=1"); }
 :root:root:root[data-palette="pastel"] .sec-ic.sec-prophets::after { background-image: url("img/pastel/prophets.webp?v=1"); }
 :root:root:root[data-palette="pastel"] .sec-ic.sec-writings::after { background-image: url("img/pastel/writings.webp?v=1"); }
 :root:root:root[data-palette="pastel"] .sec-ic.sec-apostles::after { background-image: url("img/pastel/apostles.webp?v=1"); }
+:root:root:root[data-palette="pastel"] .sec-ic.sec-journal::after { background-image: url("img/pastel/journal.webp?v=1"); }
 :root:root:root[data-palette="pastel"] .sec-ic.sec-commentary::after { background-image: url("img/pastel/commentary.webp?v=1"); }
 :root:root:root[data-palette="pastel"][data-theme="dark"] .sec-ic { filter: brightness(0.94); }
+:root:root:root[data-palette="pastel"][data-theme="dark"] .sec-ic.sec-journal::after { filter: drop-shadow(0 0 0.7px rgba(242, 239, 233, 0.75)); }   /* a hairline of light, so the black pen shows */
 :root:root:root[data-palette="pastel"][data-theme="dark"] .sec-ic.sec-blessings::after { background-image: url("img/pastel/blessings-dark.webp?v=1"); }   /* a fainter glow */
 @media (prefers-color-scheme: dark) { :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .sec-ic { filter: brightness(0.94); }
+  :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .sec-ic.sec-journal::after { filter: drop-shadow(0 0 0.7px rgba(242, 239, 233, 0.75)); }
   :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .sec-ic.sec-blessings::after { background-image: url("img/pastel/blessings-dark.webp?v=1"); } }
 
 /* A pale ink blot behind every section picture: its shape from tools/pastel-art/blots.py, peach behind the cooler pictures, pink behind the orange ones */
