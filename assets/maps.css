@@ -22,7 +22,7 @@
   --dbm-badge-ink: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]):not([data-theme="sepia"]) {
     --dbm-paper: #2a231c; --dbm-shade: #0c0907; --dbm-highlight: #5b4c3d;
     --dbm-water: #2f4a52; --dbm-water-line: #6b939c; --dbm-label: #e3d8ca;
     --dbm-israel: #6dbbec; --dbm-ambush: #c9c66a; --dbm-enemy: #ec6f6f; --dbm-other: #c49a5f;
