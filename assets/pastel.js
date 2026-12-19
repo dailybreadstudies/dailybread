@@ -2,16 +2,18 @@
  *   clean  — the site as everyone has it, no section drawings
  *   line   — the fine-line drawings above the sections of Today (assets/sections.js)
  *   pastel — John's painted pictures, the landscape of the day and the pastel colours (assets/pastel.css, html[data-palette="pastel"])
- * John's account only for now: nobody else has the menu, and their pages do not change. To open it to everyone, let allowed()
- * resolve true here and in sections.js, drop the email() test in show(), and make 'clean' the default in saved().
+ * John's and Sofia's accounts only for now: nobody else has the menu, and their pages do not change. To open it to everyone, let allowed()
+ * resolve true here and in sections.js, drop the email() test in show(), and let base stay 'clean'.
  * Light, Sepia, Dark and Auto stay a separate choice (settings.theme in reader.js).
  * Loaded in the <head>, so a saved choice is in place before the page paints. Kept in localStorage 'dbs-look'.
  */
 (function () {
   'use strict';
-  var root = document.documentElement, KEY = 'dbs-look', LOOKS = ['clean', 'line', 'pastel'], DEFAULT = 'line';
+  var root = document.documentElement, KEY = 'dbs-look', LOOKS = ['clean', 'line', 'pastel'];
   if (root.classList.contains('kids')) return;
   var JOHN = '301fb8e297be6804fe1d29bf3fc1c0cbc65e92409cb1a8578fc8f880398b1a80';   // SHA-256 of the account email, as in tracks.js
+  var READERS = [JOHN, '1b4429e97297a7aa7497ff8617fe03191fb9af2fe95b4180cdaa9371bf23609f'];   // John, Sofia
+  var base = 'clean';      // before a choice is made: Line Art for John (as he had it), Clean for others
   var TEXT = { en: ['Theme', 'Clean', 'Line Art', 'Illuminated Pastel'], sv: ['Tema', 'Ren', 'Linjeteckning', 'Illuminerad pastell'],
     he: ['ערכת עיצוב', 'נקי', 'איורי קו', 'פסטל מאויר'] };
   var mayUse = false;
@@ -23,7 +25,7 @@
     if (LOOKS.indexOf(v) >= 0) return v;
     if (get('dbs-palette') === 'pastel') return 'pastel';      // the two settings this menu replaced (19 Dec 2026)
     try { if (JSON.parse(get('dbs-settings') || '{}').illustrations === false) return 'clean'; } catch (e) { /* ignore */ }
-    return DEFAULT;
+    return base;
   }
   function show(ok) {
     var v = ok && email() ? saved() : 'clean', before = root.getAttribute('data-look');
@@ -41,8 +43,8 @@
     var e = email();
     if (!e || !window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(false);
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(e).trim().toLowerCase())).then(function (b) {
-      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('') === JOHN;
-    }).catch(function () { return false; });
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    }).then(function (h) { base = h === JOHN ? 'line' : 'clean'; return READERS.indexOf(h) >= 0; }).catch(function () { return false; });
   }
   function menu() {
     var row = document.querySelector('#settings-panel .sp-pal'), sw = document.querySelector('#settings-panel .sp-swatches');
@@ -62,7 +64,7 @@
   function ready() {
     start();
     var reset = document.querySelector('#settings-panel [data-reset]');
-    if (reset) reset.addEventListener('click', function () { if (mayUse) choose(DEFAULT); });   // "Reset to defaults"
+    if (reset) reset.addEventListener('click', function () { if (mayUse) choose(base); });   // "Reset to defaults"
     document.addEventListener('dbs-account-changed', start);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();

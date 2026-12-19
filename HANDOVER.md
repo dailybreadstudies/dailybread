@@ -432,7 +432,7 @@ in the day's order). Progress page: year bar, totals, by-section bars, catch-up 
   and `kids/about.html` (“The reading plan covers October 4, 2026 – October 24, 2027 (Simchat Torah 5787 through Simchat Torah 5788)”).
   Also check the Kids journal product link (`dailybread2027boys`) and any “15 years strong!” style counts.
 
-## Section icons on Today (Dec 2026 — John's account only)
+## Section icons on Today (Dec 2026 — John's and Sofia's accounts only)
 Fine-line drawings above each section, to break up the text: Today (sunrise over the Judean hills, above the date), Today in
 History (Jerusalem: wall, gate and houses, a little wider than the rest: `WIDE` in sections.js; the Temple front it had first is kept in `tools/section-icons/spare.json`), Blessings (oil lamp), Torah/Maftir (the scroll lying open at an angle; the upright one is in spare.json too), Prophets/Haftarah (shofar in the shape John showed: blunt tip, deep belly, slanted bell; the plain one is in spare.json), Writings (kinnor), Apostles (boat),
 Commentary (menorah, above the line about *Messiah in the Torah* after the Torah reading), the printed journal (above the journal line).
@@ -442,11 +442,11 @@ Jerusalem stands once, above the Today box, for Today and Today in History toget
 The **Theme** menu decides whether they show (see Pastel below). To open them to everyone: let `allowed()` in sections.js resolve true. Drawings are made by `tools/section-icons/build.py`; after a
 change raise `V` in sections.js. Design choices (John): one colour, no circle around them, no crosses, nothing like the Dome of the Rock.
 
-## Pastel, an optional colour theme (Dec 2026 — John's account only)
+## Pastel and the Theme menu (Dec 2026 — John's and Sofia's accounts only)
 Settings menu → Display → **Theme**, one dropdown: **Clean** (no section drawings; what everyone else sees) · **Line Art** (the fine-line drawings) ·
 **Illuminated Pastel**. It replaced the Classic/Pastel choice and the Illustrations switch (19 Dec 2026). Light, Sepia, Dark and Auto (`data-theme`) work with all three.
 `assets/pastel.js` (in the `<head>` of every Classic page, after the Light/Dark script) sets `html[data-look]` and, for Pastel, `html[data-palette="pastel"]`,
-checks the account and adds the menu row; kept per device in `localStorage['dbs-look']`; "Reset to defaults" gives Line Art.
+checks the account and adds the menu row; kept per device in `localStorage['dbs-look']`; before a choice is made, and after "Reset to defaults", John has Line Art and Sofia Clean (`READERS` and `base` in pastel.js; the same `READERS` in sections.js).
 The illustrations beside the verses (illus.js) show in all three themes, like maps and finds.
 `assets/pastel.css` holds the colours only (the reader.css tokens, plus a few rules).
 Main colour: pastel periwinkle (`--p-main`, with indigo text on it) for buttons and chosen options; John found the first version's deep apricot
