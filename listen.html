@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=Inter:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/reader.css?v=674e36c7">
+  <link rel="stylesheet" href="assets/reader.css?v=fa59ee61">
   <link rel="stylesheet" href="assets/podcast.css?v=1ffb8f2e">
   <script>
     try { var t = JSON.parse(localStorage.getItem('dbs-settings') || '{}').theme;
@@ -24,7 +24,7 @@
     <style>
     /* The page sits on a photograph that fades into a deep warm brown, so it uses the dark colours in every theme */
     body.listen {
-      --paper: #17130f; --ink: #e8e0d5; --ink-soft: #c8bdb0; --muted: #a39788; --accent: #c9ab8c; --accent-deep: #e6d0b8;
+      --fade: 23, 19, 15; --paper: #17130f; --ink: #e8e0d5; --ink-soft: #c8bdb0; --muted: #a39788; --accent: #c9ab8c; --accent-deep: #e6d0b8;
       --accent-soft: #b4977b; --accent-faint: #94806e; --accent-line: #5f4f42; --line-strong: #54463a; --tint: rgba(255, 240, 220, 0.06);
       --rule: #3a3028; --pop: #2f2720; --pop-ink: #efe6da; --pop-edge: #4a3e34; --faint-text: #8a7e72; --surface: #211b16;
       --surface-glass: rgba(33, 27, 22, 0.92); --on-accent: #1a140f; --heading: #f3ece2; --track: #4a4037; --shadow: rgba(0, 0, 0, 0.45);
@@ -32,11 +32,16 @@
       color-scheme: dark; color: var(--ink); background: var(--paper);
       display: block; position: relative; line-height: 1.7;
       padding: calc(var(--topbar-h) + var(--hero-h) * 0.56) 20px 4rem; }
+    /* dark theme: the same neutral greys as the rest of the site */
+    :root[data-theme="dark"] body.listen { --fade: 25, 25, 25; --paper: #191919; --line-strong: #484848; --tint: rgba(255, 255, 255, 0.06);
+      --rule: #2e2e2e; --pop: #303030; --pop-edge: #474747; --surface: #222222; --surface-glass: rgba(34, 34, 34, 0.92); --on-accent: #191919; --track: #454545; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="sepia"]) body.listen { --fade: 25, 25, 25; --paper: #191919; --line-strong: #484848; --tint: rgba(255, 255, 255, 0.06);
+      --rule: #2e2e2e; --pop: #303030; --pop-edge: #474747; --surface: #222222; --surface-glass: rgba(34, 34, 34, 0.92); --on-accent: #191919; --track: #454545; } }
     .ls-hero { position: absolute; top: var(--topbar-h); left: 0; right: 0; height: var(--hero-h); z-index: 0; pointer-events: none;
       background: url("assets/img/listen-hero.jpg") center 30% / cover no-repeat; }
     .ls-hero::after { content: ''; position: absolute; inset: 0;
-      background: linear-gradient(to bottom, rgba(23, 19, 15, 0.15) 0%, rgba(23, 19, 15, 0) 22%, rgba(23, 19, 15, 0.35) 44%,
-        rgba(23, 19, 15, 0.82) 62%, #17130f 86%); }
+      background: linear-gradient(to bottom, rgba(var(--fade), 0.15) 0%, rgba(var(--fade), 0) 22%, rgba(var(--fade), 0.35) 44%,
+        rgba(var(--fade), 0.82) 62%, var(--paper) 86%); }
     .ls { position: relative; z-index: 1; }
     .ls-eyebrow, .ls-h, .ls-lead { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55); }
     .ls { max-width: 40rem; margin: 0 auto; }
@@ -125,8 +130,8 @@
     @media (max-width: 700px) {
       body.listen { --hero-h: 64vh; padding: calc(var(--topbar-h) + var(--hero-h) * 0.56) 16px 3rem; }
       .ls-hero { background-image: url("assets/img/listen-hero-1000.jpg"); background-position: 50% 0%; }
-      .ls-hero::after { background: linear-gradient(to bottom, rgba(23, 19, 15, 0.1) 0%, rgba(23, 19, 15, 0) 18%, rgba(23, 19, 15, 0.45) 40%,
-        rgba(23, 19, 15, 0.88) 58%, #17130f 80%); }
+      .ls-hero::after { background: linear-gradient(to bottom, rgba(var(--fade), 0.1) 0%, rgba(var(--fade), 0) 18%, rgba(var(--fade), 0.45) 40%,
+        rgba(var(--fade), 0.88) 58%, var(--paper) 80%); }
       .ls-now { padding: 20px 18px 18px; }
       .ls-sub-btn { width: 100%; padding: 0 20px; }
       .ls-comm { padding: 26px 20px 24px; }
