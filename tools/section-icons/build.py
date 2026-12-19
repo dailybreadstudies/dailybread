@@ -157,6 +157,37 @@ for s in (-1,1):
         Y=lambda v:60+q*v; b=lambda a,c,d:box(x-a,min(Y(c),Y(d)),x+a,max(Y(c),Y(d)))
         i.s(b(1.700,36,43),1.25); i.s(ell(x,Y(47),2.600,4.200),1.25); i.s(b(3.200,40.500,42.500),1.15); i.s(b(8.500,33,36).buffer(.6,8),1.35)
     i.s(box(x-6,27,x+6,93)); i.t([(x+2.800,30),(x+2.800,90)],.95)
+N['scroll-upright']=i
+# TORAH — the scroll lying open at an angle (John, 19 Dec 2026; the upright one is kept in spare.json)
+i=F(); TH=math.radians(20); dx,dy=math.cos(TH),math.sin(TH); nx,ny=-dy,dx; LEN=60
+at=lambda o,a,b=0:(o[0]+dx*a+nx*b,o[1]+dy*a+ny*b)            # a along the roller, b across it
+el=lambda o,a,r,k=.42: ell(*at(o,a),r*k,r,math.degrees(TH))
+back,front=(42,26),(14,61); rb=7.6; RD=11
+# the open parchment, from under the back roller over to the front one, sagging a little
+def edge(a,sag=0):
+    p,q=at(back,a,2),at(front,a,-2); m=((p[0]+q[0])/2+dx*sag+3,(p[1]+q[1])/2+6.5)
+    return [((1-t)**2*p[0]+2*t*(1-t)*m[0]+t*t*q[0],(1-t)**2*p[1]+2*t*(1-t)*m[1]+t*t*q[1]) for t in [k/60 for k in range(61)]]
+i.s(Polygon(edge(2.5)+edge(LEN-2.5)[::-1]),1.35)
+for k,g in enumerate((27,33,24,31,36,26,32,28,60)):      # g: a gap between words
+    e=edge(8.5+k*5.4); z=44 if k<8 else 32
+    i.t(e[16:min(g,z)],1.05)
+    if g<z: i.t(e[g+3:z+1],1.05)
+# the text runs from roller to roller, as in a Torah scroll
+def roll(o,ph):         # the rolled parchment, not quite straight
+    f=lambda a,sg:at(o,a,sg*rb+.95*math.sin(a/LEN*2*math.pi+ph)*(1-.25*sg))
+    side=[f(LEN*k/40,-1) for k in range(41)]; low=[f(LEN*k/40,1) for k in range(41)]
+    return unary_union([Polygon(side+low[::-1]).buffer(0),el(o,0,rb),el(o,LEN,rb)])
+for o,ph in ((back,0),(front,.5)):
+    shaft=lambda a,b,r:Polygon([at(o,a,-r),at(o,b,-r),at(o,b,r),at(o,a,r)])
+    i.s(shaft(-11,0,1.1),1.1); i.s(ell(*at(o,-11.5),3,1.9,math.degrees(TH)),1.2)          # far handle
+    i.s(unary_union([el(o,0,RD),el(o,-1.8,RD)]).convex_hull,1.3)                           # far disc
+    i.s(roll(o,ph),1.5)
+    i.t([at(o,a,rb*.35+.95*math.sin(a/LEN*2*math.pi+ph)) for a in [12+k for k in range(34)]],.95)
+    i.s(unary_union([el(o,LEN,RD),el(o,LEN+1.8,RD)]).convex_hull,1.3); i.s(el(o,LEN+1.8,RD),1.3)     # near disc and its face
+    i.s(el(o,LEN+1.8,RD*.6),.95)
+    h=unary_union([shaft(LEN+2.2,LEN+11,1.25),ell(*at(o,LEN+12.5),3.4,2.1,math.degrees(TH)),el(o,LEN+2.2,1.25)]).buffer(.6).buffer(-.6)
+    i.s(h,1.2)
+x0,y0,x1,y1=i.k.bounds; f=min(108/(x1-x0),1.06); i.k=affinity.translate(affinity.scale(i.k,f,f,origin=((x0+x1)/2,(y0+y1)/2)),60-(x0+x1)/2,60-(y0+y1)/2)
 N['torah']=i
 # PROPHETS — shofar
 i=F()
@@ -237,6 +268,6 @@ N['journal']=i
 N['blessings'],N['commentary']=N['commentary'],N['blessings']
 if __name__=='__main__':
     D={k:v.path() for k,v in N.items()}
-    json.dump({'temple':D.pop('temple')},open(os.path.join(os.path.dirname(__file__),'spare.json'),'w'))   # not used on the site
+    json.dump({k:D.pop(k) for k in ('temple','scroll-upright')},open(os.path.join(os.path.dirname(__file__),'spare.json'),'w'))   # not used on the site
     json.dump(D,open(os.path.join(ROOT,'data/section-icons.json'),'w'),separators=(',',':'))
     print({k:len(v) for k,v in D.items()})
