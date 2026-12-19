@@ -1888,7 +1888,7 @@
     header += '<ol class="day-plan" aria-label="Today’s readings">' +
       refs.map(function (r, i) {
         var p = day.portions[i];
-        // a fast day's synagogue readings stand a little apart from the day's own (John, Dec 2026)
+        // a fast day's synagogue readings stand a little apart from the day's own, and come last (John, Dec 2026)
         var gap = i > 0 && (p.label === 'Synagogue') !== (day.portions[i - 1].label === 'Synagogue');
         return '<li class="dp-item' + (gap ? ' dp-gap' : '') + '" data-n="' + (i + 1) + '">' +
           '<button type="button" class="dp-check" data-read="' + (i + 1) + '" aria-pressed="false" aria-label="Mark ' + p.label + ' complete">' +
@@ -2118,13 +2118,30 @@
   // ── Optional track: the Apostolic Scriptures twice a year ──
   // The journal prints a second Apostolic reading in parentheses. With "Apostolic Scriptures Twice a Year" on, it is a
   // fifth reading, and the day's two Apostolic readings are named Gospels (Matthew–Acts) and Epistles (Romans–Revelation).
-  // The optional reading is always last in a day, so turning the track on or off never renumbers the other readings.
+  // The optional reading is always last in a day's data, so turning the track on or off never renumbers the other readings.
+  // It is *shown* before a fast day's synagogue readings, though (John, Dec 2026): shownOrder gives the order on the page as
+  // places in the data, and markNo turns a reading's number on the page into the number its mark is saved under.
+  function shownOrder(list) {            // [[label, ref, opt]] → places in list, in the order shown
+    var idx = list.map(function (x, i) { return i; });
+    var syn = idx.filter(function (i) { return list[i][0] === 'Synagogue'; });
+    if (!settings.apostlesTwice) return idx.filter(function (i) { return !list[i][2]; });
+    if (!syn.length) return idx;
+    var late = idx.filter(function (i) { return list[i][2] && i > syn[0]; });
+    var rest = idx.filter(function (i) { return late.indexOf(i) < 0; });
+    rest.splice.apply(rest, [rest.indexOf(syn[0]), 0].concat(late));
+    return rest;
+  }
+  function markNo(iso, n) {
+    var o = fullPlan[iso] ? shownOrder(fullPlan[iso]) : [];
+    return n <= o.length ? o[n - 1] + 1 : n;
+  }
   var GOSPEL_BOOKS = { MAT: 1, MRK: 1, LUK: 1, JHN: 1, ACT: 1 };
   var TRACK_HE = { Gospels: 'בְּשׂוֹרוֹת', Epistles: 'אִגְּרוֹת' };
   function trackLabel(ref) { return GOSPEL_BOOKS[String(ref).slice(0, 3)] ? 'Gospels' : 'Epistles'; }
   function trackEntries(list) {          // [[label, ref, opt]] → as shown with the current setting
     var hasExtra = list.some(function (x) { return x[2]; });
-    return list.filter(function (x) { return !x[2] || settings.apostlesTwice; }).map(function (x) {
+    return shownOrder(list).map(function (i) {
+      var x = list[i];
       if (settings.apostlesTwice && hasExtra && x[0] === 'Apostles') return [trackLabel(x[1]), x[1], x[2] || 0];
       return x;
     });
@@ -2136,8 +2153,9 @@
   function trackDay(day) {               // the same for a day file's portions
     var list = day.portions.map(function (p) { return [p.label, p.ref, p.optional ? 1 : 0]; });
     var shown = trackEntries(list);
-    day.portions = day.portions.filter(function (p) { return !p.optional || settings.apostlesTwice; }).map(function (p, i) {
-      var lab = shown[i][0];
+    var all = day.portions;
+    day.portions = shownOrder(list).map(function (k, i) {
+      var p = all[k], lab = shown[i][0];
       return lab === p.label ? p : Object.assign({}, p, { label: lab, he: TRACK_HE[lab] || p.he });
     });
     return day;
@@ -2213,13 +2231,14 @@
   function dayNumber(iso) {
     return Math.round((Date.parse(iso + 'T12:00:00Z') - Date.parse(PLAN_START + 'T12:00:00Z')) / 864e5) + 1;
   }
-  function isRead(iso, n) { return (progress.read[iso] || []).indexOf(n) >= 0; }
+  function isRead(iso, n) { return (progress.read[iso] || []).indexOf(markNo(iso, n)) >= 0; }   // n: the number on the page
   function readCount(iso) { return (progress.read[iso] || []).length; }
   function dayTotal(iso) { return plan[iso] ? plan[iso].filter(function (x) { return counts(iso, x); }).length : 0; }
   function dayComplete(iso) {
     return !!plan[iso] && plan[iso].length > 0 && plan[iso].every(function (x, i) { return !counts(iso, x) || isRead(iso, i + 1); });
   }
   function setRead(iso, n, on) {
+    n = markNo(iso, n);
     var list = (progress.read[iso] || []).filter(function (x) { return x !== n; });
     if (on) list.push(n);
     list.sort(function (x, y) { return x - y; });
@@ -2864,7 +2883,7 @@
     if (md) {
       var dd = md.getAttribute('data-mark-day');
       (plan[dd] || []).forEach(function (x, i) {
-        if (counts(dd, x) && !isRead(dd, i + 1)) { progress.read[dd] = (progress.read[dd] || []).concat(i + 1).sort(function (a, b) { return a - b; }); }
+        if (counts(dd, x) && !isRead(dd, i + 1)) { progress.read[dd] = (progress.read[dd] || []).concat(markNo(dd, i + 1)).sort(function (a, b) { return a - b; }); }
       });
       saveProgress();
       drawProgressPage();
