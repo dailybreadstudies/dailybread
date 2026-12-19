@@ -11,7 +11,8 @@
   var body = document.body, root = document.documentElement, reader = document.getElementById('reader');
   if (!reader || !window.MutationObserver || body.getAttribute('data-edition') === 'kids' || (body.getAttribute('data-page') || 'today') !== 'today') return;
   var JOHN = '301fb8e297be6804fe1d29bf3fc1c0cbc65e92409cb1a8578fc8f880398b1a80';   // SHA-256 of the account email, as in tracks.js
-  var V = 2;             // raise when data/section-icons.json changes
+  var V = 3;             // raise when data/section-icons.json changes
+  var WIDE = { history: '-12 0 144 120' };   // Jerusalem is a little wider than the rest (sections.css)
   var on = false, icons = null, watcher = null;
   var TORAH = ['GEN', 'EXO', 'LEV', 'NUM', 'DEU'];
   var PROPHETS = ['JOS', 'JDG', '1SA', '2SA', '1KI', '2KI', 'ISA', 'JER', 'EZK', 'HOS', 'JOL', 'AMO', 'OBA', 'JON', 'MIC', 'NAM', 'HAB', 'ZEP', 'HAG', 'ZEC', 'MAL'];
@@ -49,7 +50,7 @@
     return TORAH.indexOf(book) >= 0 ? 'torah' : PROPHETS.indexOf(book) >= 0 ? 'prophets' : WRITINGS.indexOf(book) >= 0 ? 'writings' : 'apostles';
   }
   function draw(el) {
-    if (icons && !el.firstChild) el.innerHTML = '<svg viewBox="0 0 120 120" fill="currentColor" focusable="false"><path d="' + icons[el.getAttribute('data-icon')] + '"/></svg>';
+    if (icons && !el.firstChild) el.innerHTML = '<svg viewBox="' + (WIDE[el.getAttribute('data-icon')] || '0 0 120 120') + '" fill="currentColor" focusable="false"><path d="' + icons[el.getAttribute('data-icon')] + '"/></svg>';
   }
   // The icon goes right before `target`, once; its box has its height from the start, so nothing jumps when the drawing arrives
   function put(target, name, label) {
