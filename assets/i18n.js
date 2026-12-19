@@ -221,7 +221,7 @@
   };
   // The Torah portions' meanings, from the journal where it has them
   var SV_PARASHA = {
-    'In the Beginning': 'I begynnelsen', 'Noah': 'Noa', 'Go Forth': 'Gå', 'He Appeared': 'Han uppenbarade sig', 'Sara’s Life': 'Saras liv',
+    'In the Beginning': 'I begynnelsen', 'Noah': 'Noa', 'Go Forth': 'Gå', 'He Appeared': 'Han uppenbarade sig', 'Sarah’s Life': 'Saras liv',
     'Generations': 'Generationer', 'He Went Out': 'Han gick ut', 'He Sent': 'Han sände', 'He Settled': 'Han bosatte sig', 'At the End': 'Vid slutet',
     'He Drew Near': 'Han närmade sig', 'He Lived': 'Han levde', 'Names': 'Namnen', 'I Appeared': 'Jag uppenbarade mig', 'Come': 'Kom',
     'When He Sent': 'När han sände', 'Jethro': 'Jetro', 'Judgments': 'Lagar', 'Heave Offering': 'Offerdel', 'You Shall Command': 'Du skall befalla',
@@ -402,7 +402,7 @@
     'Beresheet': 'בראשית', 'Noach': 'נח', 'Lech Lecha': 'לך לך', 'Vayera': 'וירא', 'Chayei Sarah': 'חיי שרה', 'Toldot': 'תולדות',
     'Vayetze': 'ויצא', 'Vayishlach': 'וישלח', 'Vayeshev': 'וישב', 'Miketz': 'מקץ', 'Vayigash': 'ויגש', 'Vayechi': 'ויחי',
     'Shmot': 'שמות', 'Va’era': 'וארא', 'Bo': 'בא', 'Beshalach': 'בשלח', 'Yitro': 'יתרו', 'Mishpatim': 'משפטים', 'Trumah': 'תרומה',
-    'Tetzaveh': 'תצוה', 'Ki Tisa': 'כי תשא', 'Vayak’hel': 'ויקהל', 'Pekudei': 'פקודי', 'Vayikra': 'ויקרא', 'Tsav': 'צו',
+    'Tetzaveh': 'תצוה', 'Ki Tisa': 'כי תשא', 'Vayak’hel': 'ויקהל', 'Pekudei': 'פקודי', 'Vayikra': 'ויקרא', 'Tzav': 'צו',
     'Shmini': 'שמיני', 'Tazria': 'תזריע', 'Metzora': 'מצורע', 'Acharei Mot': 'אחרי מות', 'Kedoshim': 'קדושים', 'Emor': 'אמור',
     'Behar': 'בהר', 'Bechukotai': 'בחוקותי', 'Bamidbar': 'במדבר', 'Nasso': 'נשא', 'Beha’alotcha': 'בהעלותך', 'Shlach': 'שלח',
     'Korach': 'קרח', 'Chukat–Balak': 'חוקת–בלק', 'Pinchas': 'פינחס', 'Mattot–Massei': 'מטות–מסעי', 'Dvarim': 'דברים',

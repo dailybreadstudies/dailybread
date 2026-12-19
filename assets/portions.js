@@ -14,12 +14,11 @@
   var date = new URLSearchParams(location.search).get('d') || '';
   if (!/^\d{4}-\d\d-\d\d$/.test(date)) date = today();
 
-  // Row ids are the names in plain letters; the day files spell one portion differently from the journal's table
-  var ALIAS = { tsav: 'tzav' };
+  // Row ids are the names in plain letters
   function rowsOf(name) {
     return name.split('–').map(function (n) {
       var id = n.toLowerCase().replace(/[^a-z]/g, '');
-      return document.querySelector('.tp-table tr[id="' + (ALIAS[id] || id) + '"]');
+      return document.querySelector('.tp-table tr[id="' + id + '"]');
     }).filter(Boolean);
   }
 
