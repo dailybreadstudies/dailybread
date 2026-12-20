@@ -13,8 +13,8 @@
  *   700–1099 px           centred, the column's width            beside the text, 10% past the screen  as square
  *   under 700 px          7% past the column on each side        the column's width                    the column's width
  * Beside the text: 60% of the column stays clear; sides alternate, left first in every chapter; no picture is taller than 80% of the screen.
- * A picture sits after the paragraph that holds its verse. It moves further down when it would meet an earlier picture, a margin title or
- * a map/find button; one with hardly any text left to stand beside (the end of a chapter) is centred instead.
+ * A picture sits after the paragraph that holds its verse. When a margin title or a map/find button is in the way it takes the other side; if
+ * that does not help, or it would meet an earlier picture, it moves further down. One with hardly any text left to stand beside (the end of a chapter) is centred instead.
  * A map, find or family tree opened beside the text (1100 px and up) takes the room, so the pictures step aside while one is open.
  */
 (function () {
@@ -134,23 +134,32 @@
     figs.forEach(function (f) { f.style.display = 'none'; f.style.marginTop = f.style.shapeOutside = ''; });
     figs.slice().reverse().forEach(function (f) { if (f._home && f._home.parentNode === scr) f._home.after(f); });
     all(':scope > p', scr).forEach(function (p) { p.classList.remove('beside'); });
-    var chapter = null, turn = 0, done = [];
+    var chapter = null, next = 'l', done = [];
     figs.forEach(function (f) {
       var s = byId[f.getAttribute('data-story')], i = s.inset || {}, kind = shape(s), ratio = s.width / s.height, most = TALL * vh * ratio;
       var beside = mode === 'desk' ? kind !== 'square' : mode === 'mid' && kind !== 'wide';
-      if (s.c !== chapter) { chapter = s.c; turn = 0; }
+      if (s.c !== chapter) { chapter = s.c; next = 'l'; }
       f.style.display = '';
       if (!beside) {
         centre(f, mode === 'desk' ? Math.min(0.8 * cw, most) * (k < 1 ? 0.9 : 1) : mode === 'mid' ? Math.min(cw, most) : kind === 'wide' ? 1.14 * cw : Math.min(cw, most), cw);
       } else {
-        var left = turn % 2 === 0, inner = (1 - CLEAR) * cw - GAP, w;
-        var l = i.l / 100, r = i.r / 100, out = left ? l : r;
-        if (mode === 'desk' && kind === 'tall') w = 2 * inner;
-        else w = ((left ? sr.left : vw - sr.right) + inner) / (1 + out - PAST * (1 + l + r));      // picture and back blot together run 10% past the screen's edge
-        w = Math.min(w * k, most, 1500);
-        if (left) set(f, 'story-side story-l', w, inner - w, GAP); else set(f, 'story-side story-r', w, GAP, inner - w);
+        var put = function (side) {
+          var left = side === 'l', inner = (1 - CLEAR) * cw - GAP, w, l = i.l / 100, r = i.r / 100, out = left ? l : r;
+          if (mode === 'desk' && kind === 'tall') w = 2 * inner;
+          else w = ((left ? sr.left : vw - sr.right) + inner) / (1 + out - PAST * (1 + l + r));      // picture and back blot together run 10% past the screen's edge
+          w = Math.min(w * k, most, 1500);
+          home(f);
+          if (left) set(f, 'story-side story-l', w, inner - w, GAP); else set(f, 'story-side story-r', w, GAP, inner - w);
+          return settle(f, scr, done, line);
+        };
+        var blocked = put(next);
+        if (blocked) {                                 // a margin title or button in the way: the other side, if that keeps it nearer its verse
+          var here = top(f), other = next === 'l' ? 'r' : 'l';
+          put(other);
+          if (top(f) < here - 8) next = other; else put(next);
+        }
       }
-      settle(f, scr, done, line);
+      if (!beside) settle(f, scr, done, line);
       // the end of a chapter: hardly any text left to stand beside
       if (beside) {
         var fr = f.getBoundingClientRect(), last = f, n = f;
@@ -161,7 +170,7 @@
           beside = false;
         }
       }
-      if (beside) turn++;
+      if (beside) next = next === 'l' ? 'r' : 'l';
       done.push(f);
       if (f._home) far = Math.max(far, top(f) - bottom(f._home));
     });
@@ -174,17 +183,27 @@
     return far;
   }
 
-  // Move a picture down, paragraph by paragraph, until it meets nothing
+  function home(f) {                                   // back to just after its own paragraph (and the pictures already there)
+    var at = f._home;
+    if (!at || !at.parentNode) return;
+    while (at.nextElementSibling && at.nextElementSibling.classList.contains('story') && at.nextElementSibling !== f && at.nextElementSibling.style.display !== 'none') at = at.nextElementSibling;
+    if (at.nextElementSibling !== f) at.after(f);
+  }
+
+  // Move a picture down, paragraph by paragraph, until it meets nothing. True when a margin title or button was in the way
   function settle(f, scr, done, line) {
     f.style.marginTop = f.style.shapeOutside = '';
+    var blocked = false;
     for (var go = 0; go < 60; go++) {
       var r = f.getBoundingClientRect(), side = f.classList.contains('story-side'), hit = false;
       var floor = done.reduce(function (m, d) { return Math.max(m, bottom(d)); }, -1e9);
       if (side) {
-        hit = r.top < floor + 6 || all('.msub-l, .dbm-pin, .dbf-pin, .dbt-pin, .dbi-pin', scr).some(function (e) {
+        var title = all('.msub-l, .dbm-pin, .dbf-pin, .dbt-pin, .dbi-pin', scr).some(function (e) {
           var q = e.getBoundingClientRect();
           return q.width && q.bottom > r.top - 8 && q.top < r.bottom + 8 && q.right > r.left - 4 && q.left < r.right + 4;
         });
+        hit = r.top < floor + 6 || title;
+        if (title && r.top >= floor + 6) blocked = true;
       } else {                                         // in the column: only where the text above has passed the last picture
         var prev = f.previousElementSibling;
         while (prev && prev.classList.contains('story')) prev = prev.previousElementSibling;
@@ -194,11 +213,11 @@
         if (side && r.top < floor + line + 12 && done.length && done[done.length - 1].classList.contains('story-side')) {
           f.style.marginTop = Math.round(line + 16) + 'px'; f.style.shapeOutside = 'inset(' + Math.round(line + 8) + 'px 0 0 0)';
         }
-        return;
+        return blocked;
       }
       var n = f.nextElementSibling;
       while (n && n.classList.contains('story')) n = n.nextElementSibling;
-      if (!n) return;                                  // end of the text: 'clear' in story.css keeps it below the last picture
+      if (!n) return blocked;                                  // end of the text: 'clear' in story.css keeps it below the last picture
       while (n.nextElementSibling && n.nextElementSibling.classList.contains('story') && n.nextElementSibling !== f) n = n.nextElementSibling;   // after those already there
       n.after(f);
     }
