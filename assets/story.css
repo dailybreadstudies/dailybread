@@ -7,6 +7,7 @@ html[data-palette="pastel"] .story {
   display: block; position: relative; isolation: isolate; max-width: none; margin-block: 1.4rem 1.8rem;
 }
 html[data-palette="pastel"] .story-mid { clear: both; }
+html[data-palette="pastel"] .story-top { margin-block: .4rem 2.4rem; }
 html[data-palette="pastel"] .story-side { clear: both; margin-block: .5rem 1rem; z-index: 130; }   /* above the scroll tracker (120), under the top bar and the tools (200+) */
 html[data-palette="pastel"] .story-l { float: left; }
 html[data-palette="pastel"] .story-r { float: right; }

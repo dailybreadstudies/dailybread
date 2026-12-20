@@ -12,6 +12,7 @@
  *   1100 px and up        beside the text, 10% past the screen   centred, 80% of the column            beside the text, half of it outside the column
  *   700–1099 px           centred, the column's width            beside the text, 10% past the screen  as square
  *   under 700 px          7% past the column on each side        the column's width                    the column's width
+ * A picture marked 'top' in the index opens its chapter: large, centred, above the first verse (1.75 × the column on desktop, 1.3 × on iPad).
  * Beside the text: 60% of the column stays clear; sides alternate, left first in every chapter; no picture is taller than 80% of the screen.
  * A picture sits after the paragraph that holds its verse. When a margin title or a map/find button is in the way it takes the other side; if
  * that does not help, or it would meet an earlier picture, it moves further down. One with hardly any text left to stand beside (the end of a chapter) is centred instead.
@@ -92,6 +93,12 @@
           defs(s);
           var f = figure(s), at = block;
           while (at.nextElementSibling && at.nextElementSibling.classList.contains('story')) at = at.nextElementSibling;
+          if (s.top) {                                   // above the chapter's first verse (and its section title, where that stands in the text)
+            var first = block, up = block.previousElementSibling;
+            if (up && /^(s1|s2|ms|mr|r|d)$/.test(up.className)) first = up;
+            f._top = first; first.before(f);
+            return;
+          }
           f._home = block;
           at.after(f);
         });
@@ -137,6 +144,7 @@
     if (mode === 'phone') k = 1;
     // start again from each picture's own paragraph, out of the flow until its turn comes
     figs.forEach(function (f) { f.style.display = 'none'; f.style.marginTop = f.style.shapeOutside = ''; });
+    figs.forEach(function (f) { if (f._top && f._top.parentNode === scr) f._top.before(f); });
     figs.slice().reverse().forEach(function (f) { if (f._home && f._home.parentNode === scr) f._home.after(f); });
     all(':scope > p', scr).forEach(function (p) { p.classList.remove('beside'); });
     var chapter = null, next = 'l', done = [];
@@ -145,6 +153,12 @@
       var beside = mode === 'desk' ? kind !== 'square' : mode === 'mid' && kind !== 'wide';
       if (s.c !== chapter) { chapter = s.c; next = 'l'; }
       f.style.display = '';
+      if (f._top) {                                    // the chapter's opening picture: large, wider than the column
+        centre(f, mode === 'phone' ? 1.14 * cw : Math.min(mode === 'desk' ? 1.75 * cw : 1.3 * cw, 0.92 * vw, most), cw);
+        f.classList.add('story-top');
+        done.push(f);
+        return;
+      }
       if (!beside) {
         centre(f, mode === 'desk' ? Math.min(0.8 * cw, most) * (k < 1 ? 0.9 : 1) : mode === 'mid' ? Math.min(cw, most) : kind === 'wide' ? 1.14 * cw : Math.min(cw, most), cw);
       } else {
