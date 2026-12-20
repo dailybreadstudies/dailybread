@@ -1,6 +1,7 @@
 """Story pictures, both steps for any painting: python3 cut.py <painting.png> <id> [--mode trace|frame] [--seed N] [--out DIR]
 (blot.py + back.py made the first picture, Esther 5:5; this does the same for paintings of any size, and for those painted to the edge.)
 
+  blob   THE DEFAULT (John, 20 Dec 2026: no custom cutting): the whole sheet in one simple ink blot, roughly round for a square sheet
   trace  the outline follows the painting (paint floating on a plain ground). Where the paint runs off the sheet, the sheet's own hand-made edge is used.
   frame  the whole sheet, cut to a large uneven ink blot (full scenes, and portraits on a coloured ground)
 
@@ -12,7 +13,7 @@ import argparse, json, os
 import cv2, numpy as np
 from PIL import Image
 
-ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('id'); ap.add_argument('--mode', default='trace'); ap.add_argument('--round', action='store_true')
+ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('id'); ap.add_argument('--mode', default='blob'); ap.add_argument('--round', action='store_true')
 ap.add_argument('--seed', type=int, default=9); ap.add_argument('--out', default='data/story'); A = ap.parse_args()
 im = cv2.imread(A.src); H, W = im.shape[:2]; U = max(W, H) / 3104          # U: size against the first painting
 rng = np.random.default_rng(A.seed)
@@ -24,10 +25,10 @@ def smooth(c, n=600, cut=16):
     z = np.fft.ifft(np.fft.fft(z) * np.exp(-(np.fft.fftfreq(n, 1 / n) / cut) ** 2)); return np.c_[z.real, z.imag]
 
 def sheet():      # a large uneven blot that fills the sheet: a rounded rectangle whose edge wanders inwards
-    th = np.linspace(0, 2 * np.pi, 900, endpoint=False); p = 5.0
+    th = np.linspace(0, 2 * np.pi, 900, endpoint=False); p = 2.4 if A.mode == 'blob' and max(W, H) / min(W, H) < 1.3 else 5.0
     r = (np.abs(np.cos(th)) ** p + np.abs(np.sin(th)) ** p) ** (-1 / p)
     w = sum(a * rng.uniform(.6, 1.1) * np.cos(h * th + rng.uniform(0, 6.28)) for h, a in ((2, .3), (3, .5), (5, .6), (7, .45), (9, .3), (12, .16)))
-    w = (w - w.min()) / (w.max() - w.min()); r = r * (1 - .052 * w)
+    w = (w - w.min()) / (w.max() - w.min()); r = r * (1 - (.03 if p < 3 else .052) * w)
     c = np.c_[W / 2 + r * np.cos(th) * W / 2, H / 2 + r * np.sin(th) * H / 2]
     lo, hi = c.min(0), c.max(0); m = 3 * U
     return (c - lo) / (hi - lo) * [W - 2 * m, H - 2 * m] + m
@@ -36,7 +37,7 @@ P = round(110 * U); S = sheet() + P
 pad = cv2.copyMakeBorder(im, P, P, P, P, cv2.BORDER_REPLICATE); PH, PW = pad.shape[:2]
 sm = np.zeros((PH, PW), np.uint8); cv2.fillPoly(sm, [np.round(S).astype(np.int32)], 1)
 keep = None
-if A.mode == 'frame':
+if A.mode in ('frame', 'blob'):
     c = S; clean = pad; keep = sm.copy()
 else:
     edge = np.concatenate([im[:max(4, round(60 * U))].reshape(-1, 3), im[-max(4, round(40 * U)):].reshape(-1, 3)]); bg = np.median(edge, 0)
@@ -64,7 +65,7 @@ else:
         c = max(cv2.findContours(t, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)[:, 0, :].astype(float)
 c = smooth(c, cut=16 if A.mode == 'trace' else 40)
 lo, hi = (0, 0), (PW, PH)
-if A.mode == 'frame' or (A.mode == 'trace' and max(touch) > .04): lo, hi = (P, P), (P + W, P + H)
+if A.mode in ('frame', 'blob') or (A.mode == 'trace' and max(touch) > .04): lo, hi = (P, P), (P + W, P + H)
 x0, y0 = np.maximum(np.floor(c.min(0)), lo).astype(int); x1, y1 = np.minimum(np.ceil(c.max(0)), hi).astype(int)
 c = np.clip(c, [x0, y0], [x1, y1]); rect = clean[y0:y1, x0:x1]; h, w = rect.shape[:2]
 
