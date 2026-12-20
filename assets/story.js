@@ -1,25 +1,32 @@
 /* Daily Bread Online — story pictures (Illuminated Pastel theme only)
  *
- * Wide painted scenes that sit beside the Bible text, cut to a hand-made ink-blot outline (a vector clip-path) with a paler, slightly
- * larger blot behind. Data: data/story/index.json (see its first line). Styles: assets/story.css.
+ * Painted scenes in the Bible text, each cut to a hand-made ink-blot outline (a vector clip-path) with a paler, slightly larger blot
+ * behind. Data: data/story/index.json (see its first line), made with tools/story/cut.py. Styles: assets/story.css.
  *
  * Shown only while html[data-palette="pastel"] is set, which assets/pastel.js allows for John's and Sofia's accounts. Nobody else
  * downloads the index or a picture. The reader calls DBStory.decorate(root) after it draws a passage (as for maps and illustrations);
  * switching the theme draws or removes the pictures through the 'dbs-look' event.
  *
- * Wide screens (1100 px and up): the picture floats left, runs 10% of its width past the screen's left edge and reaches into the
- * text column until 60% of the column is clear. The paragraphs beside it are set ragged right (class "beside"). A map, find or
- * family tree opened beside the text takes the room, so the pictures step aside (body.story-hide) while one is open.
- * Narrower screens: the picture stands between the paragraphs, full width of the text.
+ * Layout (agreed 20 Dec 2026; place() works it out from the real sizes on the page). Shape = width ÷ height: wide above 1.2, portrait below 0.9.
+ *                         wide                                   square                                portrait
+ *   1100 px and up        beside the text, 10% past the screen   centred, 80% of the column            beside the text, half of it outside the column
+ *   700–1099 px           centred, the column's width            beside the text, 10% past the screen  as square
+ *   under 700 px          7% past the column on each side        the column's width                    the column's width
+ * Beside the text: 60% of the column stays clear; sides alternate, left first in every chapter; no picture is taller than 80% of the screen.
+ * A picture sits after the paragraph that holds its verse. It moves further down when it would meet an earlier picture, a margin title or
+ * a map/find button; one with hardly any text left to stand beside (the end of a chapter) is centred instead.
+ * A map, find or family tree opened beside the text (1100 px and up) takes the room, so the pictures step aside while one is open.
  */
 (function () {
   'use strict';
   var root = document.documentElement, SVG = 'http://www.w3.org/2000/svg';
   if (root.classList.contains('kids')) return;
   var DATA = (document.body && document.body.getAttribute('data-edition') === 'kids' ? '../' : '') + 'data/story/index.json';
+  var WIDE = 1100, MID = 700, GAP = 26, CLEAR = 0.6, PAST = 0.1, TALL = 0.8;
 
   function pastel() { return root.getAttribute('data-palette') === 'pastel'; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function all(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
 
   var indexP = null, byId = {};
   function index() {
@@ -45,15 +52,17 @@
     });
   }
 
+  function keys(s) { return Object.keys(s.src).sort(function (a, b) { return a - b; }); }
   function figure(s) {
-    var f = document.createElement('figure'), i = s.inset || {};
-    f.className = 'story story-' + (s.side === 'r' ? 'r' : 'l');
+    var f = document.createElement('figure'), i = s.inset || {}, k = keys(s);
+    f.className = 'story';
     f.setAttribute('data-story', s.id);
-    f.style.setProperty('--bi', '-' + i.t + '% -' + i.r + '% -' + i.b + '% -' + i.l + '%');
-    var keys = Object.keys(s.src).sort(function (a, b) { return a - b; });
-    f.innerHTML = '<span class="story-back" style="clip-path:url(#blot-' + esc(s.id) + '-back)"></span><img style="clip-path:url(#blot-' + esc(s.id) + ')" loading="lazy" decoding="async" src="' + esc(s.src[keys[0]]) + '" srcset="' +
-      keys.map(function (k) { return esc(s.src[k]) + ' ' + k + 'w'; }).join(', ') +
-      '" sizes="(min-width: 1100px) min(calc((50vw - 84px) / .912), 1500px), 100vw" width="' + s.width + '" height="' + s.height + '" alt="' + esc(s.alt || s.title) + '">';
+    f.setAttribute('data-c', s.c);
+    f.style.setProperty('--bi', [i.t, i.r, i.b, i.l].map(function (v) { return (-v || 0) + '%'; }).join(' '));
+    f.innerHTML = '<span class="story-back" style="clip-path:url(#blot-' + esc(s.id) + '-back)"></span>' +
+      '<img role="button" tabindex="0" style="clip-path:url(#blot-' + esc(s.id) + ')" loading="lazy" decoding="async" src="' + esc(s.src[k[0]]) + '" srcset="' +
+      k.map(function (x) { return esc(s.src[x]) + ' ' + x + 'w'; }).join(', ') +
+      '" sizes="100vw" width="' + s.width + '" height="' + s.height + '" alt="' + esc(s.alt || s.title) + '">';
     return f;
   }
 
@@ -62,67 +71,189 @@
     if (!pastel()) return Promise.resolve();
     return index().then(function (list) {
       if (!list.length || !pastel()) return;
-      scope.querySelectorAll('section.portion[data-book]').forEach(function (sec) {
+      all('section.portion[data-book]', scope).forEach(function (sec) {
         var book = sec.getAttribute('data-book'), scr = sec.querySelector('.scripture');
         if (!scr) return;
         var c = parseInt(sec.getAttribute('data-c') || '1', 10), marks = [];
-        scr.querySelectorAll('.verse-num, .chapter-num').forEach(function (e) {
+        all('.verse-num, .chapter-num', scr).forEach(function (e) {
           if (e.classList.contains('chapter-num')) { c = parseInt(e.textContent, 10) || c; marks.push([c, 1, e]); }
           else marks.push([c, parseInt(e.getAttribute('data-v'), 10), e]);
         });
-        list.forEach(function (s) {
+        list.forEach(function (s) {                      // the index is in Bible order, and so are the pictures of one paragraph
           if (s.book !== book || scr.querySelector('.story[data-story="' + s.id + '"]')) return;
           var hit = marks.filter(function (m) { return m[0] === s.c && m[1] === s.v; })[0];
           var block = hit && hit[2].closest('.scripture > *');
           if (!block) return;
           defs(s);
-          block.after(figure(s));            // after the paragraph that holds the verse
+          var f = figure(s), at = block;
+          while (at.nextElementSibling && at.nextElementSibling.classList.contains('story')) at = at.nextElementSibling;
+          f._home = block;
+          at.after(f);
         });
       });
-      afterRender();
+      queue();
     });
   }
 
-  // Paragraphs that run beside a picture are set ragged right: justified lines that short open gaps
-  var queued = false;
-  function afterRender() { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; mark(); }); } }
+  // ── Layout ──
   function studyOpen() {
-    var b = document.body;
-    return b.classList.contains('dbm-side') || b.classList.contains('dbm-split') || b.classList.contains('dbf-split') || b.classList.contains('dbt-split') ||
-      !!document.querySelector('.dbm-panel, .dbf-panel, .dbt-panel');
+    var b = document.body.classList;
+    return window.innerWidth >= WIDE && (b.contains('dbm-side') || b.contains('dbm-split') || b.contains('dbf-split') || b.contains('dbt-split') ||
+      !!document.querySelector('.dbm-panel, .dbf-panel, .dbt-panel'));
   }
-  function mark() {
-    document.body.classList.toggle('story-hide', studyOpen());
-    document.querySelectorAll('.scripture').forEach(function (scr) {
-      var figs = Array.prototype.filter.call(scr.querySelectorAll(':scope > .story'), function (f) { return f.getClientRects().length; });
-      Array.prototype.forEach.call(scr.querySelectorAll(':scope > p'), function (p) {
-        var on = false;
-        if (figs.length && window.innerWidth >= 1100) {
-          var q = p.getBoundingClientRect();
-          on = figs.some(function (f) { var r = f.getBoundingClientRect(); return q.bottom > r.top + 8 && q.top < r.bottom - 8; });
-        }
-        p.classList.toggle('beside', on);
-      });
+  function shape(s) { var r = s.width / s.height; return r > 1.2 ? 'wide' : r < 0.9 ? 'tall' : 'square'; }
+  function set(f, cls, w, ml, mr) {
+    f.className = 'story ' + cls;
+    f.style.width = Math.round(w) + 'px';
+    f.style.marginLeft = Math.round(ml) + 'px';
+    f.style.marginRight = mr == null ? '' : Math.round(mr) + 'px';
+    f.querySelector('img').sizes = Math.round(w) + 'px';
+  }
+  function centre(f, w, cw) { set(f, 'story-mid', w, (cw - w) / 2); }
+  function top(e) { return e.getBoundingClientRect().top; }
+  function bottom(e) { return e.getBoundingClientRect().bottom; }
+
+  // In a chapter with many pictures they are drawn smaller, so that each stays near its verse
+  function place(scr) {
+    var best = null;
+    [1, 0.88, 0.77, 0.67, 0.58, 0.5].some(function (k) {
+      var far = placeAt(scr, k) * (1.3 - 0.3 * k);       // a smaller size has to be worth it
+      if (!best || far < best.far) best = { k: k, far: far, last: k };
+      best.last = k;
+      return far <= 430;
     });
+    if (best && best.last !== best.k) placeAt(scr, best.k);
+  }
+  function placeAt(scr, k) {
+    var figs = all(':scope > .story', scr);
+    if (!figs.length || !scr.getClientRects().length) return 0;
+    var vw = root.clientWidth, vh = window.innerHeight, mode = window.innerWidth >= WIDE ? 'desk' : window.innerWidth >= MID ? 'mid' : 'phone';
+    var sr = scr.getBoundingClientRect(), cw = sr.width, line = parseFloat(getComputedStyle(scr).lineHeight) || 32, far = 0;
+    if (mode === 'phone') k = 1;
+    // start again from each picture's own paragraph, out of the flow until its turn comes
+    figs.forEach(function (f) { f.style.display = 'none'; f.style.marginTop = f.style.shapeOutside = ''; });
+    figs.slice().reverse().forEach(function (f) { if (f._home && f._home.parentNode === scr) f._home.after(f); });
+    all(':scope > p', scr).forEach(function (p) { p.classList.remove('beside'); });
+    var chapter = null, turn = 0, done = [];
+    figs.forEach(function (f) {
+      var s = byId[f.getAttribute('data-story')], i = s.inset || {}, kind = shape(s), ratio = s.width / s.height, most = TALL * vh * ratio;
+      var beside = mode === 'desk' ? kind !== 'square' : mode === 'mid' && kind !== 'wide';
+      if (s.c !== chapter) { chapter = s.c; turn = 0; }
+      f.style.display = '';
+      if (!beside) {
+        centre(f, mode === 'desk' ? Math.min(0.8 * cw, most) * (k < 1 ? 0.9 : 1) : mode === 'mid' ? Math.min(cw, most) : kind === 'wide' ? 1.14 * cw : Math.min(cw, most), cw);
+      } else {
+        var left = turn % 2 === 0, inner = (1 - CLEAR) * cw - GAP, w;
+        var l = i.l / 100, r = i.r / 100, out = left ? l : r;
+        if (mode === 'desk' && kind === 'tall') w = 2 * inner;
+        else w = ((left ? sr.left : vw - sr.right) + inner) / (1 + out - PAST * (1 + l + r));      // picture and back blot together run 10% past the screen's edge
+        w = Math.min(w * k, most, 1500);
+        if (left) set(f, 'story-side story-l', w, inner - w, GAP); else set(f, 'story-side story-r', w, GAP, inner - w);
+      }
+      settle(f, scr, done, line);
+      // the end of a chapter: hardly any text left to stand beside
+      if (beside) {
+        var fr = f.getBoundingClientRect(), last = f, n = f;
+        while ((n = n.nextElementSibling)) if (!n.classList.contains('story') && (!n.querySelector('.chapter-num') || n === f.nextElementSibling)) last = n; else if (!n.classList.contains('story')) break;
+        if ((last === f ? 0 : bottom(last) - fr.top) < 0.62 * fr.height) {
+          centre(f, Math.min(cw * (mode === 'desk' ? 1.14 : 1), most), cw);
+          settle(f, scr, done, line);
+          beside = false;
+        }
+      }
+      if (beside) turn++;
+      done.push(f);
+      if (f._home) far = Math.max(far, top(f) - bottom(f._home));
+    });
+    if (mode === 'phone') return 0;
+    var rects = figs.filter(function (f) { return f.classList.contains('story-side'); }).map(function (f) { return f.getBoundingClientRect(); });
+    all(':scope > p', scr).forEach(function (p) {      // justified lines that short open gaps: ragged right beside a picture
+      var q = p.getBoundingClientRect();
+      p.classList.toggle('beside', rects.some(function (r) { return q.bottom > r.top + 8 && q.top < r.bottom - 8; }));
+    });
+    return far;
+  }
+
+  // Move a picture down, paragraph by paragraph, until it meets nothing
+  function settle(f, scr, done, line) {
+    f.style.marginTop = f.style.shapeOutside = '';
+    for (var go = 0; go < 60; go++) {
+      var r = f.getBoundingClientRect(), side = f.classList.contains('story-side'), hit = false;
+      var floor = done.reduce(function (m, d) { return Math.max(m, bottom(d)); }, -1e9);
+      if (side) {
+        hit = r.top < floor + 6 || all('.msub-l, .dbm-pin, .dbf-pin, .dbt-pin, .dbi-pin', scr).some(function (e) {
+          var q = e.getBoundingClientRect();
+          return q.width && q.bottom > r.top - 8 && q.top < r.bottom + 8 && q.right > r.left - 4 && q.left < r.right + 4;
+        });
+      } else {                                         // in the column: only where the text above has passed the last picture
+        var prev = f.previousElementSibling;
+        while (prev && prev.classList.contains('story')) prev = prev.previousElementSibling;
+        hit = !!prev && done.some(function (d) { return d.classList.contains('story-side') && bottom(d) > bottom(prev) + 4; });
+      }
+      if (!hit) {                                      // right under a picture on the other side: a line's room between them, or one line would be squeezed by both
+        if (side && r.top < floor + line + 12 && done.length && done[done.length - 1].classList.contains('story-side')) {
+          f.style.marginTop = Math.round(line + 16) + 'px'; f.style.shapeOutside = 'inset(' + Math.round(line + 8) + 'px 0 0 0)';
+        }
+        return;
+      }
+      var n = f.nextElementSibling;
+      while (n && n.classList.contains('story')) n = n.nextElementSibling;
+      if (!n) return;                                  // end of the text: 'clear' in story.css keeps it below the last picture
+      while (n.nextElementSibling && n.nextElementSibling.classList.contains('story') && n.nextElementSibling !== f) n = n.nextElementSibling;   // after those already there
+      n.after(f);
+    }
+  }
+
+  var queued = false;
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; layout(); }); } }
+  function layout() {
+    if (!document.querySelector('.story')) { document.body.classList.remove('story-hide'); return; }
+    var hide = studyOpen();
+    document.body.classList.toggle('story-hide', hide);
+    if (hide) return;
+    all('.scripture').forEach(place);
   }
 
   function clear() {
-    document.querySelectorAll('.story').forEach(function (f) { f.remove(); });
-    document.querySelectorAll('.scripture > p.beside').forEach(function (p) { p.classList.remove('beside'); });
+    all('.story').forEach(function (f) { f.remove(); });
+    all('.scripture > p.beside').forEach(function (p) { p.classList.remove('beside'); });
+    document.body.classList.remove('story-hide');
   }
   document.addEventListener('dbs-look', function () {
     if (pastel()) decorate(document.getElementById('portions') || document); else clear();
   });
-  window.addEventListener('resize', afterRender);
-  window.addEventListener('load', afterRender);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(afterRender);
-  document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG' && e.target.closest('.story')) afterRender(); }, true);
-  // a map, find or tree opening or closing beside the text
+
+  // Tapping a picture opens the whole painting in the site's picture viewer
+  function zoom(t) {
+    var f = t.closest && t.closest('.story'), s = f && byId[f.getAttribute('data-story')];
+    if (!s || t.tagName !== 'IMG' || !window.DBLightbox) return false;
+    var k = keys(s);
+    window.DBLightbox.open({ src: s.src[k[k.length - 1]], title: s.title, ref: s.ref, alt: s.alt });
+    return true;
+  }
+  document.addEventListener('click', function (e) { zoom(e.target); });
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && zoom(e.target)) e.preventDefault(); });
+
+  // Lay out again when the page's width, type or settings change, or a map, find or tree opens or closes
+  var lastW = 0, lastH = 0;
+  window.addEventListener('resize', function () {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w === lastW && (w < WIDE && Math.abs(h - lastH) < 160)) return;      // a phone's address bar sliding away is not a new size
+    lastW = w; lastH = h; queue();
+  });
+  window.addEventListener('load', queue);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
   function watch() {
     if (!window.MutationObserver || !document.body) return;
-    new MutationObserver(afterRender).observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });
+    var was = '';
+    function look() {
+      var now = [root.className, root.getAttribute('style'), root.lang, studyOpen(), document.body.classList.contains('dbm-margin')].join('|');
+      if (now !== was) { was = now; queue(); setTimeout(queue, 250); }       // again once the margin titles have settled
+    }
+    new MutationObserver(look).observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });
+    new MutationObserver(look).observe(root, { attributes: true, attributeFilter: ['class', 'style', 'lang'] });
   }
   if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
 
-  window.DBStory = { decorate: decorate };
+  window.DBStory = { decorate: decorate, layout: queue };
 })();
