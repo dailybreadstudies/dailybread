@@ -444,8 +444,11 @@
   // Verses where a bare "temple" is a pagan temple, so it stays lower-case: the Philistine temple of Dagon
   // (Judges 16:26–30), El-berith at Shechem (Judges 9:46), the sun temple in Egypt (Jeremiah 43:13), Artemis (Acts 19:37)
   var PAGAN_TEMPLE = { 'JDG 9:46': 1, 'JDG 16:26': 1, 'JDG 16:27': 1, 'JDG 16:29': 1, 'JDG 16:30': 1, 'JER 43:13': 1, 'ACT 19:37': 1 };
+  // In Esther "the law" is always the law of Persia (4:2, 4:16; Hebrew dat, not torah), so it is never Torah there
+  var NO_TORAH_BOOK = { EST: 1 };
   function messianic(text, at) {
-    text = messianicWords(text).replace(LAW_RE, '$1Torah');
+    text = messianicWords(text);
+    if (!(at && NO_TORAH_BOOK[at.book])) text = text.replace(LAW_RE, '$1Torah');
     return at && PAGAN_TEMPLE[at.key] ? text : text.replace(TEMPLE_RE, 'Temple');
   }
   // ── The Messianic filter for the Swedish texts (Svenska 1917), John's wording, Nov 2026 ──
@@ -573,7 +576,8 @@
       } : transformText;
       var sec = el.classList.contains('scripture') && el.closest('section[data-book]');
       var book = sec && sec.getAttribute('data-book'), c = sec ? parseInt(sec.getAttribute('data-c') || '1', 10) : 0;
-      var at = book ? { key: '', seen: {} } : null;
+      if (!book) book = el.getAttribute('data-bk');   // a reference preview (showRefPreview): the book only, no verse
+      var at = book ? { key: '', seen: {}, book: book } : null;
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
       var node, marked = [];
       while ((node = walker.nextNode())) {
@@ -4814,7 +4818,7 @@
       var more = !v2 && text ? ' …' : '';
       var label = m[3] ? displayRef({ book: book, c1: c, v1: v1, c2: c, v2: v2 }) : displayRef({ book: book, c1: c, v1: 1, c2: c, v2: null });
       pop.innerHTML = '<span class="pv-ref">' + escapeAttr(label) + '</span>' +
-        '<span class="scripture pv-text">' + text.replace(/\s+/g, ' ').trim() + more + '</span>' +
+        '<span class="scripture pv-text" data-bk="' + book + '">' + text.replace(/\s+/g, ' ').trim() + more + '</span>' +
         '<a class="pv-open" href="?r=' + book + '.' + c + (m[3] ? '.' + v1 : '') + '" data-open="' + book + '.' + c + (m[3] ? '.' + v1 : '') + '">Open ' +
         escapeAttr(displayRef({ book: book, c1: c, v1: 1, c2: c, v2: null })) + ' &rarr;</a>';
       applyFilters(pop);

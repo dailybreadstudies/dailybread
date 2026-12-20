@@ -225,7 +225,7 @@
     'saints': 'holy ones', 'Saints': 'Holy ones', 'saint': 'holy one', 'Saint': 'Holy one',
     'Hades': 'Sheol'
   });
-  var LAW_RE = /(?<![A-Za-z\-])((?:the|The|His|his|My|my|Your|your|Thy|thy|our|Our|this|This|that|God[ʼ’']s|Moses[ʼ’']) )law(?![A-Za-z])(?! of (?:sin|the sin|the Spirit|faith|works|my mind|the Medes|the king|liberty|freedom|nature|love|the land|the Persians|this world|this city|the city|the country|the Lord's|truth))/g;
+  var LAW_RE = /(?<![A-Za-z\-])((?:the|The|His|his|My|my|Your|your|Thy|thy|our|Our|this|This|that|God[ʼ’']s|Moses[ʼ’']) )law(?![A-Za-z])(?! of (?:sin|the sin|the Spirit|faith|works|my mind|the Medes|the king|liberty|freedom|nature|love|the land|the Persians|this world|this city|the city|the country|the Lord's|truth))(?! was express, all knew it)/g;   // the last: the Persian law, Henry on Esther 4
   // "Gospel" as the name of a book stays: John's Gospel, the Gospel of Luke, this Gospel, his Gospel (the evangelist's),
   // the four / other Gospel, Gospel writers. (The plural, Gospels, is not changed at all.)
   var BOOK_GOSPEL = /(?:\b(?:Matthew|Mark|Luke|John)[ʼ’']s |\b(?:this|his|four|three|other|fourth|first|second|third) )Gospel\b|\bGospel(?= of (?:St\. )?(?:Matthew|Mark|Luke|John)\b| (?:writers?|narratives?|histor(?:y|ies)|records?|harmony)\b)/g;
