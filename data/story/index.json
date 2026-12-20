@@ -1,5 +1,5 @@
 {
- "_": "Story pictures (assets/story.js), shown only under the Illuminated Pastel theme; in Bible order. c/v: the verse the picture belongs to; it sits after the paragraph that holds that verse (after: so many paragraphs further down); top: a large picture above the first verse of its chapter. The page works out side and size from width and height. blot: the picture's outline, back: the paler shape behind it (SVG paths in 0-1 units of each shape's own box); inset: where the back shape's box lies around the picture, in % of the picture. Made with tools/story/cut.py.",
+ "_": "Story pictures (assets/story.js), shown only under the Illuminated Pastel theme; in Bible order. c/v: the verse the picture belongs to; it sits after the paragraph that holds that verse (after: so many paragraphs further down); top: a large picture above the first verse of its chapter. The page works out side and size from width and height (shape: square, wide or tall, to lay a picture out as another shape). blot: the picture's outline, back: the paler shape behind it (SVG paths in 0-1 units of each shape's own box); inset: where the back shape's box lies around the picture, in % of the picture. Made with tools/story/cut.py.",
  "stories": [
   {
    "id": "est-1-susa",
@@ -409,9 +409,9 @@
    "id": "est-4-robe",
    "book": "EST",
    "c": 4,
-   "v": 14,
+   "v": 11,
    "title": "The crown laid aside",
-   "ref": "Esther 4:13–14",
+   "ref": "Esther 4:10–14",
    "width": 1698,
    "height": 1336,
    "src": {
@@ -426,7 +426,8 @@
     "t": 1.673,
     "r": 0.241,
     "b": 5.197
-   }
+   },
+   "shape": "square"
   },
   {
    "id": "est-4-night",

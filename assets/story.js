@@ -114,7 +114,7 @@
     return window.innerWidth >= WIDE && (b.contains('dbm-side') || b.contains('dbm-split') || b.contains('dbf-split') || b.contains('dbt-split') ||
       !!document.querySelector('.dbm-panel, .dbf-panel, .dbt-panel'));
   }
-  function shape(s) { var r = s.width / s.height; return r > 1.2 ? 'wide' : r < 0.9 ? 'tall' : 'square'; }
+  function shape(s) { if (s.shape) return s.shape; var r = s.width / s.height; return r > 1.2 ? 'wide' : r < 0.9 ? 'tall' : 'square'; }
   function set(f, cls, w, ml, mr) {
     f.className = 'story ' + cls;
     f.style.width = Math.round(w) + 'px';
