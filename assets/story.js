@@ -9,12 +9,16 @@
  *
  * Layout (agreed 20 Dec 2026; place() works it out from the real sizes on the page). Shape = width ÷ height: wide above 1.2, portrait below 0.9.
  *                         wide                                   square                                portrait
- *   1100 px and up        beside the text, 10% past the screen   centred, 60% of the column*           beside the text, half of it outside the column
+ *   1100 px and up        by turns: beside the text at the left,
+ *                         across it, at the right, across it …
+ *                         (beside: 10% past the screen; across:
+ *                         1.5 × the column, or 58% of the screen's
+ *                         height, between paragraphs)             centred, 60% of the column*           beside the text, half of it outside the column
  *   700–1099 px           centred, the column's width            beside the text, 10% past the screen  as square
  *   under 700 px          10% past the screen on each side      the column's width                    the column's width
  * (* with a back blot whose border is about twice the usual width)
  * A picture marked 'top' in the index opens its chapter: large, centred, above the first verse (1.75 × the column on desktop, 1.3 × on iPad).
- * Beside the text: 60% of the column stays clear; sides alternate, left first in every chapter; no picture is taller than 80% of the screen.
+ * Beside the text: 60% of the column stays clear; left first in every chapter, then the sides alternate; no picture is taller than 80% of the screen.
  * A picture sits after the paragraph that holds its verse. When a margin title or a map/find button is in the way it takes the other side; if
  * that does not help, or it would meet an earlier picture, it moves further down. One with hardly any text left to stand beside (the end of a chapter) is centred instead.
  * A map, find or family tree opened beside the text (1100 px and up) takes the room, so the pictures step aside while one is open.
@@ -24,7 +28,7 @@
   var root = document.documentElement, SVG = 'http://www.w3.org/2000/svg';
   if (root.classList.contains('kids')) return;
   var DATA = (document.body && document.body.getAttribute('data-edition') === 'kids' ? '../' : '') + 'data/story/index.json';
-  var WIDE = 1100, MID = 700, GAP = 26, CLEAR = 0.6, PAST = 0.1, TALL = 0.8, PHONE = 1.2, SQUARE = 0.6, HALO = 1.15;      // PHONE: a wide picture against the screen, 10% past it on each side. SQUARE: a centred square's share of the column; HALO: its back blot against the usual area (1.15 makes the visible border about twice as wide)
+  var WIDE = 1100, MID = 700, GAP = 26, CLEAR = 0.6, PAST = 0.1, TALL = 0.8, PHONE = 1.2, SQUARE = 0.6, ACROSS = 1.5, HALO = 1.15;      // PHONE: a wide picture against the screen, 10% past it on each side. SQUARE: a centred square's share of the column; ACROSS: a wide picture that interrupts the text; HALO: its back blot against the usual area (1.15 makes the visible border about twice as wide)
 
   function pastel() { return root.getAttribute('data-palette') === 'pastel'; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -157,12 +161,14 @@
     figs.forEach(function (f) { if (f._top && f._top.parentNode === scr) f._top.before(f); });
     figs.slice().reverse().forEach(function (f) { if (f._home && f._home.parentNode === scr) f._home.after(f); });
     all(':scope > p', scr).forEach(function (p) { p.classList.remove('beside'); });
-    var chapter = null, next = 'l', done = [];
+    var chapter = null, next = 'l', across = false, done = [];
     figs.forEach(function (f) {
       var s = byId[f.getAttribute('data-story')], i = s.inset || {}, kind = shape(s), ratio = s.width / s.height, most = TALL * vh * ratio;
       var beside = mode === 'desk' ? kind !== 'square' : mode === 'mid' && kind !== 'wide';
-      if (s.c !== chapter) { chapter = s.c; next = 'l'; }
+      if (s.c !== chapter) { chapter = s.c; next = 'l'; across = false; }
       f.style.display = '';
+      var turn = mode === 'desk' && kind === 'wide';   // wide pictures take turns: left, across the text, right, across the text, left …
+      if (turn && across && !f._top) beside = false;
       if (f._top) {                                    // the chapter's opening picture: large, wider than the column
         centre(f, mode === 'phone' ? PHONE * vw : Math.min(mode === 'desk' ? 1.75 * cw : 1.3 * cw, 0.92 * vw, most), cw);
         f.classList.add('story-top');
@@ -170,7 +176,7 @@
         return;
       }
       if (!beside) {
-        centre(f, mode === 'desk' ? Math.min(SQUARE * cw, most) * (k < 1 ? 0.9 : 1) : mode === 'mid' ? Math.min(cw, most) : kind === 'wide' ? PHONE * vw : Math.min(cw, most), cw);
+        centre(f, turn ? Math.max(cw, Math.min(ACROSS * cw * k, 0.92 * vw, 0.58 * vh * ratio)) : mode === 'desk' ? Math.min(SQUARE * cw, most) * (k < 1 ? 0.9 : 1) : mode === 'mid' ? Math.min(cw, most) : kind === 'wide' ? PHONE * vw : Math.min(cw, most), cw);
         blot(f, s, mode === 'desk' && kind === 'square' ? HALO : 1);
       } else {
         blot(f, s, 1);
@@ -196,12 +202,13 @@
         var fr = f.getBoundingClientRect(), last = f, n = f;
         while ((n = n.nextElementSibling)) if (!n.classList.contains('story') && (!n.querySelector('.chapter-num') || n === f.nextElementSibling)) last = n; else if (!n.classList.contains('story')) break;
         if ((last === f ? 0 : bottom(last) - fr.top) < 0.62 * fr.height) {
-          centre(f, Math.min(cw * (mode === 'desk' ? 1.14 : 1), most), cw);
+          centre(f, turn ? Math.max(cw, Math.min(ACROSS * cw * k, 0.92 * vw, 0.58 * vh * ratio)) : Math.min(cw, most), cw);
           settle(f, scr, done, line);
           beside = false;
         }
       }
       if (beside) next = next === 'l' ? 'r' : 'l';
+      if (turn) across = beside;
       done.push(f);
       if (f._home) far = Math.max(far, top(f) - bottom(f._home));
     });
@@ -228,17 +235,17 @@
     for (var go = 0; go < 60; go++) {
       var r = f.getBoundingClientRect(), side = f.classList.contains('story-side'), hit = false;
       var floor = done.reduce(function (m, d) { return Math.max(m, bottom(d)); }, -1e9);
-      if (side) {
-        var title = all('.msub-l, .dbm-pin, .dbf-pin, .dbt-pin, .dbi-pin', scr).some(function (e) {
+      var title = all('.msub-l, .dbm-pin, .dbf-pin, .dbt-pin, .dbi-pin', scr).some(function (e) {
           var q = e.getBoundingClientRect();
           return q.width && q.bottom > r.top - 8 && q.top < r.bottom + 8 && q.right > r.left - 4 && q.left < r.right + 4;
         });
+      if (side) {
         hit = r.top < floor + 6 || title;
         if (title && r.top >= floor + 6) blocked = true;
       } else {                                         // in the column: only where the text above has passed the last picture
         var prev = f.previousElementSibling;
         while (prev && prev.classList.contains('story')) prev = prev.previousElementSibling;
-        hit = !!prev && done.some(function (d) { return d.classList.contains('story-side') && bottom(d) > bottom(prev) + 4; });
+        hit = title || !!prev && done.some(function (d) { return d.classList.contains('story-side') && bottom(d) > bottom(prev) + 4; });
       }
       if (!hit) {                                      // right under a picture on the other side: a line's room between them, or one line would be squeezed by both
         if (side && r.top < floor + line + 12 && done.length && done[done.length - 1].classList.contains('story-side')) {
