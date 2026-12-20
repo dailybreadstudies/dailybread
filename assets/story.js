@@ -12,7 +12,7 @@
  *   1100 px and up        beside the text, 10% past the screen   centred, 70% of the column*           beside the text, half of it outside the column
  *   700–1099 px           centred, the column's width            beside the text, 10% past the screen  as square
  *   under 700 px          10% past the screen on each side      the column's width                    the column's width
- * (* with a back blot twice the usual size, about as wide as the column)
+ * (* with a back blot whose border is about twice the usual width)
  * A picture marked 'top' in the index opens its chapter: large, centred, above the first verse (1.75 × the column on desktop, 1.3 × on iPad).
  * Beside the text: 60% of the column stays clear; sides alternate, left first in every chapter; no picture is taller than 80% of the screen.
  * A picture sits after the paragraph that holds its verse. When a margin title or a map/find button is in the way it takes the other side; if
@@ -24,7 +24,7 @@
   var root = document.documentElement, SVG = 'http://www.w3.org/2000/svg';
   if (root.classList.contains('kids')) return;
   var DATA = (document.body && document.body.getAttribute('data-edition') === 'kids' ? '../' : '') + 'data/story/index.json';
-  var WIDE = 1100, MID = 700, GAP = 26, CLEAR = 0.6, PAST = 0.1, TALL = 0.8, PHONE = 1.2, SQUARE = 0.7, HALO = 2;      // PHONE: a wide picture against the screen, 10% past it on each side. SQUARE: a centred square's share of the column; HALO: its back blot, so many times its usual area
+  var WIDE = 1100, MID = 700, GAP = 26, CLEAR = 0.6, PAST = 0.1, TALL = 0.8, PHONE = 1.2, SQUARE = 0.7, HALO = 1.15;      // PHONE: a wide picture against the screen, 10% past it on each side. SQUARE: a centred square's share of the column; HALO: its back blot against the usual area (1.15 makes the visible border about twice as wide)
 
   function pastel() { return root.getAttribute('data-palette') === 'pastel'; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
