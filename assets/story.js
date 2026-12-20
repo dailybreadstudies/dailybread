@@ -84,6 +84,11 @@
           var hit = marks.filter(function (m) { return m[0] === s.c && m[1] === s.v; })[0];
           var block = hit && hit[2].closest('.scripture > *');
           if (!block) return;
+          for (var go = s.after || 0, p = block; go && (p = p.nextElementSibling);) {          // 'after': a paragraph or more below the verse
+            if (p.classList.contains('story')) continue;
+            if (p.querySelector('.chapter-num')) break;
+            block = p; go--;
+          }
           defs(s);
           var f = figure(s), at = block;
           while (at.nextElementSibling && at.nextElementSibling.classList.contains('story')) at = at.nextElementSibling;
