@@ -4,13 +4,15 @@
   trace  the outline follows the painting (paint floating on a plain ground). Where the paint runs off the sheet, the sheet's own hand-made edge is used.
   frame  the whole sheet, cut to a large uneven ink blot (full scenes, and portraits on a coloured ground)
 
+  --round   (with trace) one full, rounded shape round the whole painting, for something thin sticking out of it, such as a tall pole
+
 Writes <id>-1400.webp, -2000.webp, -full.webp (only the sizes the painting has) and <id>.json: width, height, src, blot, back, inset
 (the fields of an entry in data/story/index.json). Prints how much paint the outline cuts off."""
 import argparse, json, os
 import cv2, numpy as np
 from PIL import Image
 
-ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('id'); ap.add_argument('--mode', default='trace')
+ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('id'); ap.add_argument('--mode', default='trace'); ap.add_argument('--round', action='store_true')
 ap.add_argument('--seed', type=int, default=9); ap.add_argument('--out', default='data/story'); A = ap.parse_args()
 im = cv2.imread(A.src); H, W = im.shape[:2]; U = max(W, H) / 3104          # U: size against the first painting
 rng = np.random.default_rng(A.seed)
@@ -50,6 +52,8 @@ else:
     sc = 8 * U; sz = (round(PW / sc), round(PH / sc))
     small = cv2.copyMakeBorder(cv2.resize(keep, sz, interpolation=cv2.INTER_AREA), 60, 60, 60, 60, cv2.BORDER_CONSTANT, value=0)
     b = cv2.dilate(cv2.morphologyEx(small, cv2.MORPH_CLOSE, k(46)), k(4))
+    if A.round:      # one full shape round everything, for paintings with something thin sticking out (a pole)
+        pts = cv2.findNonZero(cv2.dilate(small, k(9))); b = np.zeros_like(b); cv2.fillPoly(b, [cv2.convexHull(pts)], 1)
     b = cv2.dilate((cv2.GaussianBlur(b.astype(np.float32), (0, 0), 8) > .42).astype(np.uint8), k(1))
     c = max(cv2.findContours(b, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)[:, 0, :].astype(float)
     c = (c - 60 + .5) * sc

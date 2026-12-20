@@ -487,7 +487,7 @@ domain investor when it expired in Oct 2026 and is listed on GoDaddy.)
 - "Try it" links use ?try=progress|orig|maps: reader.js makes that button pulse three times (.try-pulse in reader.css).
 
 ## Story pictures in the Bible text (Dec 2026 — Illuminated Pastel theme, John's and Sofia's accounts)
-- `assets/story.js` / `assets/story.css`, data `data/story/index.json` + WebPs. Esther is the trial book: 30 pictures. Layout rules are in the
+- `assets/story.js` / `assets/story.css`, data `data/story/index.json` + WebPs. Esther is the trial book: 31 pictures. Layout rules are in the
   comment at the top of story.js; side and size come from the picture's shape and the real page widths, never from the index.
 - Crowded chapters: `place()` tries smaller sizes (down to 50%) until every picture stays near its verse.
 - New picture: `python3 tools/story/cut.py <painting.png> <id> --mode trace|frame --seed N` (trace = paint floating on plain paper, frame = painted to
