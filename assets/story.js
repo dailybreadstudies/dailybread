@@ -11,7 +11,7 @@
  *                         wide                                   square                                portrait
  *   1100 px and up        beside the text, 10% past the screen   centred, 80% of the column            beside the text, half of it outside the column
  *   700–1099 px           centred, the column's width            beside the text, 10% past the screen  as square
- *   under 700 px          7% past the column on each side        the column's width                    the column's width
+ *   under 700 px          8.5% past the screen on each side      the column's width                    the column's width
  * A picture marked 'top' in the index opens its chapter: large, centred, above the first verse (1.75 × the column on desktop, 1.3 × on iPad).
  * Beside the text: 60% of the column stays clear; sides alternate, left first in every chapter; no picture is taller than 80% of the screen.
  * A picture sits after the paragraph that holds its verse. When a margin title or a map/find button is in the way it takes the other side; if
@@ -23,7 +23,7 @@
   var root = document.documentElement, SVG = 'http://www.w3.org/2000/svg';
   if (root.classList.contains('kids')) return;
   var DATA = (document.body && document.body.getAttribute('data-edition') === 'kids' ? '../' : '') + 'data/story/index.json';
-  var WIDE = 1100, MID = 700, GAP = 26, CLEAR = 0.6, PAST = 0.1, TALL = 0.8;
+  var WIDE = 1100, MID = 700, GAP = 26, CLEAR = 0.6, PAST = 0.1, TALL = 0.8, PHONE = 1.17;      // PHONE: a wide picture against the screen, 8.5% past it on each side
 
   function pastel() { return root.getAttribute('data-palette') === 'pastel'; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -154,13 +154,13 @@
       if (s.c !== chapter) { chapter = s.c; next = 'l'; }
       f.style.display = '';
       if (f._top) {                                    // the chapter's opening picture: large, wider than the column
-        centre(f, mode === 'phone' ? 1.14 * cw : Math.min(mode === 'desk' ? 1.75 * cw : 1.3 * cw, 0.92 * vw, most), cw);
+        centre(f, mode === 'phone' ? PHONE * vw : Math.min(mode === 'desk' ? 1.75 * cw : 1.3 * cw, 0.92 * vw, most), cw);
         f.classList.add('story-top');
         done.push(f);
         return;
       }
       if (!beside) {
-        centre(f, mode === 'desk' ? Math.min(0.8 * cw, most) * (k < 1 ? 0.9 : 1) : mode === 'mid' ? Math.min(cw, most) : kind === 'wide' ? 1.14 * cw : Math.min(cw, most), cw);
+        centre(f, mode === 'desk' ? Math.min(0.8 * cw, most) * (k < 1 ? 0.9 : 1) : mode === 'mid' ? Math.min(cw, most) : kind === 'wide' ? PHONE * vw : Math.min(cw, most), cw);
       } else {
         var put = function (side) {
           var left = side === 'l', inner = (1 - CLEAR) * cw - GAP, w, l = i.l / 100, r = i.r / 100, out = left ? l : r;
