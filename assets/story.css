@@ -1,0 +1,30 @@
+/* Daily Bread Online — story pictures (assets/story.js). Only under the Illuminated Pastel theme; for everyone else .story is not drawn. */
+
+.story { display: none; margin: 1.4rem 0; }
+html[data-palette="pastel"] .story { display: block; }
+html[data-palette="pastel"] body.story-hide .story { display: none; }   /* a map, find or tree is open beside the text */
+.story-back { display: none; }
+.story img { display: block; width: 100%; height: auto; }
+
+@media (min-width: 1100px) {
+  /* The picture and its paler back blot are one group: the group runs 10% of its width past the screen's left edge, and its right edge
+     stops where 60% of the text column (32rem, centred) is clear. The ratio .912 follows from the back blot's size (the group is 1.0178 x
+     the picture wide, 0.0139 of it to the left of the picture). */
+  html[data-palette="pastel"] .story {
+    --gap: 26px; --w: min(calc((50vw - 3.2rem - var(--gap)) / .912), 1500px);
+    --back-a: var(--p-blot2, #f6eeee); --back-b: var(--p-blot, #f9ecdf); --back-o: .5;
+    width: var(--w); margin-block: .5rem 1rem;
+    position: relative; z-index: 130; isolation: isolate;   /* above the scroll tracker (120), under the top bar and the tools (200+) */
+  }
+  html[data-palette="pastel"] .story-l { float: left; margin-left: calc(40% - var(--gap) - var(--w)); margin-right: var(--gap); }
+  html[data-palette="pastel"] .story-back {
+    display: block; position: absolute; z-index: -1; pointer-events: none; inset: var(--bi, 0);
+    background: linear-gradient(115deg, var(--back-a), var(--back-b)); opacity: var(--back-o);
+  }
+  html[data-palette="pastel"][data-theme="dark"] .story { --back-a: #4a403c; --back-b: #3d3a47; --back-o: .95; }
+  html.justify .scripture p.p.beside { text-align: start; -webkit-hyphens: manual; hyphens: manual; }
+  html.justify body.story-hide .scripture p.p.beside { text-align: justify; }
+}
+@media (min-width: 1100px) and (prefers-color-scheme: dark) {
+  html[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) .story { --back-a: #4a403c; --back-b: #3d3a47; --back-o: .95; }
+}
