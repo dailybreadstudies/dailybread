@@ -4199,7 +4199,7 @@
   // ── "This day" notes and "Today in History" (data/history.json, built from data/history.csv) ──
   var historyData = null;
   function historyFor(day) {
-    if (KIDS) return Promise.resolve({ notes: [], history: day.note ? [{ text: day.note }] : [], prompts: day.prompts || [] });
+    if (KIDS) return Promise.resolve({ notes: [], history: day.note ? [{ text: day.note, sv: day.note_sv }] : [], prompts: day.prompts || [] });
     // (Swedish: each entry's "sv" text is used by fillToday and fillHistory when the interface is Swedish)
     if (!window.DBHistory) return Promise.resolve({ notes: [], history: [] });
     if (!historyData) historyData = getJSON('data/history.json').catch(function () { historyData = null; return { entries: [] }; });
@@ -4223,20 +4223,36 @@
     }
     return PLAIN_START.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
   }
+  var KIDS_PROMPTS_SV = {   // the Kids journal's questions in Swedish (Dagligt bröd Junior)
+    'What verse spoke to you most today and why?': 'Vilken vers talade mest till dig i dag, och varför?',
+    'Did you learn something about God?': 'Lärde du dig något om Gud?',
+    'Did you learn something you need to do in your life?': 'Lärde du dig något som du behöver göra i ditt liv?',
+    'What verse spoke to you most today?': 'Vilken vers talade mest till dig i dag?',
+    "How does the Haftarah connect to this week's Torah Portion?": 'Hur hänger haftaran ihop med veckans Toratext?',
+    "How do the Apostles connect to this week's Torah Portion?": 'Hur hänger läsningen ur Apostlarna ihop med veckans Toratext?',
+    'How does the Haftarah connect to this special Shabbat?': 'Hur hänger haftaran ihop med den här särskilda sabbaten?',
+    'How do the Apostles connect to this special day?': 'Hur hänger läsningen ur Apostlarna ihop med den här särskilda dagen?',
+    'How does the Haftarah connect to this holiday?': 'Hur hänger haftaran ihop med den här högtiden?',
+    'How do the Apostles connect to this holiday?': 'Hur hänger läsningen ur Apostlarna ihop med den här högtiden?',
+    'How does the Haftarah connect to this season of correction?': 'Hur hänger haftaran ihop med den här tiden av tillrättavisning?',
+    'How do the Apostles connect to this season of correction?': 'Hur hänger läsningen ur Apostlarna ihop med den här tiden av tillrättavisning?',
+    'How does the Haftarah connect to these weeks of consolation?': 'Hur hänger haftaran ihop med de här tröstens veckor?',
+    "How do the Apostles connect to this week's Haftarah?": 'Hur hänger läsningen ur Apostlarna ihop med veckans haftara?'
+  };
   function fillHistory(day, list, prompts) {
     var box = document.getElementById('history-box');
     if (!box) return;
     prompts = prompts || [];
     if (!list.length && !prompts.length) { box.hidden = true; box.innerHTML = ''; return; }
-    var label = KIDS ? 'Did you know?' : 'Today in History', sv = !KIDS && svUI();
-    if (sv) label = 'Idag i historien';
+    var label = KIDS ? 'Did you know?' : 'Today in History', sv = svUI();
+    if (sv) label = KIDS ? 'Visste du att?' : 'Idag i historien';
     box.innerHTML = list.map(function (e, i) {
       if (sv && e.sv) return '<p class="hist-text">' + (i === 0 ? '<span class="lead">' + label + '</span> ' : '') + svRich(e.sv) + '</p>';
       return '<p class="hist-text">' + (i === 0 ? '<span class="lead">' + label + '</span> ' + richText(KIDS ? e.text : afterLead(e.text, true)) : richText(e.text)) + '</p>';
     }).join('') +
       // Daily Bread for Kids: the journal's questions, to think about (or write about in the journal)
-      (prompts.length ? '<p class="hist-text kid-think"><span class="lead">Think about it</span></p><ul class="kid-prompts">' +
-        prompts.map(function (q) { return '<li>' + escapeAttr(q) + '</li>'; }).join('') + '</ul>' : '');
+      (prompts.length ? '<p class="hist-text kid-think"><span class="lead">' + (sv ? 'Fundera på' : 'Think about it') + '</span></p><ul class="kid-prompts">' +
+        prompts.map(function (q) { return '<li>' + escapeAttr(sv && KIDS_PROMPTS_SV[q] || q) + '</li>'; }).join('') + '</ul>' : '');
     applyDivineName(box);
     box.hidden = false;
   }

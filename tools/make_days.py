@@ -162,7 +162,7 @@ def main():
             out['parsha'] = {'name': day['parasha'][0], 'meaning': day['parasha'][1]}
         if day.get('occasion'):
             out['occasion'] = day['occasion']
-        for k in ('intro', 'about', 'about_sv'):                     # hand-written text kept across rebuilds; 'about' = Haftarah/Apostles blurb
+        for k in ('intro', 'about', 'about_sv', 'note_sv'):                     # hand-written text kept across rebuilds; 'about' = Haftarah/Apostles blurb
             if old.get(k):
                 out[k] = old[k]
         for k in ('note', 'prompts'):                      # Kids journal: its own "Today in History" and journaling prompts

@@ -268,8 +268,10 @@ book, Ryle on the Gospels, filling from the sections studied) is kept in the cod
   - Archaeology: each find's `sv` object (title, subtitle, kind, verse, p, facts, captions) and `title_sv` in
     data/finds/index.json; finds.js `localize()`; Wikipedia links stay English.
   - Kids About: data/i18n/kids-about-sv.html, swapped in by i18n.js like the Swedish About page.
-  - Still English: maps, family trees, word study, Dig deeper/Learn and the commentary (hidden in Swedish), the Kids
-    daily "Did you know?" and "Think about it", the finds library page.
+  - Kids daily texts (21 Dec 2026): `note_sv` and `about_sv` in data/kids/days (make_days.py keeps both); the journal
+    questions in reader.js `KIDS_PROMPTS_SV`; labels "Visste du att?" and "Fundera på".
+  - Still English: maps, family trees, word study, Dig deeper/Learn and the commentary (hidden in Swedish; Lars's
+    commentary already exists in Swedish, so don't translate it), the finds library page.
 
 ## Hebrew edition (עברית, right to left — started Nov 2026, private test)
 
