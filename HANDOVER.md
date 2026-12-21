@@ -463,7 +463,7 @@ The **Theme** menu decides whether they show (see Pastel below). To open them to
 change raise `V` in sections.js. Design choices (John): one colour, no circle around them, no crosses, nothing like the Dome of the Rock.
 
 ## Pastel and the Theme menu (Dec 2026 — public since 21 Dec 2026)
-**21 Dec 2026 (John): the Theme menu (Clean · Line Art · Illuminated Pastel) and the story pictures are open to everyone, signed in or not.** New readers start on Clean; John's account starts on Line Art.
+**21 Dec 2026 (John): the Theme menu (Clean · Line Art · Illuminated Pastel) and the story pictures are open to everyone, signed in or not.** Everyone starts on Clean (and Reset goes back to Clean), in every language, John's account included.
 Settings menu → Display → **Theme**, one dropdown: **Clean** (no section drawings; what everyone else sees) · **Line Art** (the fine-line drawings) ·
 **Illuminated Pastel**. It replaced the Classic/Pastel choice and the Illustrations switch (19 Dec 2026). Light, Sepia, Dark and Auto (`data-theme`) work with all three.
 `assets/pastel.js` (in the `<head>` of every Classic page, after the Light/Dark script) sets `html[data-look]` and, for Pastel, `html[data-palette="pastel"]`,

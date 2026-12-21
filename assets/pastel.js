@@ -2,7 +2,7 @@
  *   clean  — the site as everyone has it, no section drawings
  *   line   — the fine-line drawings above the sections of Today (assets/sections.js)
  *   pastel — John's painted pictures, the landscape of the day and the pastel colours (assets/pastel.css, html[data-palette="pastel"])
- * Open to everyone, signed in or not, since 21 Dec 2026 (John). New readers start on Clean; John's account starts on Line Art.
+ * Open to everyone, signed in or not, since 21 Dec 2026 (John). Everyone starts on Clean, in every language.
  * Light, Sepia, Dark and Auto stay a separate choice (settings.theme in reader.js).
  * Loaded in the <head>, so a saved choice is in place before the page paints. Kept in localStorage 'dbs-look'.
  */
@@ -10,9 +10,7 @@
   'use strict';
   var root = document.documentElement, KEY = 'dbs-look', LOOKS = ['clean', 'line', 'pastel'];
   if (root.classList.contains('kids')) return;
-  var JOHN = '301fb8e297be6804fe1d29bf3fc1c0cbc65e92409cb1a8578fc8f880398b1a80';   // SHA-256 of the account email, as in tracks.js
-  var READERS = [JOHN, '1b4429e97297a7aa7497ff8617fe03191fb9af2fe95b4180cdaa9371bf23609f'];   // John, Sofia
-  var base = 'clean';      // before a choice is made: Line Art for John (as he had it), Clean for others
+  var base = 'clean';      // before a choice is made, and after Reset: Clean for everyone, in every language (John, 21 Dec 2026)
   var TEXT = { en: ['Theme', 'Clean', 'Line Art', 'Illuminated Pastel'], sv: ['Tema', 'Stilren', 'Linjeteckning', 'Illuminerad pastell'],
     he: ['ערכת עיצוב', 'נקי', 'איורי קו', 'פסטל מאויר'] };
   var mayUse = false;
@@ -38,13 +36,7 @@
     try { localStorage.setItem(KEY, v); localStorage.removeItem('dbs-palette'); } catch (e) { /* private browsing */ }
     show(true);
   }
-  function allowed() {
-    var e = email();   // everyone may use the menu; the account only decides the starting theme (base)
-    if (!e || !window.crypto || !crypto.subtle || !window.TextEncoder) { base = 'clean'; return Promise.resolve(true); }
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(e).trim().toLowerCase())).then(function (b) {
-      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-    }).then(function (h) { base = h === JOHN ? 'line' : 'clean'; return true; }).catch(function () { return true; });
-  }
+  function allowed() { return Promise.resolve(true); }   // open to everyone (21 Dec 2026)
   function menu() {
     var row = document.querySelector('#settings-panel .sp-pal'), sw = document.querySelector('#settings-panel .sp-swatches');
     if (!mayUse) { if (row) row.remove(); return; }
@@ -63,7 +55,7 @@
   function ready() {
     start();
     var reset = document.querySelector('#settings-panel [data-reset]');
-    if (reset) reset.addEventListener('click', function () { if (mayUse) choose(base === 'line' || get('dbs-lang') !== 'sv' ? base : 'clean'); });   // "Reset to defaults": Line Art for John in every language (21 Dec 2026); Stilren (Clean) for others in Swedish
+    if (reset) reset.addEventListener('click', function () { if (mayUse) choose('clean'); });   // "Reset to defaults": Clean for everyone
     document.addEventListener('dbs-account-changed', start);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
