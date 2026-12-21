@@ -516,3 +516,8 @@ domain investor when it expired in Oct 2026 and is listed on GoDaddy.)
 - All map texts are translated in `data/maps/i18n/sv.json` = {names: English place name → Swedish, text: English string → Swedish}. The map JSON files themselves stay English; `assets/maps.js` (`svMapData`, `localizeSpec`, `svFeatures`, `T()`) swaps in the Swedish at load when the interface is Swedish.
 - When an English map string changes or a new map is added, the Swedish lookup misses and that string shows in English until it is added to `text` in sv.json. Place names come from `names`; Hebrew-names mode still wins.
 - Swedish spelling: Jeshua, Messias, Toran, HERREN; Folkbibeln-style place names (Efesus, Milet, Kios, Sikem, Betel…). Verse ranges show as "v." not "vv.".
+
+### Swedish family trees (Dec 2026)
+- All 24 trees are translated in `data/trees/i18n/sv.json` = {names: English name → Folkbibeln form, text: English tree text → Swedish}. The tree JSON files stay English. `assets/trees.js` (`svData`, `localize`, `T()`) swaps the Swedish in at load when the interface is Swedish.
+- The Swedish names are for display only (`p.svn`): the English `p.n` and `forms` still link the names in the Bible text. With the Hebrew-names setting on, Hebrew forms win as before.
+- An English tree text that changes, or a new tree, shows in English in Swedish until it is added to `text` in sv.json.

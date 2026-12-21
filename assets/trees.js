@@ -40,16 +40,52 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function el(tag, cls, html) { var d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
 
+  /* Swedish interface (data/trees/i18n/sv.json): names and texts are swapped for display only; the English
+     names stay in p.n, since the names in the Bible text are linked by them */
+  function svOn() { try { return !!(window.DBI18N && DBI18N.lang && DBI18N.lang() === 'sv'); } catch (e) { return false; } }
+  var svP = null, SVD = null;
+  function svData() {
+    return svP || (svP = (window.DBI18N && DBI18N.ready ? DBI18N.ready : Promise.resolve()).then(function () {
+      return svOn() ? getJSON('data/trees/i18n/sv.json').then(function (j) { SVD = j; return j; }) : null;
+    }).catch(function () { return null; }));
+  }
+  function svT(x) { return SVD && typeof x === 'string' && SVD.text[x] != null ? SVD.text[x] : x; }
+  var SVUI = {
+    'Family tree': 'Släktträd', 'Close family tree': 'Stäng släktträdet', 'Loading…': 'Laddar …', 'This family tree could not load.': 'Släktträdet gick inte att hämta.',
+    'Sources.': 'Källor.', 'more': 'mer', 'Close': 'Stäng', 'Person': 'Person', 'People': 'Folk', 'Place or city': 'Plats eller stad',
+    'Well established': 'Väl belagt', 'Probable': 'Troligt', 'Possible': 'Möjligt', 'Uncertain': 'Osäkert',
+    'concubine of ': 'bihustru till ', 'wife of ': 'hustru till ', 'came from ': 'kom från ', 'daughter of ': 'dotter till ', 'son of ': 'son till ', ' and ': ' och ',
+    'Jewish tradition': 'Judisk tradition', 'Scholarship': 'Forskning', 'Wife': 'Hustru', 'Wives': 'Hustrur', 'Family': 'Familj', 'Daughter': 'Dotter',
+    'Children': 'Barn', 'Son': 'Son', 'Sons': 'Söner', 'In the text: ': 'I texten: '
+  };
+  function T(x) { return SVD && SVUI[x] != null ? SVUI[x] : x; }
+  function localize(t) {
+    if (!SVD || t._sv) return t;
+    t._sv = true;
+    ['title', 'ref', 'sources', 'countNote'].forEach(function (k) { if (t[k]) t[k] = svT(t[k]); });
+    t.intro = (t.intro || []).map(svT);
+    (t.branches || []).forEach(function (b) { b.name = svT(b.name); });
+    if (t.count) { t.count.legend = (t.count.legend || []).map(svT); t.count.card = (t.count.card || []).map(svT); }
+    (t.people || []).forEach(function (p) {
+      ['g', 'note', 'trad', 'sch', 'kin'].forEach(function (k) { if (p[k]) p[k] = svT(p[k]); });
+      p.svn = SVD.names[p.n] || p.n;
+    });
+    return t;
+  }
+
   var SHOW_ALL = /maps-test/.test(location.pathname);
   var indexP = null, hebrewP = null, treeP = {};
   function index() {
-    return indexP || (indexP = getJSON('data/trees/index.json').then(function (j) {
-      return (j.trees || []).filter(function (t) { return SHOW_ALL || t.status === 'ready'; });
+    return indexP || (indexP = Promise.all([getJSON('data/trees/index.json'), svData()]).then(function (r) {
+      return (r[0].trees || []).filter(function (t) { return SHOW_ALL || t.status === 'ready'; }).map(function (t) {
+        if (SVD) { t.title = svT(t.title); t.ref = svT(t.ref); }
+        return t;
+      });
     }).catch(function () { return []; }));
   }
   function hebrewNames() { return hebrewP || (hebrewP = getJSON('data/hebrew-names.json').catch(function () { return {}; })); }
   function loadTree(id) {
-    return treeP[id] || (treeP[id] = getJSON('data/trees/' + id + '.json').then(prepare));
+    return treeP[id] || (treeP[id] = Promise.all([getJSON('data/trees/' + id + '.json'), svData()]).then(function (r) { return localize(prepare(r[0])); }));
   }
 
   /* Index the people: children, indent, branch, colour, verses as "c:v" */
@@ -97,7 +133,7 @@
   }
   function nm(x) { return state.heb && state.hn ? state.hn(x) : x; }
   /* A person's name under the Hebrew-names setting; p.hn overrides it where the usual form is wrong for this person */
-  function dn(p) { return state.heb && p.hn ? p.hn : nm(p.n); }
+  function dn(p) { return state.heb ? (p.hn || nm(p.n)) : (p.svn || p.n); }
 
   // ── Buttons beside verses, names in the text ───────────────
   function decorate(root) {
@@ -127,8 +163,8 @@
             pin.setAttribute('data-dbt-open', t.id);
             pin.setAttribute('data-dbt-a', akey);
             pin.setAttribute('aria-pressed', state.open === t.id ? 'true' : 'false');
-            pin.setAttribute('aria-label', 'Family tree: ' + t.title + ' (' + t.ref + ')');
-            pin.title = 'Family tree: ' + t.title + ' (' + t.ref + ')';
+            pin.setAttribute('aria-label', T('Family tree') + ': ' + t.title + ' (' + t.ref + ')');
+            pin.title = T('Family tree') + ': ' + t.title + ' (' + t.ref + ')';
             target.parentNode.insertBefore(pin, target);
             window.DBPinLayout(target);                  // beside any map or find button at this verse
             Promise.all([loadTree(t.id), hebrewNames()]).then(function (r) { linkNames(scr, a, r[0], r[1]); }).catch(function () { /* names stay plain */ });
@@ -232,7 +268,7 @@
     if (!box || state.mode !== want) {
       if (box) box.remove();
       box = document.body.appendChild(el('aside', want === 'side' ? 'dbt-panel' : 'dbt-sheet'));
-      box.setAttribute('aria-label', 'Family tree');
+      box.setAttribute('aria-label', T('Family tree'));
       box.appendChild(root);
       state.mode = want;
     }
@@ -255,7 +291,7 @@
     closeOthers();
     state.open = id; state.sel = null; state.hidden = {};
     setPins();
-    var root = state.root = el('article', 'dbt', '<div class="dbt-head"><span>Family tree</span><button type="button" class="dbt-close db-x" data-dbt-close aria-label="Close family tree">' + CLOSE + '</button></div><p class="dbt-msg">Loading…</p>');
+    var root = state.root = el('article', 'dbt', '<div class="dbt-head"><span>' + T('Family tree') + '</span><button type="button" class="dbt-close db-x" data-dbt-close aria-label="' + T('Close family tree') + '">' + CLOSE + '</button></div><p class="dbt-msg">' + T('Loading…') + '</p>');
     root.addEventListener('click', onTreeClick);
     place();
     return Promise.all([loadTree(id), hebrewNames()]).then(function (res) {
@@ -267,7 +303,7 @@
       place();
       if (personId) select(personId, true, false);
     }).catch(function (err) {
-      var m = root.querySelector('.dbt-msg'); if (m) m.textContent = 'This family tree could not load. (' + err.message + ')';
+      var m = root.querySelector('.dbt-msg'); if (m) m.textContent = T('This family tree could not load.') + ' (' + err.message + ')';
     });
   }
 
@@ -278,7 +314,7 @@
   }
 
   function fill(root, t) {
-    var html = '<div class="dbt-head"><span>Family tree · ' + esc(t.ref) + '</span><button type="button" class="dbt-close db-x" data-dbt-close aria-label="Close family tree">' + CLOSE + '</button></div>';
+    var html = '<div class="dbt-head"><span>' + T('Family tree') + ' · ' + esc(t.ref) + '</span><button type="button" class="dbt-close db-x" data-dbt-close aria-label="' + T('Close family tree') + '">' + CLOSE + '</button></div>';
     html += '<div class="dbt-info"><h3 class="dbt-title">' + esc(t.title) + '</h3>';
     html += (t.intro || []).map(function (p) { return '<p class="dbt-p">' + nm(p) + '</p>'; }).join('') + '</div>';
     if (t.branches) {
@@ -301,8 +337,8 @@
     html += '</div>';
     html += '<div class="dbt-info-end">';                      // below the tree; in the right-hand column on very wide screens
     if (t.countNote) html += '<p class="dbt-note">' + nm(t.countNote) + '</p>';
-    if (t.sources) html += '<p class="dbt-sources src-fold"><b>Sources.</b> ' + t.sources + '</p><button type="button" class="src-more" aria-expanded="false">more</button>';
-    html += '<div class="db-foot"><button type="button" class="db-foot-close" data-dbt-close>Close' + CLOSE + '</button></div>';
+    if (t.sources) html += '<p class="dbt-sources src-fold"><b>' + T('Sources.') + '</b> ' + t.sources + '</p><button type="button" class="src-more" aria-expanded="false">' + T('more') + '</button>';
+    html += '<div class="db-foot"><button type="button" class="db-foot-close" data-dbt-close>' + T('Close') + CLOSE + '</button></div>';
     html += '</div>';
     root.innerHTML = html;
     var src = root.querySelector('.dbt-sources');                 // no "more" when the sources fit in three lines
@@ -406,29 +442,29 @@
     if (p.kin) return nm(p.kin);
     var par = p.p ? t.by[p.p] : null;
     if (!par) return '';
-    if (p.rel === 'wife') return (p.concubine ? 'concubine of ' : 'wife of ') + dn(par);
-    if (p.rel === 'from') return 'came from ' + dn(par);
-    var word = p.sex === 'f' ? 'daughter of ' : 'son of ';
-    if (par.rel === 'wife' && par.p) return word + dn(t.by[par.p]) + ' and ' + dn(par);
+    if (p.rel === 'wife') return T(p.concubine ? 'concubine of ' : 'wife of ') + dn(par);
+    if (p.rel === 'from') return T('came from ') + dn(par);
+    var word = T(p.sex === 'f' ? 'daughter of ' : 'son of ');
+    if (par.rel === 'wife' && par.p) return word + dn(t.by[par.p]) + T(' and ') + dn(par);
     return word + dn(par);
   }
   function cardHTML(t, p) {
     var vv = (p.vv || []).map(function (v) { return '<button type="button" class="dbt-vv" data-dbt-goto="' + v + '">' + vlabel(t, v) + '</button>'; }).join('');
     var html = '<div class="dbt-hebrow">' + (p.he ? '<span class="dbt-he" lang="he" dir="rtl">' + esc(p.he) + '</span>' : '') +
       (p.gr ? '<span class="dbt-gr" lang="grc">' + esc(p.gr) + '</span>' : '') + (p.tr ? '<span class="dbt-tr">' + esc(p.tr) + '</span>' : '') + '</div>';
-    var meta = [KIND[p.kind] || '', kin(t, p)];
+    var meta = [T(KIND[p.kind] || ''), kin(t, p)];
     if (t.count && p.rel !== 'wife') meta.push(t.count.card[p.count || 0]);
     html += '<p class="dbt-meta">' + meta.filter(Boolean).map(esc).join(' · ') + '</p>';
-    if (p.g) html += '<p class="dbt-id">' + esc(p.g) + (p.cert ? ' <span class="dbt-cert dbt-cert-' + esc(p.cert) + '">' + esc(CERT[p.cert] || p.cert) + '</span>' : '') + '</p>';
-    if (p.trad) html += '<h4>Jewish tradition</h4><p>' + nm(p.trad) + '</p>';
-    if (p.sch) html += '<h4>Scholarship</h4><p>' + nm(p.sch) + '</p>';
+    if (p.g) html += '<p class="dbt-id">' + esc(p.g) + (p.cert ? ' <span class="dbt-cert dbt-cert-' + esc(p.cert) + '">' + esc(T(CERT[p.cert] || p.cert)) + '</span>' : '') + '</p>';
+    if (p.trad) html += '<h4>' + T('Jewish tradition') + '</h4><p>' + nm(p.trad) + '</p>';
+    if (p.sch) html += '<h4>' + T('Scholarship') + '</h4><p>' + nm(p.sch) + '</p>';
     if (p.note) html += '<p class="dbt-cnote">' + nm(p.note) + '</p>';
     var girls = p.kids.filter(function (k) { return k.sex === 'f' && k.rel !== 'wife'; }).length, wives = p.kids.filter(function (k) { return k.rel === 'wife'; }).length;
     var kidsLabel = wives ? (wives === p.kids.length ? (wives === 1 ? 'Wife' : 'Wives') : 'Family') : girls ? (p.kids.length === 1 ? 'Daughter' : 'Children') : (p.kids.length === 1 ? 'Son' : 'Sons');
-    if (p.kids && p.kids.length) html += '<p class="dbt-kids">' + kidsLabel + ': ' + p.kids.map(function (k) {
+    if (p.kids && p.kids.length) html += '<p class="dbt-kids">' + T(kidsLabel) + ': ' + p.kids.map(function (k) {
       return '<button type="button" class="dbt-link" data-dbt-pick="' + esc(k.id) + '">' + esc(dn(k)) + '</button>';
     }).join(', ') + '</p>';
-    html += '<p class="dbt-verses">In the text: ' + vv + '</p>';
+    html += '<p class="dbt-verses">' + T('In the text: ') + vv + '</p>';
     return html;
   }
 
@@ -452,9 +488,10 @@
 
   /* Scroll the text to a verse of the tree's chapter and flash the person's name there */
   var BOOKS = { GEN: 'Gen', EXO: 'Exod', NUM: 'Num', RUT: 'Ruth', '1SA': '1 Sam', '2SA': '2 Sam', '1CH': '1 Chr', MAT: 'Matt', LUK: 'Luke' };
+  var BOOKS_SV = { GEN: '1 Mos.', EXO: '2 Mos.', NUM: '4 Mos.', RUT: 'Rut', '1SA': '1 Sam.', '2SA': '2 Sam.', '1CH': '1 Krön.', MAT: 'Matt.', LUK: 'Luk.' };
   function vlabel(t, s) {
     var b = s.split(' ')[0], cv = s.split(' ')[1];
-    return b === t.anchor.book ? cv : (BOOKS[b] || b) + ' ' + cv;
+    return b === t.anchor.book ? cv : ((SVD ? BOOKS_SV[b] : BOOKS[b]) || b) + ' ' + cv;
   }
   function gotoVerse(bcv, id) {
     var t = state.tree; if (!t) return;
