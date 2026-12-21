@@ -1428,18 +1428,20 @@ html.msub-on .scripture .msub-l { display: block; white-space: nowrap; }
 .bp-go-btn { padding: 0 20px; }
 .bp-group { font-size: 12px; margin: 26px 0 12px; }
 .bp-group .he { font-size: 16px; }
-.bp-books { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.bp-book { padding: 11px 6px; font-size: 15px; border-radius: 10px; text-align: center; }
+.bp-books { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.bp-book { padding: 11px 6px; font-size: 15px; border-radius: 10px; text-align: center; min-width: 0; line-height: 1.2; overflow-wrap: break-word; }
 .bp-book.is-open, .bp-book.is-open:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .bp-chapters { grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; margin: 4px 0 8px; }
 .bp-ch { height: 52px; font-size: 16px; border-radius: 10px; }
 @media (max-width: 700px) {
   .bible-panel { width: 100%; max-width: none; max-height: 88vh; max-height: 88dvh; padding: 14px 20px calc(28px + env(safe-area-inset-bottom)); }
-  .bp-books { grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .bp-books { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .bp-book { padding: 13px 1px; font-size: 13.5px; }
   .bp-chapters { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); }
 }
 @media (max-width: 360px) { .bp-books { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bp-book.bp-tight { font-size: 14px; letter-spacing: -0.01em; }
+@media (max-width: 700px) { .bp-book.bp-tight { font-size: 12.5px; letter-spacing: -0.02em; } }
 
 /* ── Septuagint (Greek Old Testament) under the Tanakh readings ── */
 .lxx-ref { font: 500 0.6em/1 var(--sans); letter-spacing: 0.04em; color: var(--accent-faint); vertical-align: 0.15em; margin-inline-end: 0.15em; white-space: nowrap; }

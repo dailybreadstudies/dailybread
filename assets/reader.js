@@ -4846,12 +4846,19 @@
       '<button type="submit" class="bp-go-btn">Go</button></form><p class="bp-msg" hidden></p>';
     GROUPS.forEach(function (g) {
       html += '<p class="bp-group">' + g[0] + ' <span class="he">' + g[1].replace(/[֑-ׇ]/g, '') + '</span></p><div class="bp-books">' +
-        g[2].map(function (id) { return '<button type="button" class="bp-book" data-book="' + id + '"' + (chapterCount(id) === 1 ? '' : ' aria-expanded="false"') + '>' + escapeAttr(bookLabel(id)) + '</button>'; }).join('') +
+        g[2].map(function (id) { return '<button type="button" class="bp-book' + (pickTight(id) ? ' bp-tight' : '') + '" data-book="' + id + '"' + (chapterCount(id) === 1 ? '' : ' aria-expanded="false"') + '>' + escapeAttr(pickLabel(id)) + '</button>'; }).join('') +
         '</div>';
     });
     biblePanel.innerHTML = html;
   }
 
+  // Long Swedish names break onto a second line inside their button at the word joint (Apostla-/gärningarna,
+  // 1 Thessaloniker-/brevet), with a soft hyphen that only shows when the line breaks (John, 21 Dec 2026)
+  function pickLabel(id) {
+    var n = bookLabel(id);
+    return svText() && SV_BOOKS[id] ? n.replace(/^(\d) /, '$1\u00A0').replace(/(\S)(brevet|boken|gärningarna|visorna)$/, '$1\u00AD$2') : n;
+  }
+  function pickTight(id) { return svText() && SV_BOOKS[id] && pickLabel(id).split('\u00AD')[0].length > 14; }   // 1 Thessaloniker-: a touch smaller, so it stays on two lines
   // Tapping a book opens its chapters right under that book's row, pushing the books below further down
   function toggleChapters(btn) {
     var oldTop = btn.getBoundingClientRect().top, wasOpen = btn.classList.contains('is-open');
