@@ -1629,5 +1629,10 @@ body.panel-open .vrail, body.dblx-locked .vrail { opacity: 0; }
 
 /* Torah Portions in Swedish: Lars Enarson's commentary is English only; the ad points to his Swedish course (i18n.js) */
 html.i18n-sv .tp-table .tp-c, html.i18n-sv .tp-cm:not(.tp-cm-sv) { display: none !important; }
-.tp-cm-sv .tp-img { background-image: url(img/torah-class-wide.jpg); background-position: 22% 30%; }   /* Lars, from the Learn page's video picture */
+.tp-cm-sv .tp-img { background-image: url(img/torah-class-wide.jpg); background-position: 48% 30%; position: relative; overflow: hidden; }   /* Lars, from the Learn page's video picture */
+.tp-cm-sv .tp-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(17,17,17,0.35), rgba(17,17,17,0.05) 55%); }
+.tp-play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;   /* as the Torah Class video on Learn */
+  background: rgba(255,255,255,0.92); color: #3b2c20; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3); transition: transform 0.2s; }
+.tp-play svg { width: 28px; height: 28px; margin-left: 3px; }
+.tp-img:hover .tp-play { transform: scale(1.06); }
 

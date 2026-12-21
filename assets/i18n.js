@@ -688,7 +688,7 @@
         var VT = 'https://www.thewatchman.se/larjungaskap/veckans-tora/', SET = 'https://butik.arielmedia.se/products/messiah-in-the-torah-2-vol-set';
         var course = document.createElement('section');
         course.className = 'tp-cm tp-cm-sv';
-        course.innerHTML = '<div class="tp-in"><a class="tp-img" href="' + VT + '" rel="noopener" tabindex="-1" aria-hidden="true"></a><div>' +
+        course.innerHTML = '<div class="tp-in"><a class="tp-img" href="' + VT + '" rel="noopener" tabindex="-1" aria-hidden="true"><span class="tp-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></a><div>' +
           '<p class="tp-k">Bibelkurs · Lars Enarson</p><h2 class="tp-t"><a href="' + VT + '" rel="noopener">Messias i <em>Toran</em></a></h2>' +
           '<p class="tp-x">En ettårig bibelkurs på nätet om de fem Moseböckerna, med videolektioner och skrivna kommentarer till varje veckas Toratext.</p>' +
           '<p class="tp-f">Kursen följer samma upplägg som Dagligt bröd. Lektionerna kommer med e-post varje måndag, och du kan börja när som helst under året. Den första lektionen är gratis.</p>' +
