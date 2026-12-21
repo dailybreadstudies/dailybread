@@ -551,7 +551,10 @@
       acceptNode: function (n) { var p = n.parentElement; return p && (p.closest(INCLUDE) || !p.closest(EXCLUDE)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; }
     });
     var n, todo = [];
-    while ((n = w.nextNode())) { var t = tr(n.nodeValue); if (t !== null) todo.push([n, t]); }
+    while ((n = w.nextNode())) {
+      var pm = lang === 'sv' && n.parentElement.classList.contains('sr-mean') && SV_PARASHA[n.nodeValue.trim()];   // "Vayechi (He Lived)" under a chapter
+      var t = pm || tr(n.nodeValue); if (t !== null) todo.push([n, t]);
+    }
     todo.forEach(function (x) { x[0].nodeValue = x[1]; });
     DICT[lang].extra(base.querySelectorAll ? base : document);
     var els = [base].concat(Array.prototype.slice.call(base.querySelectorAll('[aria-label],[title],[placeholder]')));
@@ -640,6 +643,44 @@
         main.innerHTML = html;
         main.setAttribute('data-no-i18n', '');
       }).catch(function () { /* stays in English */ }).then(function () { document.documentElement.classList.remove('i18n-swap'); });
+      return;
+    }
+    if (page === 'torah-portions.html') {   // the table of Torah portions (Dec 2026): translated in place; Lars Enarson's English commentary and the English book are left out (reader.css)
+      document.title = 'Veckans Toratexter · Dagligt bröd online';
+      var PM = {};
+      Object.keys(SV_PARASHA).forEach(function (k) { PM[k.toLowerCase()] = SV_PARASHA[k]; });
+      ['He Went:Han gick', 'Standing:Ni står', 'Statute:Stadgan', 'Balak:Balak', 'Tribes:Stammar', 'Journeys:Resor'].forEach(function (x) { x = x.split(':'); PM[x[0].toLowerCase()] = x[1]; });
+      var BK = { 'Acts': 'Apg.', 'Am.': 'Am.', 'Amos': 'Amos', 'Col.': 'Kol.', 'Deuteronomy': '5 Mos.', 'Eph.': 'Ef.', 'Exodus': '2 Mos.', 'Eze.': 'Hes.', 'Gal.': 'Gal.',
+        'Genesis': '1 Mos.', 'Heb.': 'Hebr.', 'Hos.': 'Hos.', 'Isa.': 'Jes.', 'Jas.': 'Jak.', 'Jer.': 'Jer.', 'Jn.': 'Joh.', 'Joel': 'Joel', 'Jos.': 'Jos.',
+        'Judah (Jude)': 'Jud.', 'Judges': 'Dom.', 'Leviticus': '3 Mos.', 'Lk.': 'Luk.', 'Luke': 'Luk.', 'Mal.': 'Mal.', 'Micah': 'Mika', 'Mk.': 'Mark.', 'Mt.': 'Matt.',
+        'Numbers': '4 Mos.', 'Phil.': 'Fil.', 'Rev.': 'Upp.', 'Ro.': 'Rom.', 'Zec.': 'Sak.', '1 Cor.': '1 Kor.', '1 Jn.': '1 Joh.', '1 Ki.': '1 Kung.', '1 Pet.': '1 Petr.',
+        '1 Sam.': '1 Sam.', '1 Thess.': '1 Tess.', '1 Tim.': '1 Tim.', '2 Cor.': '2 Kor.', '2 Ki.': '2 Kung.', '2 Pet.': '2 Petr.', '2 Sam.': '2 Sam.' };
+      var bkRe = new RegExp('^(' + Object.keys(BK).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.()]/g, '\\$&'); }).join('|') + ')(?= ?[\\d\\[])');
+      var BOOKS_SV = { 'Genesis': '1 Moseboken', 'Exodus': '2 Moseboken', 'Leviticus': '3 Moseboken', 'Numbers': '4 Moseboken', 'Deuteronomy': '5 Moseboken' };
+      var tp = document.querySelector('main');
+      if (!tp) return;
+      var q = function (sel, html) { var e = tp.querySelector(sel); if (e) e.innerHTML = html; };
+      q('.tp-h', 'Veckans <em>Toratexter</em>');
+      q('.tp-lead', 'Här är en översikt över varje veckas Toratext, som kallas <em>parasha</em> och läses i varje synagoga i hela världen varje sabbat (se <a href="./?r=ACT.15.21">Apg. 15:21</a>). Den läses tillsammans med den tillhörande texten från Profeterna, som kallas <em>haftara</em> (se <a href="./?r=LUK.4.16">Luk. 4:16</a>). Här finns också förslag på texter från apostlarna. Dessa vanliga läsningar kan ändras vid särskilda sabbater och högtider.');
+      q('.tp-head .tp-note', '<i aria-hidden="true"></i>Texter som är förbundna med en prickad linje kan läsas tillsammans som en dubbel text, beroende på om det är skottår eller inte.');
+      var brk = tp.querySelectorAll('.tp-brk');
+      if (brk[0]) brk[0].innerHTML = 'Versnumreringen skiljer sig på några ställen mellan engelska och hebreiska utgåvor av Bibeln. Tabellen följer versnumren i de flesta engelska översättningar, med motsvarande hebreiska verser inom hakparentes&nbsp;[&nbsp;].';
+      if (brk[1]) brk[1].innerHTML = 'De traditionella synagogläsningarna följer den askenasiska traditionen. De messianska läsningarna från apostlarna är förslag och följer ingen etablerad tradition.';
+      tp.querySelectorAll('.tp-en').forEach(function (e) { var k = e.textContent.trim(); if (BOOKS_SV[k]) e.textContent = BOOKS_SV[k]; });
+      tp.querySelectorAll('.tp-table thead').forEach(function (th) {
+        th.innerHTML = '<tr><th scope="col">Namn</th><th scope="col">Betydelse</th><th scope="col">Torah</th><th scope="col">Haftara</th><th scope="col">Apostlarna</th><th scope="col" class="tp-c">Kommentar</th></tr>';
+      });
+      tp.querySelectorAll('td.tp-m').forEach(function (td) {
+        td.innerHTML = td.innerHTML.split(/(<[^>]+>)/).map(function (part) {
+          if (part.charAt(0) === '<') return part;
+          return part.replace(/[A-Za-z’' ]+/g, function (w) { var k = w.trim().toLowerCase(); return PM[k] ? w.replace(w.trim(), PM[k]) : w; });
+        }).join('');
+      });
+      tp.querySelectorAll('.tp-table a[href^="./?r="]').forEach(function (a) {
+        var t = a.firstChild;
+        if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace(bkRe, function (m) { return BK[m]; });
+      });
+      tp.setAttribute('data-no-i18n', '');
       return;
     }
     if (page === 'guide.html') {   // the How-to guide (Dec 2026): data/i18n/guide-sv.json maps each English element's HTML to Swedish

@@ -521,3 +521,7 @@ domain investor when it expired in Oct 2026 and is listed on GoDaddy.)
 - All 24 trees are translated in `data/trees/i18n/sv.json` = {names: English name → Folkbibeln form, text: English tree text → Swedish}. The tree JSON files stay English. `assets/trees.js` (`svData`, `localize`, `T()`) swaps the Swedish in at load when the interface is Swedish.
 - The Swedish names are for display only (`p.svn`): the English `p.n` and `forms` still link the names in the Bible text. With the Hebrew-names setting on, Hebrew forms win as before.
 - An English tree text that changes, or a new tree, shows in English in Swedish until it is added to `text` in sv.json.
+
+### Swedish Torah portions page and portion meanings (Dec 2026)
+- torah-portions.html is translated in place by `svPages()` in assets/i18n.js (title, lead, notes, table heads, book names, meanings from SV_PARASHA, Swedish book abbreviations in the reading links). The commentary column, the week's commentary and the English book ad are hidden in Swedish (reader.css, html.i18n-sv). A new row or changed English wording on that page needs the same in that branch.
+- The portion meaning in a chapter's sub-line (`.sr-mean`, "Vayechi (He Lived)") is translated from SV_PARASHA.
