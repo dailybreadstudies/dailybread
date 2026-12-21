@@ -680,16 +680,19 @@
         var t = a.firstChild;
         if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace(bkRe, function (m) { return BK[m]; });
       });
-      // The English two-volume set has no Swedish edition: the Swedish page points to Lars Enarson's Swedish course instead
+      // No Swedish edition of the two-volume set: the Swedish page points to Lars Enarson's Swedish monthly course, with the
+      // video picture from Learn, and to the English set in Ariel Media's Swedish webshop
       var ad = tp.querySelector('.tp-ad');
       if (ad) {
-        var VT = 'https://www.thewatchman.se/larjungaskap/veckans-tora/';
-        var pic = ad.querySelector('.tp-ad-pic'); if (pic) pic.remove();
+        var VT = 'https://www.thewatchman.se/larjungaskap/veckans-tora/', SET = 'https://butik.arielmedia.se/products/messiah-in-the-torah-2-vol-set';
         ad.classList.add('tp-ad-sv');
+        var pic = ad.querySelector('.tp-ad-pic');
+        if (pic) { pic.href = VT; pic.innerHTML = '<img src="assets/img/torah-class-wide.jpg" width="1600" height="822" loading="lazy" decoding="async" alt="">'; }
         var tx = ad.querySelector('.tp-ad-tx');
         if (tx) tx.innerHTML = '<p class="tp-k">Bibelkurs · Lars Enarson</p><h2 class="tp-t">Messias i <em>Toran</em></h2>' +
           '<p class="tp-p">En ettårig bibelkurs på nätet om de fem Moseböckerna, med videolektioner och skrivna kommentarer till varje veckas Toratext. Kursen följer samma upplägg som Dagligt bröd, lektionerna kommer med e-post varje måndag, och du kan börja när som helst under året. Den första lektionen är gratis.</p>' +
-          '<a class="tp-btn" href="' + VT + '" rel="noopener">Läs mer och anmäl dig</a>';
+          '<a class="tp-btn" href="' + VT + '" rel="noopener">Läs mer och anmäl dig</a>' +
+          '<p class="tp-ad-more">Läser du engelska? Kommentaren finns också i bokform, <a href="' + SET + '" rel="noopener"><em>Messiah in the Torah</em> i två band</a>, i Ariel Medias svenska webbutik.</p>';
       }
       tp.setAttribute('data-no-i18n', '');
       return;
