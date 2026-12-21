@@ -54,5 +54,36 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Templets meddelande till folken",
+  "subtitle": "Templets varningsinskrift",
+  "kind": "Inskrift",
+  "verse": "Apostlagärningarna 21:28–29; Efesierbrevet 2:14",
+  "p": [
+   "Ett meddelande i sten från Herodes tempel, skrivet på grekiska för besökare från folken. Vem som helst fick komma in på den stora yttre förgården, och människor från många folk kom dit för att be. Meddelanden som detta stod vid den låga skranken runt de inre förgårdarna. De sade till utlänningar att den som gick längre själv bar ansvaret för sin död.",
+   "Heligheten i Templet var markerad i steg, och alla hade sina gränser. Kvinnor gick fram till sin egen förgård, israelitiska män fram till Israels förgård, bara prästerna tjänade vid altaret, och bara översteprästen gick in i det allra heligaste, en gång om året på Jom Kippur. Josefus beskriver dessa meddelanden på grekiska och latin. Apostlagärningarna 21:28–29 berättar hur Shaul (Paulus) felaktigt anklagades för att ha tagit med Trofimus från Efesus förbi dem."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "En hel sten 1871 (Charles Clermont-Ganneau); detta fragment 1935, nära Lejonporten"
+   ],
+   [
+    "Datering",
+    "Herodes tempel, slutet av 100-talet f.Kr. till 70 e.Kr."
+   ],
+   [
+    "Språk",
+    "Grekiska"
+   ],
+   [
+    "Nu",
+    "Hela stenen: Arkeologiska museerna i Istanbul; fragmentet: Israelmuseet, Jerusalem"
+   ]
+  ],
+  "captions": [
+   "Ett fragment av en av varningsstenarna, i Israelmuseet, Jerusalem."
+  ]
+ }
 }

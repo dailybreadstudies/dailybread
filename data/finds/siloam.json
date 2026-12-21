@@ -69,5 +69,41 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Hiskias vattentunnel",
+  "subtitle": "Siloamtunneln och Siloaminskriften",
+  "kind": "Plats och inskrift",
+  "verse": "2 Kungaboken 20:20; 2 Krönikeboken 32:30",
+  "p": [
+   "Gihonkällan, Jerusalems viktigaste vattenkälla, låg utanför stadsmuren. Enligt 2 Kungaboken 20:20 och 2 Krönikeboken 32:30 anlade Hiskia en damm och en vattenledning och ledde Gihons vatten ner till västra sidan av Davids stad, för att förbereda staden inför den assyriska belägringen.",
+   "Tunneln slingrar sig genom berget i omkring en halv kilometer. Sex rader med gammal hebreisk skrift nära utgången beskriver ögonblicket då två arbetslag, som högg från var sitt håll, hörde varandra genom berget och bröt igenom, ”hacka mot hacka”, så att vattnet rann 1 200 alnar till dammen."
+  ],
+  "facts": [
+   [
+    "Var",
+    "Under Davids stad, Jerusalem, från Gihonkällan till Siloamdammen"
+   ],
+   [
+    "Längd",
+    "Omkring 533 m"
+   ],
+   [
+    "Datering",
+    "Slutet av 700-talet f.Kr. (traditionellt till Hiskia); en del nyare forskning menar att den påbörjades tidigare"
+   ],
+   [
+    "Inskriften hittad",
+    "1880, av en pojke som vadade i tunneln"
+   ],
+   [
+    "Nu",
+    "Inskriften: Arkeologiska museerna i Istanbul; en kopia finns i Israelmuseet"
+   ]
+  ],
+  "captions": [
+   "En kopia av Siloaminskriften i Israelmuseet, Jerusalem. Originalstenen finns i Arkeologiska museerna i Istanbul.",
+   "Inne i vattenledningen som är uthuggen i berget, där besökare än i dag kan gå igenom."
+  ]
+ }
 }

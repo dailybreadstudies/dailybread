@@ -60,5 +60,41 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Mesha, kung av Moab",
+  "subtitle": "Meshastelen (Moabitiska stenen)",
+  "kind": "Inskrift",
+  "verse": "2 Kungaboken 3:4–5",
+  "p": [
+   "Ett monument av svart basalt som restes av Mesha, kung av Moab, samme kung som enligt 2 Kungaboken 3:4–5 betalade tribut till Israel och gjorde uppror efter Ahabs död. Mesha berättar hur ”Omri var kung över Israel och förtryckte Moab i många dagar”, tills Kemosh, Moabs gud, gav honom seger.",
+   "Den nämner Omri och Israel, och den berättar att Mesha tog ”JHVH:s kärl” från Nebo, ett av de tidigaste omnämnandena av Gudsnamnet utanför Bibeln. Berättelsen är skriven ur Moabs perspektiv. Den bekräftar med Moabs eget monument att Israels kungar härskade över Moab och att Mesha gjorde uppror mot dem, så som 2 Kungaboken 3 berättar."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "1868, i Dhiban (bibliska Dibon), Jordanien"
+   ],
+   [
+    "Återfunnen",
+    "Sönderslagen 1869; sammanfogad av fragment och ett tidigare pappersavtryck"
+   ],
+   [
+    "Datering",
+    "Omkring 840 f.Kr."
+   ],
+   [
+    "Språk",
+    "Moabitiska"
+   ],
+   [
+    "Nu",
+    "Louvren, Paris"
+   ]
+  ],
+  "captions": [
+   "Meshastelen i Louvren, sammanfogad sedan den slagits sönder 1869.",
+   "Detalj: Gudsnamnet JHVH på rad 18."
+  ]
+ }
 }

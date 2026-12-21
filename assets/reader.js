@@ -3795,6 +3795,89 @@
     return '';
   }
 
+  // ── Swedish interface (Dec 2026): the TODAY box, Today in History and the Shabbat times in Swedish ──
+  // John's notes and history entries carry their Swedish text (history.csv text_sv → "sv"); the Shabbat blurbs are
+  // the day file's "about_sv". Hebcal days get the same short sentences as in English, in Swedish.
+  function svUI() { return !!(window.DBI18N && DBI18N.lang && DBI18N.lang() === 'sv'); }
+  function i18nReady() {           // i18n.js is deferred: wait until it knows the reader's language
+    return new Promise(function (res) {
+      var go = function () { (window.DBI18N && DBI18N.ready ? DBI18N.ready : Promise.resolve()).then(res, res); };
+      if (window.DBI18N || document.readyState !== 'loading') go(); else document.addEventListener('DOMContentLoaded', go);
+    });
+  }
+  var SV_ORD = ['', 'första', 'andra', 'tredje', 'fjärde', 'femte', 'sjätte', 'sjunde', 'åttonde'];
+  var SV_WEEKDAYS = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'sabbat'];
+  function svFriendlyEvent(title, dayNo) {   // as friendlyEvent: { is: '…' } ("Idag är det …") or { say: '…' } (a sentence)
+    var t = plainTitle(title).replace(/\s+\d{4}$/, '');
+    var dm = t.match(/(?:\s*·)?\s+Day (\d)$/);
+    if (dm) { dayNo = +dm[1]; t = t.slice(0, dm.index); }
+    var m, n, ch = /\(CH''M\)/.test(t), CHM = ' (Chol HaMoed, högtidens mellandagar)';
+    if ((m = t.match(/^Rosh Chodesh\s*(.*)$/))) {
+      var mo = m[1], nm = '[[Rosh Chodesh' + (mo ? ' ' + mo : '') + ']] (nymånad)';
+      var month = mo ? 'den hebreiska månaden ' + mo : 'den nya hebreiska månaden';
+      if (dayNo === 1) return { is: 'första dagen av två av ' + nm + ', när ' + month + ' börjar' };
+      if (dayNo === 2) return { is: 'andra dagen av ' + nm + ', den 1:a i ' + month };
+      return { is: nm + ', den 1:a i ' + month };
+    }
+    if ((m = t.match(/^(\d+)(?:st|nd|rd|th) day of the Omer$/i))) return { is: '[[dag ' + m[1] + ' i Omer-räkningen]], fram mot Shavuot (3 Mos. 23:15–16)' };
+    if (/^Erev Rosh Hashana/.test(t)) return { say: 'I kväll börjar [[Rosh HaShana]], det judiska nyåret och den bibliska basunhögtiden' };
+    if (/^Rosh Hashana II\b/.test(t)) return { is: 'andra dagen av [[Rosh HaShana]], det judiska nyåret' };
+    if (/^Rosh Hashana$/.test(t)) return { is: '[[Rosh HaShana]], det judiska nyåret och den bibliska basunhögtiden (3 Mos. 23:24)' };
+    if (/^Erev Yom Kippur/.test(t)) return { say: 'I kväll börjar [[Jom Kippur]], försoningsdagen, med Kol Nidre-gudstjänsten och en 25 timmar lång fasta' };
+    if (/^Yom Kippur$/.test(t)) return { is: '[[Jom Kippur]], försoningsdagen (3 Mos. 16), årets heligaste dag, som hålls med fasta och bön' };
+    if (/^Erev Sukkot/.test(t)) return { say: 'I kväll börjar [[Sukkot]], lövhyddohögtiden' };
+    if (/Hoshana Raba/.test(t)) return { is: '[[Hoshana Rabba]], den sjunde och sista dagen av Sukkot, lövhyddohögtiden' };
+    if ((m = t.match(/^Sukkot ([IVX]+)\b/)) && (n = ROMAN[m[1]])) return { is: SV_ORD[n] + ' dagen av [[Sukkot]], lövhyddohögtiden' + (ch ? CHM : '') };
+    if (/^Sukkot$/.test(t)) return { is: '[[Sukkot]], lövhyddohögtiden' };
+    if (/^Shmini Atzeret/.test(t)) return { is: '[[Shemini Atzeret]], den åttonde dagens högtidssammankomst som avslutar lövhyddohögtiden (3 Mos. 23:36)' };
+    if (/^Erev Pesach/.test(t)) return { say: 'I kväll börjar [[påskhögtiden]] (Pesach) med sedermåltiden' };
+    if ((m = t.match(/^Pesach ([IVX]+)\b/)) && (n = ROMAN[m[1]])) {
+      if (n === 1) return { is: 'första dagen av [[påskhögtiden]] (Pesach), det osyrade brödets högtid, till minne av uttåget ur Egypten' };
+      if (n === 7) return { is: 'sjunde dagen av [[påskhögtiden]] (Pesach), en högtidssabbat (2 Mos. 12:16)' };
+      if (n === 8) return { is: 'åttonde och sista dagen av [[påskhögtiden]] (Pesach), som hålls utanför Israel' };
+      return { is: SV_ORD[n] + ' dagen av [[påskhögtiden]] (Pesach), det osyrade brödets högtid' + (ch ? CHM : '') };
+    }
+    if (/^Erev Shavuot/.test(t)) return { say: 'I kväll börjar [[Shavuot]], veckohögtiden (pingst)' };
+    if (/^Shavuot II\b/.test(t)) return { is: 'andra dagen av [[Shavuot]], veckohögtiden (pingst)' };
+    if (/^Shavuot( I)?$/.test(t)) return { is: '[[Shavuot]], veckohögtiden (pingst), till minne av när Toran gavs på Sinai och när den helige Ande utgöts (Apg. 2)' };
+    if (/^Erev Purim/.test(t)) return { say: 'I kväll börjar [[Purim]] med läsningen av Esters bok' };
+    if (/^Purim$/.test(t)) return { is: '[[Purim]], den glada högtiden till minne av hur judarna i Persien räddades, så som Esters bok berättar' };
+    if (/^Shushan Purim Katan/.test(t)) return { is: '[[Shushan Purim Katan]], skottårets ”lilla” Shushan Purim' };
+    if (/^Shushan Purim$/.test(t)) return { is: '[[Shushan Purim]], då Purim firas i Jerusalem (Est. 9:18–19)' };
+    if (/^Erev Tish'a B'Av/.test(t)) return { say: 'I kväll börjar [[fastan den nionde Av]] (Tisha BeAv)' };
+    if (/^Swords of Iron/.test(t)) return { is: '[[minnesdagen för kriget Järnsvärd]], när Israel minns dem som dödades den 7 oktober och soldaterna som stupade i kriget som följde' };
+    if (/^Sigd\b/.test(t)) return { is: '[[Sigd]], en högtid för etiopiska judar, som firas 50 dagar efter Jom Kippur' };
+    if (/^Hebrew Language Day/.test(t)) return { is: '[[hebreiska språkets dag]] i Israel, på Eliezer Ben-Yehudas födelsedag' };
+    if (/^Family Day/.test(t)) return { is: '[[familjens dag]] (Jom HaMishpacha) i Israel' };
+    if (/^Herzl Day/.test(t)) return { is: '[[Herzldagen]], till minne av den sionistiske ledaren Theodor Herzl' };
+    if (/^Jabotinsky Day/.test(t)) return { is: '[[Jabotinskydagen]], till minne av den sionistiske ledaren Ze’ev Jabotinsky' };
+    if (/^Ben-Gurion Day/.test(t)) return { is: '[[Ben-Gurion-dagen]], till minne av David Ben-Gurion, Israels förste premiärminister' };
+    if (/^Yitzhak Rabin Memorial/.test(t)) return { is: '[[minnesdagen för Yitzhak Rabin]], Israels premiärminister' };
+    if (/^Yom HaAliyah School/.test(t)) return { is: '[[Jom HaAliyah]] (alijadagen) så som den uppmärksammas i israeliska skolor' };
+    return null;
+  }
+  function svFriendlyHtml(f, lead) {
+    var esc = function (s) { return escapeAttr(s).replace(/\[\[([\s\S]*?)\]\]/g, '<span class="today-title">$1</span>'); };
+    if (f.is) return lead ? lead + ' är det ' + esc(f.is) + '.' : 'Det är också ' + esc(f.is) + '.';
+    return (lead ? lead + ' ' + esc(f.say.replace(/^I kväll /, 'på kvällen ')) : esc(f.say)) + '.';
+  }
+  function svFriendlyText(f) {
+    var s = (f.is ? 'Det är ' + f.is : f.say).replace(/\[\[|\]\]/g, '');
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+  }
+  var HANUKKAH_ABOUT_SV = 'invigningens högtid, som också kallas ljusens högtid. Den åtta dagar långa högtiden firas genom att man tänder ljusen i en ' +
+    'hanukkia (menora) till minne av att Templet invigdes på nytt efter att grekerna hade vanhelgat det på 100-talet f.v.t.';
+  function svHanukkah(title) {      // a whole sentence: "I kväll börjar Hanukkahs 4:e dag, …"
+    var m = String(title || '').match(/^Hanukkah:\s*(\d)\s+Candles?\b/i);
+    if (m) return +m[1] === 1 ? 'I kväll börjar Hanukkah, ' + HANUKKAH_ABOUT_SV : 'I kväll börjar Hanukkahs ' + m[1] + ':e dag, ' + HANUKKAH_ABOUT_SV;
+    if (/^Hanukkah:\s*8th Day\b/i.test(String(title || ''))) return 'Det är Hanukkahs 8:e och sista dag, ' + HANUKKAH_ABOUT_SV;
+    return '';
+  }
+  // HERREN / HERRENS in Swedish notes follow the Divine Name setting, as in the Swedish Bible text
+  function svRich(s) {
+    return escapeAttr(String(s).trim()).replace(/(?<![A-Za-zÅÄÖåäö])(HERRENS|HERREN)(?![A-Za-zÅÄÖåäö])/g, '<span class="lord">$1</span>');
+  }
+
   function niceTitle(t) {           // Hebcal spells it Bereshit and Chanukah; this site uses Beresheet and Hanukkah
     return String(t).replace(/\bBereshit\b/g, 'Beresheet').replace(/\bC?hanu?kk?ah\b/gi, 'Hanukkah');
   }
@@ -3887,7 +3970,7 @@
   var WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbat'];
   // "This Shabbat, special prayers are said in synagogue asking for God's blessing on the new month of Tevet,
   //  which starts next week with Rosh Chodesh (New Moon) on Thursday and Friday." Days from Hebcal's own Rosh Chodesh entries.
-  function mevarchimLine(iso, month) {
+  function mevarchimLine(iso, month, sv) {
     var d = new Date(iso + 'T12:00:00'), nx = new Date(d); nx.setDate(nx.getDate() + 8);
     var months = [hebcalMonth(d.getFullYear(), d.getMonth() + 1)];
     if (nx.getMonth() !== d.getMonth()) months.push(hebcalMonth(nx.getFullYear(), nx.getMonth() + 1));
@@ -3903,6 +3986,11 @@
         });
       }
       if (!days.length) return null;   // cannot be sure of the day: say nothing
+      if (sv) {
+        var svd = days.map(function (w) { return SV_WEEKDAYS[WEEKDAYS_EN.indexOf(w)]; });
+        return 'Denna sabbat ber man i synagogan särskilda böner om Guds välsignelse över den nya månaden ' + month +
+          ', som börjar nästa vecka ' + (svd.length > 1 ? 'med Rosh Chodesh (nymånad) på ' + svd.join(' och ') : 'på ' + svd[0]) + '.';
+      }
       return 'This Shabbat, special prayers are said in synagogue asking for God\u2019s blessing on the new month of ' + month +
         ', which starts next week ' + (days.length > 1 ? 'with Rosh Chodesh (New Moon) on ' + days.join(' and ') : 'on ' + days[0]) + '.';
     });
@@ -3922,6 +4010,10 @@
   var PLAN_MEMOS = {
     'Shabbat Machar Chodesh': 'The Sabbath that falls on the day before Rosh Chodesh. Its special Haftarah, 1 Samuel 20:18–42, ' +
       'begins: “Tomorrow is the New Moon.”'
+  };
+  var PLAN_MEMOS_SV = {
+    'Shabbat Machar Chodesh': 'Sabbaten som infaller dagen före Rosh Chodesh. Dess särskilda haftara, 1 Samuelsboken 20:18–42, ' +
+      'börjar: ”I morgon är det nymånad.”'
   };
   function dayEventsHtml(list) {
     dayEvents = list;
@@ -3946,6 +4038,22 @@
     placePop(b);
   });
 
+  // One line of the TODAY box in Swedish (lead: the "Idag" span, or '' for a later line)
+  function svTodayLine(it, lead, day) {
+    if (it.own) return '<p class="own-note">' + (lead ? lead + ' ' : '') + svRich(it.own) + '</p>';
+    var hk = svHanukkah(it.title);
+    if (hk) return '<p>' + (lead ? lead + ' ' + escapeAttr(hk.replace(/^I kväll /, 'på kvällen ').replace(/^Det är /, 'är det ')) : escapeAttr(hk)) + '</p>';
+    if (it.parasha) {
+      var pname = day.parsha && day.parsha.name ? day.parsha.name : it.title.replace(/^Parashat\s+/, '');
+      var pm = day.parsha && day.parsha.meaning ? window.DBI18N.t('(' + day.parsha.meaning + ')') : '';
+      return '<p>' + (lead ? lead + ' läses' : 'Idag läses') + ' veckans Toratext <em class="today-title">' + escapeAttr(pname) + '</em>' +
+        (pm ? ' ' + escapeAttr(pm) : '') + ' i synagogor över hela världen.</p>';
+    }
+    var fr = svFriendlyEvent(it.title);
+    if (fr) return '<p>' + svFriendlyHtml(fr, lead) + '</p>';
+    return '<p>' + (lead ? lead + ' är det ' : 'Det är också ') + '<span class="today-title">' + escapeAttr(it.title) + '</span>.</p>';
+  }
+
   // "Today" information: shown only when there is something to say
   // (a holiday, Rosh Chodesh, a special Shabbat, candle lighting or havdalah).
   function fillToday(day) {
@@ -3954,12 +4062,12 @@
     box.hidden = true;
     var isShabbat = new Date(day.date + 'T12:00:00').getDay() === 6;
     var occasion = day.occasion && day.occasion !== 'Shabbat' ? day.occasion : '';
-    Promise.all([hebcalDay(day.date), historyFor(day)]).then(function (res) {
-      var events = res[0], mine = res[1];
+    Promise.all([hebcalDay(day.date), historyFor(day), i18nReady()]).then(function (res) {
+      var events = res[0], mine = res[1], sv = svUI();
       if (!document.body.contains(box)) return;
       fillHistory(day, mine.history, mine.prompts);
       // John's own note for a day Hebcal names replaces Hebcal's description
-      var notes = mine.notes.map(function (n) { return { text: n.text, hebcal: plainTitle(DBHistory.hebcalTitle(n)).toLowerCase(), used: false }; });
+      var notes = mine.notes.map(function (n) { return { text: sv && n.sv ? n.sv : n.text, hebcal: plainTitle(DBHistory.hebcalTitle(n)).toLowerCase(), used: false }; });
       function noteFor(title) {
         var t = plainTitle(title).toLowerCase();
         for (var k = 0; k < notes.length; k++) if (notes[k].hebcal && t.indexOf(notes[k].hebcal) === 0) return notes[k];
@@ -3996,10 +4104,10 @@
             dayNo = +plan0.title.match(/\bDay (\d)\b/)[1]; t = plan0.title;
           }
           var own = noteFor(t);
-          var hk0 = own ? '' : hanukkahText(t);   // the tap-for-more note beside the weekday says it the same way
-          if (hk0) hk0 = /^is /.test(hk0) ? 'Today ' + hk0 : hk0.charAt(0).toUpperCase() + hk0.slice(1);
-          var fr = own || hk0 ? null : friendlyEvent(orig, dayNo);   // the tap-for-more note says it the same way as Today
-          special.push({ title: t, he: ev.hebrew || '', memo: own ? own.text : hk0 || (fr ? friendlyText(fr) : (ev.memo || '')), link: own ? '' : (ev.link || '') });
+          var hk0 = own ? '' : sv ? svHanukkah(t) : hanukkahText(t);   // the tap-for-more note beside the weekday says it the same way
+          if (hk0 && !sv) hk0 = /^is /.test(hk0) ? 'Today ' + hk0 : hk0.charAt(0).toUpperCase() + hk0.slice(1);
+          var fr = own || hk0 ? null : sv ? svFriendlyEvent(orig, dayNo) : friendlyEvent(orig, dayNo);   // the tap-for-more note says it the same way as Today
+          special.push({ title: t, he: ev.hebrew || '', memo: own ? own.text : hk0 || (fr ? (sv ? svFriendlyText(fr) : friendlyText(fr)) : (sv ? '' : ev.memo || '')), link: own || sv ? '' : (ev.link || '') });
           if (ev.yomtov) {
             ['page-date', 'page-weekday'].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add('is-holy'); });
           }
@@ -4007,6 +4115,7 @@
         if (plan0 && !special.some(function (x) { return x.title.toLowerCase().indexOf(plan0.title.toLowerCase().split(' ').slice(0, 2).join(' ')) === 0; })) {
           var own0 = noteFor(plan0.title);
           if (own0) plan0 = { title: plan0.title, he: plan0.he, memo: own0.text };
+          else if (sv) plan0 = { title: plan0.title, he: plan0.he, memo: PLAN_MEMOS_SV[plan0.title] || '' };
           special.unshift(plan0);
         }
         var holder = document.getElementById('day-events');
@@ -4023,7 +4132,9 @@
       // wait for their translation
       var heUI = document.documentElement.hasAttribute('data-rtl');
       if (heUI) { label = 'היום'; items = items.filter(function (it) { return !it.own; }); }
+      if (sv) label = 'Idag';
       var html = items.map(function (it, i) {
+        if (sv) return svTodayLine(it, i === 0 ? '<span class="lead">' + label + '</span>' : '', day);
         if (heUI) {
           var hl = i === 0 ? '<span class="lead">' + label + '</span> ' : '';
           if (it.parasha) return '<p>' + hl + 'קוראים בבתי הכנסת ברחבי העולם את ' + escapeAttr(it.he || ('פרשת ' + it.title.replace(/^Parashat\s+/, ''))) + '.</p>';
@@ -4068,12 +4179,13 @@
       html = lastP >= 0 ? html.slice(0, lastP) + ' ' + mevSpan + shabbatSpan + html.slice(lastP)
         : '<p>' + mevSpan + shabbatSpan + '</p>';
       // Shabbat / Yom Tov: how the Haftarah and the Apostles reading connect (day file "about"), then any note
-      if (day.about && day.about.length && !heUI) {
-        html += day.about.map(function (para) { return '<p class="today-about">' + richText(para) + '</p>'; }).join('');
+      var about = sv && day.about_sv ? day.about_sv : day.about;
+      if (about && about.length && !heUI) {
+        html += about.map(function (para) { return '<p class="today-about">' + (sv && day.about_sv ? svRich(para) : richText(para)) + '</p>'; }).join('');
       }
       box.innerHTML = html;
       Array.prototype.forEach.call(box.querySelectorAll('.mevarchim-line'), function (p) {
-        mevarchimLine(day.date, p.getAttribute('data-month')).then(function (text) {
+        mevarchimLine(day.date, p.getAttribute('data-month'), sv).then(function (text) {
           if (!text || !document.body.contains(p)) return;
           p.textContent = text; p.hidden = false;
         });
@@ -4088,6 +4200,7 @@
   var historyData = null;
   function historyFor(day) {
     if (KIDS) return Promise.resolve({ notes: [], history: day.note ? [{ text: day.note }] : [], prompts: day.prompts || [] });
+    // (Swedish: each entry's "sv" text is used by fillToday and fillHistory when the interface is Swedish)
     if (!window.DBHistory) return Promise.resolve({ notes: [], history: [] });
     if (!historyData) historyData = getJSON('data/history.json').catch(function () { historyData = null; return { entries: [] }; });
     return historyData.then(function (data) {
@@ -4115,8 +4228,10 @@
     if (!box) return;
     prompts = prompts || [];
     if (!list.length && !prompts.length) { box.hidden = true; box.innerHTML = ''; return; }
-    var label = KIDS ? 'Did you know?' : 'Today in History';
+    var label = KIDS ? 'Did you know?' : 'Today in History', sv = !KIDS && svUI();
+    if (sv) label = 'Idag i historien';
     box.innerHTML = list.map(function (e, i) {
+      if (sv && e.sv) return '<p class="hist-text">' + (i === 0 ? '<span class="lead">' + label + '</span> ' : '') + svRich(e.sv) + '</p>';
       return '<p class="hist-text">' + (i === 0 ? '<span class="lead">' + label + '</span> ' + richText(KIDS ? e.text : afterLead(e.text, true)) : richText(e.text)) + '</p>';
     }).join('') +
       // Daily Bread for Kids: the journal's questions, to think about (or write about in the journal)
@@ -4127,10 +4242,11 @@
   }
 
   function locPicker() {
-    return '<button type="button" class="loc-btn" aria-expanded="false" aria-controls="loc-picker">change</button>' +
+    var sv = svUI();
+    return '<button type="button" class="loc-btn" aria-expanded="false" aria-controls="loc-picker">' + (sv ? 'ändra' : 'change') + '</button>' +
       '<span class="loc-picker" id="loc-picker" hidden>' +
-      '<button type="button" class="loc-auto">&#x1F4CD; Use my location</button>' +
-      '<select class="loc-select" aria-label="Choose a city"><option value="">Choose a city…</option>' +
+      '<button type="button" class="loc-auto">&#x1F4CD; ' + (sv ? 'Använd min position' : 'Use my location') + '</button>' +
+      '<select class="loc-select" aria-label="' + (sv ? 'Välj en stad' : 'Choose a city') + '"><option value="">' + (sv ? 'Välj en stad…' : 'Choose a city…') + '</option>' +
       CITIES.map(function (c, i) { return '<option value="' + i + '">' + c[0] + '</option>'; }).join('') +
       '</select></span>';
   }
@@ -4157,6 +4273,16 @@
         if (t.candles[iso]) parts.push('הדלקת נרות ל<span class="cl-for">' + (new Date(iso + 'T12:00:00').getDay() === 5 ? 'שבת' : 'יום טוב') + '</span>: <strong>' + t.candles[iso] + '</strong>');
         if (!parts.length) return;
         line.innerHTML = (box.hidden ? '<span class="lead">היום</span> ' : '') + parts.join(' · ') + ' (' + escapeAttr(loc.name) + ') ' + locPicker();
+        line.hidden = false;
+        box.hidden = false;
+        return;
+      }
+      if (svUI()) {   // "Idag är ljuständningen för sabbaten kl. 16:12 i Jerusalem"
+        if (t.havdalah[iso]) parts.push('havdala, när ' + (new Date(iso + 'T12:00:00').getDay() === 6 ? 'sabbaten' : 'högtiden') + ' slutar, kl. <strong>' + t.havdalah[iso] + '</strong>');
+        if (t.candles[iso]) parts.push('ljuständningen för <span class="cl-for">' + (new Date(iso + 'T12:00:00').getDay() === 5 ? 'sabbaten' : 'jom tov') + '</span> kl. <strong>' + t.candles[iso] + '</strong>');
+        if (!parts.length) return;
+        var svSaid = parts.join(' och ') + ' i ' + escapeAttr(loc.name === 'your location' ? 'din position' : loc.name);
+        line.innerHTML = (box.hidden ? '<span class="lead">Idag</span> är ' + svSaid : 'Idag är ' + svSaid) + '. ' + locPicker();
         line.hidden = false;
         box.hidden = false;
         return;

@@ -63,5 +63,40 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Sanherib vid Lakish",
+  "subtitle": "Lakishreliefen",
+  "kind": "Relief",
+  "verse": "2 Kungaboken 18:13–17; Jesaja 36:2",
+  "p": [
+   "Ristade stenpaneler från Sanheribs palats i Nineve visar hur hans här stormar Lakish, Judas näst största stad, år 701 f.Kr.: belägringsramper och murbräckor mot murarna, bågskyttar och slungkastare, och familjer från Juda som förs bort i landsflykt. I den sista scenen sitter kungen på sin tron framför staden och tar emot fångarna.",
+   "Enligt 2 Kungaboken 18:14 och 17 var Sanherib vid Lakish när Hiskia sände honom tribut och när hans befälhavare drog ut för att hota Jerusalem. Vid utgrävningarna på Tel Lakish har man funnit den assyriska belägringsramp som reliefen visar, så att Bibeln, palatsväggarna och marken själv berättar om samma fälttåg."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "1849–1850, i Sanheribs sydvästra palats i Nineve (Mosul, Irak)"
+   ],
+   [
+    "Utgrävare",
+    "Austen Henry Layard"
+   ],
+   [
+    "Datering",
+    "Omkring 700–690 f.Kr.; belägringen var 701 f.Kr."
+   ],
+   [
+    "Material",
+    "Ristade väggpaneler av gips, omkring 2,7 m höga"
+   ],
+   [
+    "Nu",
+    "British Museum, London"
+   ]
+  ],
+  "captions": [
+   "Kung Sanherib på sin tron tar emot fångarna och bytet från Lakish. Hans ansikte har avsiktligt huggits bort, troligen när Nineve föll år 612 f.Kr."
+  ]
+ }
 }

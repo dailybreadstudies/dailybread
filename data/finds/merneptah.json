@@ -60,5 +60,41 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Israel nämnt av farao",
+  "subtitle": "Merneptahstelen (Israelstelen)",
+  "kind": "Inskrift",
+  "verse": "Bakgrund till Domarboken",
+  "p": [
+   "En stor granitplatta som berättar om farao Merneptahs segrar. Nära slutet räknar den upp folk i Kanaan som han säger sig ha besegrat: ”Ashkelon är bortfört, Geser är intaget … Israel är ödelagt, hans säd finns inte mer.”",
+   "Det är det äldsta kända omnämnandet av Israel utanför Bibeln. Hieroglyfen som används betecknar Israel som ett folk och inte som en stad eller ett land, vilket stämmer med att Israel bodde i Kanaans bergsbygd på domarnas tid. Texten är skriven ur Egyptens perspektiv. Den visar att Israel redan var ett känt folk i Kanaan omkring 1200 f.Kr., en fast punkt för Israels historia i landet."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "1896, i Thebe, Egypten"
+   ],
+   [
+    "Utgrävare",
+    "Flinders Petrie"
+   ],
+   [
+    "Datering",
+    "Omkring 1208 f.Kr."
+   ],
+   [
+    "Storlek",
+    "Omkring 3 m hög"
+   ],
+   [
+    "Nu",
+    "Egyptiska museet, Kairo"
+   ]
+  ],
+  "captions": [
+   "Den övre delen av Merneptahs segerstele, från hans gravtempel i Thebe, i Egyptiska museet i Kairo.",
+   "Detalj: namnet Israel (ysrỉꜣr) på rad 27."
+  ]
+ }
 }

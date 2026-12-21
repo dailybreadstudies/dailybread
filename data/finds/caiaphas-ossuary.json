@@ -68,5 +68,38 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Översteprästen Kajafas",
+  "subtitle": "Kajafas benkista",
+  "kind": "Benkista",
+  "verse": "Matteus 26:57; Johannes 18:13",
+  "p": [
+   "En rikt utsmyckad benkista av kalksten från en familjegrav i Jerusalem. En av inskrifterna lyder <i>Yehosef bar Qayafa</i>, ”Josef, son till Kajafas”, det fullständiga namn som Josefus ger för översteprästen som ledde rättegången mot Jeshua.",
+   "De flesta forskare menar att den tillhörde översteprästens familj och kanske rymde hans egna ben. I den hittades ben efter flera personer, bland dem en man på omkring sextio år."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "1990, i en grav i Fredsskogen i södra Jerusalem, vid vägarbeten"
+   ],
+   [
+    "Utgrävare",
+    "Zvi Greenhut"
+   ],
+   [
+    "Datering",
+    "100-talet e.Kr."
+   ],
+   [
+    "Nu",
+    "Israelmuseet, Jerusalem"
+   ]
+  ],
+  "captions": [
+   "Den utsmyckade benkistan med inskriften ”Josef, son till Kajafas”.",
+   "Kajafas benkista från ett annat håll.",
+   "Kajafas benkista från ett tredje håll."
+  ]
+ }
 }

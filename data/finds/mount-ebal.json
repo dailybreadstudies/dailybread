@@ -58,5 +58,40 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Altaret på berget Ebal",
+  "subtitle": "Platsen på Ebal (el-Burnat)",
+  "kind": "Plats",
+  "verse": "Josua 8:30–31; 5 Mosebok 27:4–8",
+  "p": [
+   "På Ebals nordöstra sluttning, ovanför Sikem, grävde Adam Zertal och hans team fram en stor rektangulär stenbyggnad, omkring 7 gånger 9 meter, fylld med lager av stenar, aska och djurben och med en ramp upp till den. Benen kom mest från unga får, getter och nötdjur, många av dem brända, djur som stämmer med Torans offer.",
+   "Zertal identifierade den som det altare som Josua byggde på berget Ebal (Jos. 8:30–31), så som Mose hade befallt i 5 Mosebok 27:4–8. Några arkeologer har föreslagit andra användningar, så identifieringen diskuteras fortfarande. Den är från tidig järnålder, tiden då Israel först bosatte sig i bergsbygden."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "1980, vid en inventering av berget Ebal; utgrävd 1982–1989"
+   ],
+   [
+    "Utgrävare",
+    "Adam Zertal, Haifauniversitetet"
+   ],
+   [
+    "Datering",
+    "Tidig järnålder, omkring 1200 f.Kr."
+   ],
+   [
+    "Storlek",
+    "Omkring 7 × 9 m"
+   ],
+   [
+    "Var",
+    "Berget Ebal, ovanför Sikem (Nablus)"
+   ]
+  ],
+  "captions": [
+   "Flygbild över stenbyggnaden på berget Ebal och dess ramp."
+  ]
+ }
 }

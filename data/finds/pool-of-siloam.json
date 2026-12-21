@@ -49,5 +49,36 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Siloamdammen",
+  "subtitle": "Den utgrävda dammen nedanför Davids stad",
+  "kind": "Plats",
+  "verse": "Johannes 9:7",
+  "p": [
+   "Jeshua sände mannen som var född blind för att ”tvätta dig i dammen Siloam” (Joh. 9:7). Den damm som visats för besökare i århundraden var en liten bysantinsk damm; år 2004 upptäckte arbetare som lagade ett avloppsrör trappstegen till en mycket större damm strax nedanför.",
+   "Utgrävningen visade breda stentrappor på flera sidor, byggda i slutet av andra templets tid och försedda med vatten från Hiskias tunnel. Den användes troligen av pilgrimer för rituell tvagning, och en trappgata ledde upp från den mot Tempelberget. Det mesta av dammen är ännu inte utgrävt."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "2004, i södra änden av Davids stad, Jerusalem"
+   ],
+   [
+    "Utgrävare",
+    "Ronny Reich och Eli Shukron"
+   ],
+   [
+    "Datering",
+    "100-talet f.Kr. till 70 e.Kr."
+   ],
+   [
+    "Nu",
+    "Öppen för besökare i Davids stad"
+   ]
+  ],
+  "captions": [
+   "De utgrävda trappstegen till Siloamdammen från andra templets tid, i Davids stad."
+  ]
+ }
 }

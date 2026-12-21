@@ -38,6 +38,23 @@
     '<path d="M9 3h6M10 3v3.2C7.2 7.4 5.5 10 5.5 13.2 5.5 17.5 8.4 21 12 21s6.5-3.5 6.5-7.8c0-3.2-1.7-5.8-4.5-7V3"/>' +
     '<path d="M6.2 11h11.6M6.6 16h10.8"/></svg>';
 
+  // Swedish interface (Dec 2026): a find's "sv" holds its Swedish title, text, facts and captions; index.json its title_sv
+  function svOn() { return !!(window.DBI18N && DBI18N.lang && DBI18N.lang() === 'sv'); }
+  var SVW = { 'Archaeology': 'Arkeologi', 'Loading…': 'Hämtar…', 'This entry could not load.': 'Det gick inte att hämta det här fyndet.',
+    'Photo:': 'Foto:', 'Enlarge': 'Förstora', 'Picture': 'Bild', 'Find': 'Fynd', 'Close': 'Stäng' };
+  function T(en) { return svOn() && SVW[en] ? SVW[en] : en; }
+  function localize(f) {
+    if (!svOn() || !f.sv) return f;
+    var o = {}, k;
+    for (k in f) o[k] = f[k];
+    ['title', 'subtitle', 'kind', 'verse', 'p', 'facts'].forEach(function (x) { if (f.sv[x]) o[x] = f.sv[x]; });
+    if (f.sv.captions) o.images = (f.images || []).map(function (im, i) {
+      var c = {}, j; for (j in im) c[j] = im[j];
+      if (f.sv.captions[i]) c.caption = f.sv.captions[i];
+      return c;
+    });
+    return o;
+  }
   function getJSON(url) {
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' (' + r.status + ')'); return r.json(); });
   }
@@ -82,8 +99,8 @@
             pin.type = 'button';
             pin.setAttribute('data-dbf-open', f.id);
             pin.setAttribute('aria-pressed', state.open === f.id ? 'true' : 'false');
-            pin.setAttribute('aria-label', 'Archaeology: ' + f.title);
-            pin.title = 'Archaeology: ' + f.title;
+            pin.setAttribute('aria-label', T('Archaeology') + ': ' + (svOn() && f.title_sv || f.title));
+            pin.title = T('Archaeology') + ': ' + (svOn() && f.title_sv || f.title);
             target.parentNode.insertBefore(pin, target);
             window.DBPinLayout(target);                  // beside any map or tree button at this verse
           });
@@ -121,7 +138,7 @@
     if (split) {
       if (window.DBIllus) { try { window.DBIllus.close(); } catch (e) { /* ignore */ } }   // the right column is the card's now
       var sp = document.querySelector('.dbf-panel') || document.body.appendChild(el('aside', 'dbf-panel'));
-      sp.setAttribute('aria-label', 'Archaeology');
+      sp.setAttribute('aria-label', T('Archaeology'));
       sp.style.width = '';
       bs.setProperty('--dbm-shift', split.shift + 'px');
       bs.setProperty('--dbf-photos-left', split.mapLeft + 'px'); bs.setProperty('--dbf-photos-w', split.mapW + 'px');
@@ -140,7 +157,7 @@
     var w = sideSpace();
     if (w) {
       var panel = document.querySelector('.dbf-panel') || document.body.appendChild(el('aside', 'dbf-panel'));
-      panel.setAttribute('aria-label', 'Archaeology');
+      panel.setAttribute('aria-label', T('Archaeology'));
       panel.style.width = w + 'px';
       if (root.parentNode !== panel) panel.appendChild(root);
       state.mode = 'side';
@@ -161,9 +178,9 @@
     if (window.DBTrees && /(^| )dbt-split( |$)/.test(document.body.className)) { try { window.DBTrees.close(); } catch (e) { /* ignore */ } }
     state.open = id;
     setPins();
-    var root = state.root = el('article', 'dbf', '<div class="dbf-head"><span>Archaeology</span><button type="button" class="dbf-close db-x" data-dbf-close aria-label="Close">' +
+    var root = state.root = el('article', 'dbf', '<div class="dbf-head"><span>' + T('Archaeology') + '</span><button type="button" class="dbf-close db-x" data-dbf-close aria-label="' + T('Close') + '">' +
       '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2 2 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>' +
-      '<p class="dbf-msg">Loading…</p>');
+      '<p class="dbf-msg">' + T('Loading…') + '</p>');
     root.addEventListener('click', function (e) {
       if (e.target.closest('[data-dbf-close]')) { close(); return; }
       var th = e.target.closest('[data-dbf-img]');
@@ -175,9 +192,9 @@
     if (state.mode === 'inline') root.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     getJSON('data/finds/' + id + '.json').then(function (f) {
       if (state.root !== root) return;
-      fill(root, f);
+      fill(root, localize(f));
     }).catch(function (err) {
-      var m = root.querySelector('.dbf-msg'); if (m) m.textContent = 'This entry could not load. (' + err.message + ')';
+      var m = root.querySelector('.dbf-msg'); if (m) m.textContent = T('This entry could not load.') + ' (' + err.message + ')';
     });
   }
 
@@ -192,11 +209,11 @@
   }
   function captionHTML(im) {
     var lic = im.licence ? (licenceURL(im.licence) ? '<a href="' + esc(licenceURL(im.licence)) + '" target="_blank" rel="noopener license">' + esc(im.licence) + '</a>' : esc(im.licence)) : '';
-    var who = im.credit ? 'Photo: <bdi>' + esc(im.credit) + '</bdi>, via Wikimedia Commons' : 'Photo: Wikimedia Commons';   // bdi: Hebrew user names keep the comma in place
+    var who = im.credit ? T('Photo:') + ' <bdi>' + esc(im.credit) + '</bdi>, via Wikimedia Commons' : T('Photo:') + ' Wikimedia Commons';   // bdi: Hebrew user names keep the comma in place
     return esc(im.caption || '') + ' <span class="dbf-credit"><a href="' + esc(im.page) + '" target="_blank" rel="noopener">' + who + '</a>' + (lic ? ' (' + lic + ')' : '') + '</span>';
   }
   function credit(im) {
-    return im.credit ? 'Photo: ' + im.credit + ', via Wikimedia Commons' + (im.licence ? ' (' + im.licence + ')' : '') : 'Photo: Wikimedia Commons';
+    return im.credit ? T('Photo:') + ' ' + im.credit + ', via Wikimedia Commons' + (im.licence ? ' (' + im.licence + ')' : '') : T('Photo:') + ' Wikimedia Commons';
   }
 
   /* The card has two parts: the photos (.dbf-photos) and the words (.dbf-info). In one column they follow one
@@ -206,20 +223,20 @@
     var html = '';
     if (imgs.length) {
       html += '<div class="dbf-photos" style="--n:' + (imgs.length > 1 ? imgs.length : 0) + '">' + imgs.map(function (im, i) {
-        return '<figure class="dbf-fig" data-i="' + i + '"><button type="button" class="dbf-frame" data-dbf-zoom="' + i + '" aria-label="Enlarge: ' + esc(im.caption || f.title) + '">' +
+        return '<figure class="dbf-fig" data-i="' + i + '"><button type="button" class="dbf-frame" data-dbf-zoom="' + i + '" aria-label="' + T('Enlarge') + ': ' + esc(im.caption || f.title) + '">' +
           '<img alt="' + esc(im.caption || '') + '" loading="' + (i ? 'lazy' : 'eager') + '" src="' + esc(imgURL(im.file, 1600)) + '"' +
             (im.focus ? ' style="--dbf-focus:' + esc(im.focus) + '"' : '') + '>' +
-          '<span class="dbf-hint">' + ENLARGE + 'Enlarge</span></button>' +
+          '<span class="dbf-hint">' + ENLARGE + T('Enlarge') + '</span></button>' +
           '<figcaption>' + captionHTML(im) + '</figcaption></figure>';
       }).join('');
       if (imgs.length > 1) {
         html += '<div class="dbf-thumbs">' + imgs.map(function (im, i) {
-          return '<button type="button" data-dbf-img="' + i + '" aria-label="Picture ' + (i + 1) + '"><img alt="" loading="lazy" src="' + esc(imgURL(im.file, 160)) + '"></button>';
+          return '<button type="button" data-dbf-img="' + i + '" aria-label="' + T('Picture') + ' ' + (i + 1) + '"><img alt="" loading="lazy" src="' + esc(imgURL(im.file, 160)) + '"></button>';
         }).join('') + '</div>';
       }
       html += '</div>';
     }
-    html += '<div class="dbf-info"><div class="dbf-head"><span>Archaeology · ' + esc(f.kind || 'Find') + '</span><button type="button" class="dbf-close db-x" data-dbf-close aria-label="Close">' +
+    html += '<div class="dbf-info"><div class="dbf-head"><span>' + T('Archaeology') + ' · ' + esc(f.kind || T('Find')) + '</span><button type="button" class="dbf-close db-x" data-dbf-close aria-label="' + T('Close') + '">' +
       CLOSE + '</button></div>';
     html += '<h3 class="dbf-title">' + esc(f.title) + '</h3>';
     if (f.subtitle) html += '<p class="dbf-sub">' + esc(f.subtitle) + '</p>';
@@ -228,7 +245,7 @@
     html += '<dl class="dbf-facts">' + (f.facts || []).map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
     if (f.links && f.links.length) html += '<p class="dbf-links">' + f.links.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</p>';
     html += compactHTML(f, imgs);
-    html += '<div class="db-foot"><button type="button" class="db-foot-close" data-dbf-close>Close' + CLOSE + '</button></div>';
+    html += '<div class="db-foot"><button type="button" class="db-foot-close" data-dbf-close>' + T('Close') + CLOSE + '</button></div>';
     html += '</div>';
     root.innerHTML = html;
     root._images = imgs; root._find = f;
@@ -250,7 +267,7 @@
     // only the name and source are underlined; the licence stays a link (CC asks for one) but without the line
     var lic = im.licence ? (licenceURL(im.licence) ? '<a class="dbf-plain" href="' + esc(licenceURL(im.licence)) + '" target="_blank" rel="noopener license">' + esc(im.licence) + '</a>' : esc(im.licence)) : '';
     var who = im.credit ? '<bdi>' + esc(im.credit) + '</bdi>, via Wikimedia Commons' : 'Wikimedia Commons';
-    return 'Photo: <a href="' + esc(im.page) + '" target="_blank" rel="noopener">' + who + '</a>' + (lic ? ' (' + lic + ')' : '') + '.';
+    return T('Photo:') + ' <a href="' + esc(im.page) + '" target="_blank" rel="noopener">' + who + '</a>' + (lic ? ' (' + lic + ')' : '') + '.';
   }
   function compactHTML(f, imgs) {
     var h = '<div class="dbf-compact">';
@@ -287,7 +304,7 @@
     var f = root._find, imgs = root._images || [];
     if (!f || !imgs[i] || !window.DBLightbox) return;
     window.DBLightbox.open({
-      kind: 'Archaeology', title: f.title, ref: f.subtitle,
+      kind: T('Archaeology'), title: f.title, ref: f.subtitle,
       items: imgs.map(function (im) { return { src: imgURL(im.file, 2400), alt: im.caption || f.title, credit: (im.caption ? im.caption + ' ' : '') + credit(im) }; }),
       index: i
     });

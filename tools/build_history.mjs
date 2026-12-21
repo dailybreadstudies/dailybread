@@ -13,6 +13,7 @@
 //   if_missing  for a 30th the month lacks some years (30 Cheshvan, 30 Kislev, 30 Adar I):
 //               blank or next = the 1st of the next month, 29 = the 29th, skip = not that year
 //   text        shown exactly as written; LORD follows the reader's Divine Name setting
+//   text_sv     the Swedish text, shown with the Swedish interface (blank = the English text)
 //   comment     for the editor only, never shown
 import fs from 'node:fs';
 import path from 'node:path';
@@ -69,6 +70,7 @@ rows.forEach((r, i) => {
   const ifMissing = get('if_missing').toLowerCase();
   if (ifMissing && !['next', '29', 'skip'].includes(ifMissing)) problems.push(where + ': if_missing must be blank, next, 29 or skip');
   const e = { id, kind: kind === 'note' ? 'note' : 'history', anchor, text };
+  if (get('text_sv')) e.sv = get('text_sv');
   if (adar === 'I') e.adar = 'I';
   if (ifMissing && ifMissing !== 'next') e.ifMissing = ifMissing;
   entries.push(e);

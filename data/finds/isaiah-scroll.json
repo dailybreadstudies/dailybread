@@ -62,5 +62,40 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Jesajarullen",
+  "subtitle": "Den stora Jesajarullen (1QIsaᵃ)",
+  "kind": "Handskrift",
+  "verse": "Jesaja 1–66",
+  "p": [
+   "Den bäst bevarade av Dödahavsrullarna, funnen 1947 av beduinherdar i en grotta nära Qumran. Den innehåller alla 66 kapitel i Jesaja och skrevs omkring tusen år före de äldsta hebreiska handskrifter man dittills kände till.",
+   "Texten stämmer nära överens med den senare masoretiska texten och skiljer sig mest i stavningen, vilket visar hur noggrant Jesaja kopierades genom århundradena. Bland Dödahavsrullarna finns delar av alla böcker i den hebreiska Bibeln utom Ester."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "1947, Qumran grotta 1, vid Döda havet"
+   ],
+   [
+    "Datering",
+    "Omkring 125 f.Kr."
+   ],
+   [
+    "Storlek",
+    "Omkring 7,3 m lång, 54 spalter"
+   ],
+   [
+    "Språk",
+    "Hebreiska"
+   ],
+   [
+    "Nu",
+    "Bokens helgedom, Israelmuseet, Jerusalem"
+   ]
+  ],
+  "captions": [
+   "Spalter ur den stora Jesajarullen (1QIsaᵃ), Israelmuseet, Jerusalem."
+  ]
+ }
 }

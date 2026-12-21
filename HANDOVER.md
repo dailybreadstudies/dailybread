@@ -257,6 +257,19 @@ book, Ryle on the Gospels, filling from the sections studied) is kept in the cod
 - Not translated yet (round 2+): TODAY blurbs, This Day in History, maps, finds, trees, Dig deeper, About pages,
   Kids, holiday/event names, account panel, private study tracks' book titles.
 - The 1917 has no margin titles (its one heading per chapter stays under the chapter title).
+- **Round 2 (21 Dec 2026):** the TODAY box, This Day in History, the archaeology cards and the Kids About page in Swedish.
+  - This Day in History and the calendar notes: column `text_sv` in data/history.csv → `sv` in history.json
+    (`node tools/build_history.mjs`). Wording from the journal "Dagligt bröd" (DBSE 5778) where it has the entry,
+    brought in line with today's English; Bible quotes from SFB98 as in the journal, the rest translated in the same style.
+  - Shabbat/Yom Tov blurbs: `about_sv` in the day files (make_days.py keeps it across rebuilds).
+  - Hebcal days, Hanukkah, the portion line, Shabbat times and Shabbat Mevarchim: Swedish sentences in reader.js
+    (`svFriendlyEvent`, `svHanukkah`, `svTodayLine`, `mevarchimLine(…, sv)`); HERREN follows the Divine Name setting.
+    reader.js waits for `DBI18N.ready` (i18n.js is deferred) before drawing the box.
+  - Archaeology: each find's `sv` object (title, subtitle, kind, verse, p, facts, captions) and `title_sv` in
+    data/finds/index.json; finds.js `localize()`; Wikipedia links stay English.
+  - Kids About: data/i18n/kids-about-sv.html, swapped in by i18n.js like the Swedish About page.
+  - Still English: maps, family trees, word study, Dig deeper/Learn and the commentary (hidden in Swedish), the Kids
+    daily "Did you know?" and "Think about it", the finds library page.
 
 ## Hebrew edition (עברית, right to left — started Nov 2026, private test)
 

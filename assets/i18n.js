@@ -33,7 +33,7 @@
   // ── Swedish ──
   var SV = {
     // top bar and footer
-    'Today': 'Idag', 'Progress': 'Framsteg', 'Listen': 'Lyssna', 'Learn': 'Lär', 'About': 'Om', 'Kids': 'Junior', 'Daily Bread for Kids': 'Dagligt bröd Junior', 'Give': 'Ge',
+    'Today': 'Idag', 'Progress': 'Framsteg', 'Listen': 'Lyssna', 'Learn': 'Lär', 'About': 'Om', 'Kids': 'Junior', 'Daily Bread for Kids': 'Dagligt bröd Junior', 'Classic': 'Klassisk', 'Daily Bread for Kids journal': 'dagboken Daily Bread for Kids', 'Give': 'Ge',
     'Sign in': 'Logga in', 'Daily Bread Online': 'Dagligt bröd online', 'Loading today’s readings…': 'Hämtar dagens läsningar…',
     'About Daily Bread': 'Om Dagligt bröd', 'Support this ministry': 'Stöd tjänsten', 'Privacy': 'Integritet', 'more': 'mer',
     // the day
@@ -185,7 +185,7 @@
   };
   // Labels, hover texts and placeholders
   var SV_ATTR = {
-    'Daily Bread Online, today’s reading': 'Dagligt bröd online, dagens läsning', 'Main': 'Huvudmeny',
+    'Daily Bread Online, today’s reading': 'Dagligt bröd online, dagens läsning', 'Daily Bread for Kids, today’s reading': 'Dagligt bröd Junior, dagens läsning', 'Main': 'Huvudmeny',
     'Sign in to sync your progress across devices': 'Logga in för att synka dina framsteg mellan enheter',
     'Your account · progress synced on all your devices': 'Ditt konto · framstegen synkas på alla dina enheter',
     'The books of the Bible on four shelves': 'Bibelns böcker på fyra hyllor',
@@ -643,11 +643,17 @@
       return;
     }
     if (page !== 'about.html') return;
+    var kidsAbout = /\/kids\//.test(location.pathname);   // Dagligt bröd Junior's About page (data/i18n/kids-about-sv.html, Dec 2026)
+    if (kidsAbout) {
+      document.title = 'Om Dagligt bröd Junior';
+      var mk = document.querySelector('meta[name="description"]');
+      if (mk) mk.setAttribute('content', 'Dagligt bröd Junior: en messiansk bibelläsningsplan på ett år för barn, med Toran och evangelierna varje dag och den bibliska kalendern.');
+    } else
     document.title = 'Om Dagligt bröd online';
     var me = document.querySelector('meta[name="description"]');
-    if (me) me.setAttribute('content', 'Vi hjälper Messias lärjungar att dagligen studera hela Guds Ord. Dagligt bröd är en messiansk genomläsningsplan av hela Bibeln på ett år som följer veckans Toratext och den bibliska hebreiska kalendern.');
+    if (me && !kidsAbout) me.setAttribute('content', 'Vi hjälper Messias lärjungar att dagligen studera hela Guds Ord. Dagligt bröd är en messiansk genomläsningsplan av hela Bibeln på ett år som följer veckans Toratext och den bibliska hebreiska kalendern.');
     document.documentElement.classList.add('i18n-swap');   // reader.css keeps the English sections hidden meanwhile
-    fetch('data/i18n/about-sv.html').then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (html) {
+    fetch(kidsAbout ? '../data/i18n/kids-about-sv.html' : 'data/i18n/about-sv.html').then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (html) {
       var old = document.querySelectorAll('body > section.ab-sec, body > footer.ab-foot');
       var tpl = document.createElement('template');
       tpl.innerHTML = html;
@@ -661,11 +667,12 @@
   }
 
   // ── Start ──
-  window.DBI18N = { lang: function () { return lang; }, t: function (x) { var r = allowed ? tr(x) : null; return r === null ? x : r; } };
+  var readyDone, ready = new Promise(function (r) { readyDone = r; });   // resolves once the language is known (reader.js waits for it)
+  window.DBI18N = { lang: function () { return lang; }, ready: ready, t: function (x) { var r = allowed ? tr(x) : null; return r === null ? x : r; } };
   function unRtl() { document.documentElement.removeAttribute('dir'); document.documentElement.removeAttribute('data-rtl'); }
   check().then(function (ok) {
     allowed = ok;
-    if (!ok) { unRtl(); return; }
+    if (!ok) { unRtl(); readyDone(); return; }
     var saved = load(LKEY);
     if (!saved) {   // first time: follow the browser's language, with that language's Bible text
       var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
@@ -674,6 +681,7 @@
       saved = 'en';
     }
     lang = saved === 'sv' || saved === 'he' ? saved : 'en';
+    readyDone();
     addControls();
     if (lang !== 'he') unRtl();
     if (!DICT[lang]) return;

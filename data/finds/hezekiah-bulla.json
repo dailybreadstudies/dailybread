@@ -54,5 +54,36 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Kung Hiskias sigill",
+  "subtitle": "Hiskiabullan (Ofel)",
+  "kind": "Sigillavtryck",
+  "verse": "2 Kungaboken 18:1; 2 Krönikeboken 29:1",
+  "p": [
+   "Ett sigillavtryck i lera, ungefär en centimeter stort, funnet vid utgrävningarna på Ofel strax söder om Tempelberget, i en avfallshög intill en kunglig byggnad. Det lyder ”Tillhörande Hiskia, [son till] Ahas, kung av Juda”, runt en bevingad sol mellan två livstecken.",
+   "Det är det första avtrycket av en israelitisk eller judeisk kungs sigill som har hittats vid en vetenskaplig utgrävning. Krukhandtag stämplade <i>lmlk</i>, ”tillhörande kungen”, med samma kungliga emblem, kopplas ofta till åren då Hiskia fyllde Judas städer med förråd inför den assyriska invasionen (2 Krön. 32:27–29)."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "2009, vid utgrävningarna på Ofel, Jerusalem; identifierad 2015"
+   ],
+   [
+    "Utgrävare",
+    "Eilat Mazar"
+   ],
+   [
+    "Datering",
+    "Hiskias regering, slutet av 700-talet f.Kr."
+   ],
+   [
+    "Storlek",
+    "Omkring 13 mm"
+   ]
+  ],
+  "captions": [
+   "Teckningar av de två kungliga emblem som användes på Hiskias tid: den bevingade solen, som finns på hans bulla, och den bevingade skarabén."
+  ]
+ }
 }

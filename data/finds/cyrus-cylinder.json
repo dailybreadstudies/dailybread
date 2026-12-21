@@ -58,5 +58,40 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Kores, kung av Persien",
+  "subtitle": "Korescylindern",
+  "kind": "Inskrift",
+  "verse": "Esra 1:1–4; 2 Krönikeboken 36:22–23",
+  "p": [
+   "En tunnformad lercylinder med babylonisk kilskrift, skriven sedan Kores den store intagit Babylon år 539 f.Kr. Kores säger att han förde tillbaka många städers gudar till deras helgedomar och ”samlade allt deras folk och lät dem återvända till sina boningar”.",
+   "Den talar om Mesopotamiens folk i allmänhet, och den visar samma politik som ligger bakom påbudet i Esra 1:1–4 och 2 Krönikeboken 36:22–23, som lät de landsflyktiga återvända hem och bygga upp Templet."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "1879, i grunden till Esagila-templet i Babylon"
+   ],
+   [
+    "Utgrävare",
+    "Hormuzd Rassam"
+   ],
+   [
+    "Datering",
+    "Strax efter 539 f.Kr."
+   ],
+   [
+    "Språk",
+    "Akkadiska (babylonisk kilskrift)"
+   ],
+   [
+    "Nu",
+    "British Museum, London"
+   ]
+  ],
+  "captions": [
+   "Korescylinderns framsida i British Museum, London."
+  ]
+ }
 }

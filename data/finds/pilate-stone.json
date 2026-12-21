@@ -64,5 +64,36 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Pontius Pilatus, ståthållare i Judeen",
+  "subtitle": "Pilatusstenen",
+  "kind": "Inskrift",
+  "verse": "Lukas 3:1; Matteus 27:2",
+  "p": [
+   "Ett kalkstensblock från en byggnad som Pontius Pilatus tillägnade kejsar Tiberius. Den skadade latinska texten lyder delvis <i>[…]S TIBERIEUM / [PON]TIUS PILATUS / [PRAEF]ECTUS IUDA[EA]E</i>: ”Pontius Pilatus, prefekt i Judeen.”",
+   "Det är den enda inskrift från hans livstid som nämner Pilatus, och den ger honom titeln <i>prefekt</i>, den rang som de romerska ståthållarna i Judeen hade före år 41 e.Kr. Caesarea var ståthållarens säte; han kom upp till Jerusalem vid högtiderna, så som evangelierna visar honom göra vid påsken."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "1961, i den romerska teatern i Caesarea Maritima, återanvänd som trappsteg"
+   ],
+   [
+    "Utgrävare",
+    "Italienskt team under Antonio Frova"
+   ],
+   [
+    "Datering",
+    "26–36 e.Kr., Pilatus tid som ståthållare"
+   ],
+   [
+    "Nu",
+    "Israelmuseet, Jerusalem; en kopia står i Caesarea"
+   ]
+  ],
+  "captions": [
+   "Pilatusstenen i Israelmuseet, Jerusalem. Den hittades återanvänd i en trappa i den romerska teatern i Caesarea."
+  ]
+ }
 }

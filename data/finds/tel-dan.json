@@ -58,5 +58,40 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Davids hus",
+  "subtitle": "Tel Dan-stelen",
+  "kind": "Inskrift",
+  "verse": "2 Kungaboken 8:28–29; 2 Samuelsboken 7:16",
+  "p": [
+   "Delar av ett segermonument av basalt, skrivet på arameiska och troligen rest av Hasael, kung av Aram-Damaskus, efter att han stridit mot Israels och Judas kungar. Kungen skryter med att ha dödat ”[Jo]ram, son till [Ahab], kung av Israel” och ”[Ahas]ja, son till [Joram], kung av Davids hus”.",
+   "Orden <i>bytdwd</i>, ”Davids hus”, är det äldsta kända omnämnandet av David utanför Bibeln, skrivet drygt hundra år efter hans regering. Läsningen är nu allmänt accepterad. Berättelsen är skriven ur Arams perspektiv. Den visar att Israels grannar mindes David som grundaren av Judas kungahus, ett svar till de forskare som hade tvivlat på att han var en historisk kung."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "1993 och 1994, vid Tel Dan i norra Israel"
+   ],
+   [
+    "Utgrävare",
+    "Avraham Birans team"
+   ],
+   [
+    "Datering",
+    "800-talet f.Kr., troligen omkring 840 f.Kr."
+   ],
+   [
+    "Språk",
+    "Arameiska"
+   ],
+   [
+    "Nu",
+    "Israelmuseet, Jerusalem"
+   ]
+  ],
+  "captions": [
+   "Tel Dan-stelen utställd i Israelmuseet, Jerusalem."
+  ]
+ }
 }

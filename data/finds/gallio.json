@@ -53,5 +53,40 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Gallio, prokonsul i Akaja",
+  "subtitle": "Gallioinskriften (Delfi)",
+  "kind": "Inskrift",
+  "verse": "Apostlagärningarna 18:12–17",
+  "p": [
+   "Fragment av ett brev från kejsar Claudius till staden Delfi, inhugget i sten vid Apollons helgedom. I brevet nämner Claudius ”Lucius Junius Gallio, min vän och prokonsul”, den Gallio som Shaul (Paulus) fördes inför i Korint (Apg. 18:12–17).",
+   "Claudius titlar daterar brevet till år 52 e.Kr., vilket placerar Gallios år som prokonsul omkring 51–52 e.Kr. Det är en av de säkraste dateringarna för Shauls resor och lägger hans arton månader i Korint omkring 50–52 e.Kr."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "Fragment funna i Delfi, Grekland; publicerade 1905"
+   ],
+   [
+    "Datering",
+    "52 e.Kr."
+   ],
+   [
+    "Språk",
+    "Grekiska"
+   ],
+   [
+    "Gallio",
+    "Bror till filosofen Seneca"
+   ],
+   [
+    "Nu",
+    "Arkeologiska museet i Delfi"
+   ]
+  ],
+  "captions": [
+   "Ett fragment av inskriften med Gallios namn, i Arkeologiska museet i Delfi."
+  ]
+ }
 }

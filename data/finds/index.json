@@ -12,7 +12,8 @@
      "c": 6,
      "v": 24
     }
-   ]
+   ],
+   "title_sv": "Prästvälsignelsen i silver"
   },
   {
    "id": "merneptah",
@@ -26,7 +27,8 @@
      "c": 1,
      "v": 1
     }
-   ]
+   ],
+   "title_sv": "Israel nämnt av farao"
   },
   {
    "id": "mesha",
@@ -40,7 +42,8 @@
      "c": 3,
      "v": 4
     }
-   ]
+   ],
+   "title_sv": "Mesha, kung av Moab"
   },
   {
    "id": "tel-dan",
@@ -59,7 +62,8 @@
      "c": 7,
      "v": 16
     }
-   ]
+   ],
+   "title_sv": "Davids hus"
   },
   {
    "id": "siloam",
@@ -78,7 +82,8 @@
      "c": 32,
      "v": 30
     }
-   ]
+   ],
+   "title_sv": "Hiskias vattentunnel"
   },
   {
    "id": "isaiah-scroll",
@@ -97,7 +102,8 @@
      "c": 53,
      "v": 5
     }
-   ]
+   ],
+   "title_sv": "Jesajarullen"
   },
   {
    "id": "cyrus-cylinder",
@@ -116,7 +122,8 @@
      "c": 36,
      "v": 22
     }
-   ]
+   ],
+   "title_sv": "Kores, kung av Persien"
   },
   {
    "id": "pilate-stone",
@@ -145,7 +152,8 @@
      "c": 18,
      "v": 29
     }
-   ]
+   ],
+   "title_sv": "Pontius Pilatus, ståthållare i Judeen"
   },
   {
    "id": "caiaphas-ossuary",
@@ -164,7 +172,8 @@
      "c": 18,
      "v": 13
     }
-   ]
+   ],
+   "title_sv": "Översteprästen Kajafas"
   },
   {
    "id": "pool-of-siloam",
@@ -178,7 +187,8 @@
      "c": 9,
      "v": 7
     }
-   ]
+   ],
+   "title_sv": "Siloamdammen"
   },
   {
    "id": "lachish-reliefs",
@@ -202,7 +212,8 @@
      "c": 36,
      "v": 2
     }
-   ]
+   ],
+   "title_sv": "Sanherib vid Lakish"
   },
   {
    "id": "sennacherib-prism",
@@ -226,7 +237,8 @@
      "c": 36,
      "v": 1
     }
-   ]
+   ],
+   "title_sv": "Sanherib mot Juda"
   },
   {
    "id": "temple-warning",
@@ -245,7 +257,8 @@
      "c": 2,
      "v": 14
     }
-   ]
+   ],
+   "title_sv": "Templets meddelande till folken"
   },
   {
    "id": "gallio",
@@ -259,7 +272,8 @@
      "c": 18,
      "v": 12
     }
-   ]
+   ],
+   "title_sv": "Gallio, prokonsul i Akaja"
   },
   {
    "id": "hezekiah-bulla",
@@ -278,7 +292,8 @@
      "c": 29,
      "v": 1
     }
-   ]
+   ],
+   "title_sv": "Kung Hiskias sigill"
   },
   {
    "id": "mount-ebal",
@@ -297,7 +312,8 @@
      "c": 27,
      "v": 4
     }
-   ]
+   ],
+   "title_sv": "Altaret på berget Ebal"
   }
  ]
 }

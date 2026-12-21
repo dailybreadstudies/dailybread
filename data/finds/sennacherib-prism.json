@@ -63,5 +63,40 @@
   ]
  ],
  "status": "ready",
- "photoChecked": true
+ "photoChecked": true,
+ "sv": {
+  "title": "Sanherib mot Juda",
+  "subtitle": "Sanheribprisman (Taylorprisman)",
+  "kind": "Inskrift",
+  "verse": "2 Kungaboken 18:13–16; Jesaja 36:1",
+  "p": [
+   "En sexsidig lerprisma med Assyrienkungen Sanheribs annaler. Hans tredje fälttåg, år 701 f.Kr., förde honom till Juda. Han säger att han intog fyrtiosex av Hiskias befästa städer och stängde in Hiskia i Jerusalem ”som en fågel i en bur”, och att Hiskia sände honom tribut, bland annat trettio talenter guld, samma mängd guld som i 2 Kungaboken 18:14.",
+   "Berättelsen är skriven ur Assyriens perspektiv. Sanherib skryter om belägringen men påstår inte att han intog Jerusalem, vilket stämmer med Bibelns berättelse att staden skonades och kungen vände hem till Nineve (2 Kung. 19:35–36)."
+  ],
+  "facts": [
+   [
+    "Hittad",
+    "Förvärvad 1830 nära Nineve (Mosul, Irak) av överste Robert Taylor"
+   ],
+   [
+    "Datering",
+    "Omkring 691 f.Kr."
+   ],
+   [
+    "Språk",
+    "Akkadiska (assyrisk kilskrift)"
+   ],
+   [
+    "Material",
+    "Bränd lera, sex sidor, omkring 38 cm hög"
+   ],
+   [
+    "Nu",
+    "British Museum, London; liknande prismor finns i Chicago och i Israelmuseet"
+   ]
+  ],
+  "captions": [
+   "Taylorprisman, en av lerprismorna med Sanheribs fälttåg, i British Museum."
+  ]
+ }
 }
