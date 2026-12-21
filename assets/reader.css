@@ -1628,16 +1628,6 @@ body.panel-open .vrail, body.dblx-locked .vrail { opacity: 0; }
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) { .vrail { display: none; } }   /* not on phones (portrait or landscape); iPads and computers only */
 
 /* Torah Portions in Swedish: Lars Enarson's commentary is English only; the ad points to his Swedish course (i18n.js) */
-html.i18n-sv .tp-table .tp-c, html.i18n-sv .tp-cm { display: none !important; }
-.tp-ad.tp-ad-sv .tp-ad-pic { inset-inline-end: auto; inset-inline-start: 0; width: 72%; }   /* Lars on the left, the words on the right */
-.tp-ad.tp-ad-sv .tp-ad-pic img { object-position: 30% 30%; }
-.tp-ad.tp-ad-sv .tp-ad-pic::after { background: linear-gradient(270deg, #17110c 0%, rgba(23,17,12,0.9) 14%, rgba(23,17,12,0.5) 30%, rgba(23,17,12,0.12) 46%, rgba(23,17,12,0) 58%); }
-.tp-ad.tp-ad-sv .tp-in { display: flex; justify-content: flex-end; }
-.tp-ad.tp-ad-sv .tp-ad-tx { max-width: min(26rem, 36vw); }
-.tp-ad.tp-ad-sv + .tp-ad-book { border-top: 1px solid rgba(240,220,196,0.14); }
-@media (max-width: 860px) {
-  .tp-ad.tp-ad-sv .tp-ad-pic { width: 100%; aspect-ratio: 16 / 10; }
-  .tp-ad.tp-ad-sv .tp-ad-pic::after { background: linear-gradient(0deg, #17110c 0%, rgba(23,17,12,0.55) 12%, rgba(23,17,12,0) 30%); }
-  .tp-ad.tp-ad-sv .tp-in { display: block; }
-  .tp-ad.tp-ad-sv .tp-ad-tx { max-width: 34rem; }
-}
+html.i18n-sv .tp-table .tp-c, html.i18n-sv .tp-cm:not(.tp-cm-sv) { display: none !important; }
+.tp-cm-sv .tp-img { background-image: url(img/torah-class-wide.jpg); background-position: 22% 30%; }   /* Lars, from the Learn page's video picture */
+

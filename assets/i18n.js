@@ -680,19 +680,19 @@
         var t = a.firstChild;
         if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace(bkRe, function (m) { return BK[m]; });
       });
-      // Two bands at the foot, as in English: Lars Enarson's Swedish monthly course (with the video picture from Learn), then the
-      // English two-volume set (no Swedish edition) as sold in Ariel Media's Swedish webshop
+      // At the foot, as in English: a light band with a picture card (in English, this week's commentary; here Lars Enarson's
+      // Swedish monthly course, with the video picture from Learn), then the dark band for the English two-volume set
+      // (no Swedish edition) as sold in Ariel Media's Swedish webshop
       var ad = tp.querySelector('.tp-ad');
       if (ad) {
         var VT = 'https://www.thewatchman.se/larjungaskap/veckans-tora/', SET = 'https://butik.arielmedia.se/products/messiah-in-the-torah-2-vol-set';
-        var course = ad.cloneNode(true);
-        course.classList.add('tp-ad-sv');
-        var cpic = course.querySelector('.tp-ad-pic');
-        if (cpic) { cpic.href = VT; cpic.innerHTML = '<img src="assets/img/torah-class-wide.jpg" width="1600" height="822" loading="lazy" decoding="async" alt="">'; }
-        var ctx = course.querySelector('.tp-ad-tx');
-        if (ctx) ctx.innerHTML = '<p class="tp-k">Bibelkurs · Lars Enarson</p><h2 class="tp-t">Messias i <em>Toran</em></h2>' +
-          '<p class="tp-p">En ettårig bibelkurs på nätet om de fem Moseböckerna, med videolektioner och skrivna kommentarer till varje veckas Toratext. Kursen följer samma upplägg som Dagligt bröd, lektionerna kommer med e-post varje måndag, och du kan börja när som helst under året. Den första lektionen är gratis.</p>' +
-          '<a class="tp-btn" href="' + VT + '" rel="noopener">Läs mer och anmäl dig</a>';
+        var course = document.createElement('section');
+        course.className = 'tp-cm tp-cm-sv';
+        course.innerHTML = '<div class="tp-in"><a class="tp-img" href="' + VT + '" rel="noopener" tabindex="-1" aria-hidden="true"></a><div>' +
+          '<p class="tp-k">Bibelkurs · Lars Enarson</p><h2 class="tp-t"><a href="' + VT + '" rel="noopener">Messias i <em>Toran</em></a></h2>' +
+          '<p class="tp-x">En ettårig bibelkurs på nätet om de fem Moseböckerna, med videolektioner och skrivna kommentarer till varje veckas Toratext.</p>' +
+          '<p class="tp-f">Kursen följer samma upplägg som Dagligt bröd. Lektionerna kommer med e-post varje måndag, och du kan börja när som helst under året. Den första lektionen är gratis.</p>' +
+          '<a class="tp-btn" href="' + VT + '" rel="noopener">Läs mer och anmäl dig</a></div></div>';
         ad.parentNode.insertBefore(course, ad);
         ad.classList.add('tp-ad-book');
         ad.querySelectorAll('a[href*="torah-2vol-set"]').forEach(function (a) { a.href = SET; });
