@@ -270,6 +270,8 @@ book, Ryle on the Gospels, filling from the sections studied) is kept in the cod
   - Kids About: data/i18n/kids-about-sv.html, swapped in by i18n.js like the Swedish About page.
   - Kids daily texts (21 Dec 2026): `note_sv` and `about_sv` in data/kids/days (make_days.py keeps both); the journal
     questions in reader.js `KIDS_PROMPTS_SV`; labels "Visste du att?" and "Fundera på".
+  - How-to guide: data/i18n/guide-sv.json (English element HTML → Swedish), swapped in place by i18n.js so the videos keep
+    working. Weekday-line holiday names: reader.js `svShortEvent`. The finds library is an editor's page and stays English.
   - Still English: maps, family trees, word study, Dig deeper/Learn and the commentary (hidden in Swedish; Lars's
     commentary already exists in Swedish, so don't translate it), the finds library page.
 

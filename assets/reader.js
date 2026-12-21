@@ -4001,6 +4001,27 @@
   function shortEvent(title) {   // on Shabbat, "Shabbat Machar Chodesh" reads "Shabbat, Machar Chodesh"
     return title.replace(/^Shabbat\s+/, '');
   }
+  function svShortEvent(title) {   // the weekday line's holiday names in Swedish (Dec 2026)
+    var t = shortEvent(niceTitle(plainTitle(title))).replace(/\s+\d{4}$/, ''), m;
+    if ((m = t.match(/^Hanukkah:\s*(\d)\s+Candles?/i))) return 'Hanukkah, ' + m[1] + ' ljus';
+    if (/^Hanukkah:\s*8th Day/i.test(t)) return 'Hanukkah, 8:e dagen';
+    if ((m = t.match(/^(\d+)(?:st|nd|rd|th) day of the Omer$/i))) return 'Dag ' + m[1] + ' i Omer-räkningen';
+    if ((m = t.match(/^Erev (.+)$/))) return svShortEvent(m[1]) + ' afton';
+    if ((m = t.match(/^(.+?)(?:,| ·)? Day (\d)$/))) return svShortEvent(m[1]) + ', dag ' + m[2];
+    var R = ROMAN, CHM = /\s*\(CH''M\)/;
+    if ((m = t.replace(CHM, '').match(/^(Sukkot|Pesach|Shavuot|Rosh Hashana) ([IVX]+)$/)) && R[m[2]]) return svShortEvent(m[1]) + ' dag ' + R[m[2]];
+    var N = { 'Rosh Hashana': 'Rosh HaShana', 'Yom Kippur': 'Jom Kippur', 'Sukkot': 'Sukkot', 'Shmini Atzeret': 'Shemini Atzeret',
+      'Simchat Torah': 'Simchat Torah', 'Pesach': 'Pesach', 'Shavuot': 'Shavuot', 'Purim': 'Purim', 'Shushan Purim': 'Shushan Purim',
+      "Tish'a B'Av": 'Tisha BeAv', 'Tu BiShvat': 'Tu BiShvat', "Tu B'Av": 'Tu BeAv', 'Lag BaOmer': 'Lag BaOmer',
+      'Tzom Gedaliah': 'Gedaljas fasta', 'Asara B\'Tevet': 'Fastan i Tevet', "Tzom Tammuz": 'Fastan i Tamuz', "Ta'anit Esther": 'Esters fasta',
+      "Ta'anit Bechorot": 'De förstföddas fasta', 'Yom HaShoah': 'Jom HaShoa', 'Yom HaZikaron': 'Jom HaZikaron',
+      "Yom HaAtzma'ut": 'Jom HaAtzmaut', 'Yom Yerushalayim': 'Jom Jerushalajim', 'Pesach Sheni': 'Pesach sheni',
+      'Hoshana Raba': 'Hoshana Rabba', 'Leil Selichot': 'Leil Slichot', 'Purim Katan': 'Purim Katan', 'Chag HaBanot': 'Chag HaBanot',
+      'Yom Kippur Katan': 'Jom Kippur Katan', 'Rosh Hashana LaBehemot': 'Djurens nyår', 'Yom HaAliyah': 'Jom HaAliyah' };
+    if (N[t]) return N[t];
+    if ((m = t.match(/^Rosh Chodesh (.+)$/))) return 'Rosh Chodesh ' + m[1];
+    return t;
+  }
   function planEvents(day) {     // from the reading plan, before Hebcal answers (or if it cannot be reached)
     var o = day.occasion;
     if (!o || o === 'Shabbat' || /^Shabbat,/.test(o)) return [];
@@ -4019,7 +4040,7 @@
     dayEvents = list;
     return list.map(function (ev, i) {
       return ', <button type="button" class="day-event" data-ev="' + i + '"' + (ev.memo ? '' : ' disabled') + '>' +
-        escapeAttr(document.documentElement.hasAttribute('data-rtl') && ev.he ? ev.he : shortEvent(ev.title)) + '</button>';   // Hebrew interface: Hebcal's Hebrew name
+        escapeAttr(document.documentElement.hasAttribute('data-rtl') && ev.he ? ev.he : svUI() ? svShortEvent(ev.title) : shortEvent(ev.title)) + '</button>';   // Hebrew interface: Hebcal's Hebrew name
     }).join('');
   }
   document.addEventListener('click', function (e) {

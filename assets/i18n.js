@@ -115,7 +115,7 @@
     // Reading settings, Hebrew (Dec 2026)
     'Hebrew Font': 'Hebreiskt typsnitt', 'Verse Markers': 'Versmarkeringar',
     // footers
-    'Contact': 'Kontakt', 'Guide': 'Guide', 'Published by': 'Utgiven av', '· Published by': '· Utgiven av',
+    'Contact': 'Kontakt', 'Guide': 'Guide', 'Published by': 'Utgiven av', '· Published by': '· Utgiven av',  'Daily Bread Online · Published by': 'Dagligt bröd online · Utgiven av',
     // Give
     'Help keep': 'Hjälp oss hålla', 'free for everyone.': 'gratis för alla.',
     'Daily Bread Online has no subscriptions, no advertising and no tracking. It is made possible by readers who give, so that anyone, anywhere, can read through the whole Bible this year.':
@@ -640,6 +640,23 @@
         main.innerHTML = html;
         main.setAttribute('data-no-i18n', '');
       }).catch(function () { /* stays in English */ }).then(function () { document.documentElement.classList.remove('i18n-swap'); });
+      return;
+    }
+    if (page === 'guide.html') {   // the How-to guide (Dec 2026): data/i18n/guide-sv.json maps each English element's HTML to Swedish
+      document.title = 'Så använder du Dagligt bröd online';
+      fetch('data/i18n/guide-sv.json').then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (map) {
+        document.querySelectorAll('body > section.ab-sec').forEach(function (sec) {
+          sec.querySelectorAll('h1, h2, p, li, figcaption, a.ab-btn').forEach(function (el) {
+            var k = el.innerHTML.replace(/\s+/g, ' ').trim();
+            if (map[k]) el.innerHTML = map[k];
+          });
+          sec.querySelectorAll('video[aria-label]').forEach(function (v) {
+            var cap = v.closest('figure') && v.closest('figure').querySelector('figcaption');
+            if (cap) v.setAttribute('aria-label', cap.textContent);
+          });
+          sec.setAttribute('data-no-i18n', '');
+        });
+      }).catch(function () { /* stays in English */ });
       return;
     }
     if (page !== 'about.html') return;
