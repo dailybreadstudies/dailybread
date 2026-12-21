@@ -3222,6 +3222,7 @@
         settings[k] = DEFAULTS[k];
       });
       if (uiLang() === 'sv' && sweOk('sfb98')) settings.version = 'sfb98';   // in Swedish the default text is Svenska Folkbibeln 98
+      if (sfbOk) { settings.layout = 'indent'; settings.justify = true; }   // John's own defaults: indented, justified paragraphs (21 Dec 2026)
       applyLook();
       if (settings.version !== verBefore) {   // another translation: fetch the text again, as the Bible text menu does
         saveSettings(); refreshPanel();

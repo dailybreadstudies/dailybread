@@ -64,7 +64,7 @@
   function ready() {
     start();
     var reset = document.querySelector('#settings-panel [data-reset]');
-    if (reset) reset.addEventListener('click', function () { if (mayUse) choose(get('dbs-lang') === 'sv' ? 'clean' : base); });   // "Reset to defaults": Stilren (Clean) in Swedish
+    if (reset) reset.addEventListener('click', function () { if (mayUse) choose(base === 'line' || get('dbs-lang') !== 'sv' ? base : 'clean'); });   // "Reset to defaults": Line Art for John in every language (21 Dec 2026); Stilren (Clean) for others in Swedish
     document.addEventListener('dbs-account-changed', start);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
