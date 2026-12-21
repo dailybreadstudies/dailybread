@@ -3218,11 +3218,18 @@
       applyLook();
     } else if (t.hasAttribute('data-reset')) {
       // Back to the defaults for how the text looks and reads; the reading plan, place and open/closed states are kept
+      var verBefore = settings.version;
       Object.keys(DEFAULTS).forEach(function (k) {
         if (k === 'apostlesTwice' || k === 'apostlesSince' || k === 'location' || k === 'blessingsOpen') return;
         settings[k] = DEFAULTS[k];
       });
+      if (uiLang() === 'sv' && sweOk('sfb98')) settings.version = 'sfb98';   // in Swedish the default text is Svenska Folkbibeln 98
       applyLook();
+      if (settings.version !== verBefore) {   // another translation: fetch the text again, as the Bible text menu does
+        saveSettings(); refreshPanel();
+        if (current && current.bible) reloadBible(); else if (current && current.day) loadDay(current.day.date, true);
+        return;
+      }
       rerender();
 
     } else if (t.getAttribute('role') === 'switch') {
