@@ -1627,5 +1627,7 @@ body.panel-open .vrail, body.dblx-locked .vrail { opacity: 0; }
 @media print { .vrail { display: none; } }
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) { .vrail { display: none; } }   /* not on phones (portrait or landscape); iPads and computers only */
 
-/* Torah Portions in Swedish: Lars Enarson's commentary and the English book are English only */
-html.i18n-sv .tp-table .tp-c, html.i18n-sv .tp-cm, html.i18n-sv .tp-ad { display: none !important; }
+/* Torah Portions in Swedish: Lars Enarson's commentary is English only; the ad points to his Swedish course (i18n.js) */
+html.i18n-sv .tp-table .tp-c, html.i18n-sv .tp-cm { display: none !important; }
+.tp-ad.tp-ad-sv { min-height: 0; padding: 4.5rem 0; }
+.tp-ad.tp-ad-sv .tp-ad-tx { max-width: 38rem; padding-top: 0; }
