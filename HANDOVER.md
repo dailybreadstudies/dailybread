@@ -240,7 +240,9 @@ book, Ryle on the Gospels, filling from the sections studied) is kept in the cod
   BIBLE_BRAIN_KEY); plain verses laid out in the BSB's paragraphs; no filters (licensed). Hidden until `fileset` is set.
 - **13 Dec 2026 (John): the English texts (ESV, NKJV, NASB) and the Translation menu are open to every signed-in account**; **since 16 Dec 2026 to everyone, signed in or not** (`transOk()` returns true in reader.js; `sweOk` keeps the Swedish and Hebrew texts on SFB_READERS only). The menu's "Daily Bread Version (DBV)" name and DBV credit line follow the menu. Still John-only: Swedish/Hebrew texts, Hebrew rows, Hebrew NT 1995.
 
-## Interface language — English / Svenska (assets/i18n.js, Nov 2026 — private test)
+## Interface language — English / Svenska (assets/i18n.js, Nov 2026)
+
+- **21 Dec 2026 (John): English/Svenska, the Swedish texts (1917, SFB98, SFB15) and the Swedish audio Bible are public**, signed in or not. Hebrew (עברית interface, Hebrew texts, Hebrew rows, 1995 NT) stays on John's account: `HE_READERS` in i18n.js, `SFB_READERS`/`sfbOk` in reader.js.
 
 - Globe next to the account button (top bar) and the same globe + initials ("EN") at the foot of Reading settings
   (the Language row at the top of the menu was removed at John's request, Nov 2026). Only the
@@ -460,7 +462,8 @@ Jerusalem stands once, above the Today box, for Today and Today in History toget
 The **Theme** menu decides whether they show (see Pastel below). To open them to everyone: let `allowed()` in sections.js resolve true. Drawings are made by `tools/section-icons/build.py`; after a
 change raise `V` in sections.js. Design choices (John): one colour, no circle around them, no crosses, nothing like the Dome of the Rock.
 
-## Pastel and the Theme menu (Dec 2026 — John's and Sofia's accounts only)
+## Pastel and the Theme menu (Dec 2026 — public since 21 Dec 2026)
+**21 Dec 2026 (John): the Theme menu (Clean · Line Art · Illuminated Pastel) and the story pictures are open to everyone, signed in or not.** New readers start on Clean; John's account starts on Line Art.
 Settings menu → Display → **Theme**, one dropdown: **Clean** (no section drawings; what everyone else sees) · **Line Art** (the fine-line drawings) ·
 **Illuminated Pastel**. It replaced the Classic/Pastel choice and the Illustrations switch (19 Dec 2026). Light, Sepia, Dark and Auto (`data-theme`) work with all three.
 `assets/pastel.js` (in the `<head>` of every Classic page, after the Light/Dark script) sets `html[data-look]` and, for Pastel, `html[data-palette="pastel"]`,

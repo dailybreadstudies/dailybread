@@ -2,8 +2,7 @@
  *   clean  — the site as everyone has it, no section drawings
  *   line   — the fine-line drawings above the sections of Today (assets/sections.js)
  *   pastel — John's painted pictures, the landscape of the day and the pastel colours (assets/pastel.css, html[data-palette="pastel"])
- * John's and Sofia's accounts only for now: nobody else has the menu, and their pages do not change. To open it to everyone, let allowed()
- * resolve true here and in sections.js, drop the email() test in show(), and let base stay 'clean'.
+ * Open to everyone, signed in or not, since 21 Dec 2026 (John). New readers start on Clean; John's account starts on Line Art.
  * Light, Sepia, Dark and Auto stay a separate choice (settings.theme in reader.js).
  * Loaded in the <head>, so a saved choice is in place before the page paints. Kept in localStorage 'dbs-look'.
  */
@@ -28,7 +27,7 @@
     return base;
   }
   function show(ok) {
-    var v = ok && email() ? saved() : 'clean', before = root.getAttribute('data-look');
+    var v = ok ? saved() : 'clean', before = root.getAttribute('data-look');
     root.setAttribute('data-look', v);
     if (v === 'pastel') root.setAttribute('data-palette', 'pastel'); else root.removeAttribute('data-palette');
     var sel = document.querySelector('#settings-panel [data-look-select]');
@@ -40,11 +39,11 @@
     show(true);
   }
   function allowed() {
-    var e = email();
-    if (!e || !window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(false);
+    var e = email();   // everyone may use the menu; the account only decides the starting theme (base)
+    if (!e || !window.crypto || !crypto.subtle || !window.TextEncoder) { base = 'clean'; return Promise.resolve(true); }
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(e).trim().toLowerCase())).then(function (b) {
       return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-    }).then(function (h) { base = h === JOHN ? 'line' : 'clean'; return READERS.indexOf(h) >= 0; }).catch(function () { return false; });
+    }).then(function (h) { base = h === JOHN ? 'line' : 'clean'; return true; }).catch(function () { return true; });
   }
   function menu() {
     var row = document.querySelector('#settings-panel .sp-pal'), sw = document.querySelector('#settings-panel .sp-swatches');

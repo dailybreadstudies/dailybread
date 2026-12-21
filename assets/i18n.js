@@ -1,4 +1,4 @@
-/* Daily Bread Online — interface language (English / Svenska / עברית), Nov 2026, private test.
+/* Daily Bread Online — interface language (English / Svenska / עברית), Nov 2026; Swedish public since 21 Dec 2026, Hebrew still private.
  *
  * The site is written in English; with Swedish chosen, this script swaps the interface texts it knows
  * (menus, buttons, settings, reading labels, dates) for their Swedish wording, as they appear on the page.
@@ -6,7 +6,8 @@
  * and the TODAY box are left alone (EXCLUDE). Swedish wording follows the printed journal "Dagligt bröd"
  * (Ariel Media, 3rd Swedish edition 5778/2017–18) where it has it.
  *
- * Only the readers in READERS (SHA-256 of the account email, as in tracks.js) see the globe and the choice: in the top
+ * English and Svenska are open to everyone, signed in or not (21 Dec 2026); עברית shows only for HE_READERS (SHA-256 of
+ * the account email, as in tracks.js). The globe and the choice sit in the top
  * bar and at the foot of Reading settings (globe + initials; no Language row at the top of the menu since Nov 2026).
  * Choosing a language also chooses that language's default Bible text (English → DBV, Swedish → Svenska Folkbibeln 98);
  * the reader can then pick another text in Reading settings → Translation.
@@ -18,7 +19,8 @@
  */
 (function () {
   'use strict';
-  var READERS = ['301fb8e297be6804fe1d29bf3fc1c0cbc65e92409cb1a8578fc8f880398b1a80'];   // John
+  var HE_READERS = ['301fb8e297be6804fe1d29bf3fc1c0cbc65e92409cb1a8578fc8f880398b1a80'];   // John: Hebrew is still private
+  var heOk = false;   // English and Svenska are open to everyone since 21 Dec 2026
   var LKEY = 'dbs-lang';
   var DEFAULT_TEXT = { en: 'bsb', sv: 'sfb98', he: 'he' };   // he: the Hebrew Bible (MAM + Delitzsch), reader.js SWE.he
   var LANGS = [['en', 'English'], ['sv', 'Svenska'], ['he', 'עברית']];
@@ -505,9 +507,9 @@
     var a = null;
     try { a = JSON.parse(load('dbs-auth') || 'null'); } catch (e) { /* ignore */ }
     var e = a && a.email;
-    if (!e || !window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(false);
+    if (!e || !window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(true);
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(e).trim().toLowerCase()))
-      .then(function (b) { return READERS.indexOf(hex(b)) >= 0; }).catch(function () { return false; });
+      .then(function (b) { heOk = HE_READERS.indexOf(hex(b)) >= 0; return true; }).catch(function () { return true; });
   }
 
   // Choosing a language: remember it, switch the Bible text to that language's default, and reload
@@ -585,7 +587,7 @@
   var GLOBE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>';
   function menuHtml() {
-    return LANGS.map(function (l) {
+    return LANGS.filter(function (l) { return l[0] !== 'he' || heOk || lang === 'he'; }).map(function (l) {
       return '<button type="button" role="menuitemradio" data-lang="' + l[0] + '" aria-checked="' + (lang === l[0]) + '"' +
         (l[0] === 'he' ? ' lang="he"' : '') + '>' + l[1] + '</button>';
     }).join('');
@@ -759,7 +761,8 @@
       store(LKEY, 'en');
       saved = 'en';
     }
-    lang = saved === 'sv' || saved === 'he' ? saved : 'en';
+    if (saved === 'he' && !heOk) { store(LKEY, 'en'); saved = 'en'; }   // Hebrew is still private
+    lang = saved === 'sv' || (saved === 'he' && heOk) ? saved : 'en';
     readyDone();
     addControls();
     if (lang !== 'he') unRtl();

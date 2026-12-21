@@ -21,15 +21,7 @@
 
   function lang() { return (root.lang || 'en').slice(0, 2); }
   function look() { return root.getAttribute('data-look') || 'clean'; }
-  function allowed() {
-    var a = null;
-    try { a = JSON.parse(localStorage.getItem('dbs-auth') || 'null'); } catch (e) { /* ignore */ }
-    var e = a && a.email;
-    if (!e || !window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(false);
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(e).trim().toLowerCase())).then(function (b) {
-      return READERS.indexOf(Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('')) >= 0;
-    }).catch(function () { return false; });
-  }
+  function allowed() { return Promise.resolve(true); }   // open to everyone since 21 Dec 2026: the Theme menu (pastel.js) decides
 
   function section(book) {
     book = String(book || '').toUpperCase();

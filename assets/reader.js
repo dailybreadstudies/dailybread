@@ -651,8 +651,8 @@
   function uiLang() { try { var l = localStorage.getItem('dbs-lang'); return l === 'sv' || l === 'he' ? l : 'en'; } catch (e) { return 'en'; } }
   // With the English interface the Swedish texts are not offered; with the Swedish interface everything is.
   // The English texts (ESV, NKJV, NASB) are open to everyone, signed in or not (John, 16 Dec 2026); the Swedish and
-  // Hebrew texts stay on SFB_READERS' accounts only.
-  function sweOk(k) { var v = SWE[k]; return !!(v && (v.local || (v.id ? YV.key : v.fileset)) && !(v.lang === 'sv' && uiLang() === 'en') && (v.lang === 'en' || sfbOk)); }
+  // Swedish texts are open to everyone too (21 Dec 2026); the Hebrew texts stay on SFB_READERS' accounts only.
+  function sweOk(k) { var v = SWE[k]; return !!(v && (v.local || (v.id ? YV.key : v.fileset)) && !(v.lang === 'sv' && uiLang() === 'en') && (v.lang === 'en' || v.lang === 'sv' || sfbOk)); }
   var NT_BOOKS = 'MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV';
   function fsFor(v, book) { var f = v.fileset; return typeof f === 'string' ? f : f[NT_BOOKS.indexOf(book) >= 0 ? 'N' : 'O']; }
   function sweVer() { return sweOk(settings.version) ? SWE[settings.version] : null; }
@@ -2042,7 +2042,7 @@
   }
   document.addEventListener('dbs-audio-choice', function (e) { chooseSvAudio(e.detail && e.detail.value); });
   function svAudioKey() { return SV_AUDIO[settings.svAudio] ? settings.svAudio : 'sfb98'; }
-  function svAudio() { return uiLang() === 'sv' ? sfbCheck() : Promise.resolve(false); }
+  function svAudio() { return uiLang() === 'sv' ? sfbCheck().then(function () { return true; }, function () { return true; }) : Promise.resolve(false); }   // open to everyone (21 Dec 2026)
   function sfbAudio(spec) {
     var got = {}, rec = SV_AUDIO[svAudioKey()];
     return Promise.all(spec.items.map(function (it) {
