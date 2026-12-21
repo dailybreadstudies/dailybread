@@ -47,9 +47,13 @@
     '<a href="https://www.openbible.info/geo/" target="_blank" rel="noopener">OpenBible.info</a> (CC BY 4.0), with the Jordan and Sea of Galilee from OpenStreetMap and the ancient Dead Sea ' +
     'outline from OpenBible.info; seas from Natural Earth. Terrain: Terrain Tiles on AWS Open Data (Mapzen). Street map © OpenStreetMap ' +
     'contributors. Imagery © Esri. Map labels and streams: OpenFreeMap (OpenMapTiles, OpenStreetMap). Main ancient roads are approximations, after standard reconstructions of the route corridors. Map engine: MapLibre GL.';
+  var SOURCES_NOTE_SV = '<b>Källor.</b> Bibeltext: Berean Standard Bible (allmän egendom). Platser och identifieringar: ' +
+    '<a href="https://www.openbible.info/geo/" target="_blank" rel="noopener">OpenBible.info</a> (CC BY 4.0), med Jordan och Galileiska sjön från OpenStreetMap och Döda havets forntida ' +
+    'strandlinje från OpenBible.info; haven från Natural Earth. Terräng: Terrain Tiles on AWS Open Data (Mapzen). Gatukarta © OpenStreetMap-' +
+    'bidragsgivare. Satellitbilder © Esri. Kartetiketter och vattendrag: OpenFreeMap (OpenMapTiles, OpenStreetMap). De antika huvudvägarna är ungefärliga, efter vedertagna rekonstruktioner av vägsträckningarna. Kartmotor: MapLibre GL.';
 
   // ── Small helpers ───────────────────────────────────────────
-  var MAPS_DATA_V = 'adacded5';     // set by tools/stamp_assets.py from the contents of data/maps, so updated maps are fetched fresh
+  var MAPS_DATA_V = 'c6e511d9';     // set by tools/stamp_assets.py from the contents of data/maps, so updated maps are fetched fresh
   function getJSON(url) {
     if (/^data\/maps\//.test(url)) url += (url.indexOf('?') < 0 ? '?v=' : '&v=') + MAPS_DATA_V;
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' (' + r.status + ')'); return r.json(); });
@@ -77,8 +81,58 @@
   }
   function hebrewNames() { return hebrewP || (hebrewP = getJSON('data/hebrew-names.json').catch(function () { return {}; })); }
   function displayName(name, hn) {
-    if (!settings().hebrewNames || !hn) return name;
-    return hn[name] || name.split(' ').map(function (w) { return hn[w] || w; }).join(' ');
+    if (settings().hebrewNames && hn) return hn[name] || name.split(' ').map(function (w) { return hn[w] || w; }).join(' ');
+    if (SVD && SVD.names) return SVD.names[name] || name;   // Swedish interface: Folkbibeln's spelling
+    return name;
+  }
+
+  // ── Swedish interface (Dec 2026) ──
+  // data/maps/i18n/sv.json: "names" (English place name → Swedish) and "text" (every English text of the maps → Swedish).
+  // The map files stay English; the Swedish is looked up when a map opens with the Swedish interface.
+  var SVD = null, svP = null;
+  function svOn() { return !!(window.DBI18N && DBI18N.lang && DBI18N.lang() === 'sv'); }
+  function svMapData() {
+    if (!svOn()) return Promise.resolve(null);
+    return svP || (svP = getJSON('data/maps/i18n/sv.json').catch(function () { return null; }));
+  }
+  var SVUI = { 'Map': 'Karta', 'Close map': 'Stäng kartan', 'Loading the map…': 'Hämtar kartan…', 'Close': 'Stäng', 'Map style': 'Kartstil',
+    'Ancient': 'Antik', 'Modern': 'Modern', 'Satellite': 'Satellit', 'Enlarge': 'Förstora', 'Key': 'Teckenförklaring', 'Hide': 'Dölj', 'Show': 'Visa',
+    'The background map couldn’t load. The routes and places are still shown.': 'Bakgrundskartan gick inte att hämta. Vägarna och platserna visas ändå.',
+    'Movements': 'Förflyttningar', 'Show all': 'Visa alla', 'Hide all': 'Dölj alla',
+    'Tap a line, the cities or the roads to show or hide them on the map.': 'Tryck på en linje, städerna eller vägarna för att visa eller dölja dem på kartan.',
+    'Areas': 'Områden', 'Tap a name to show or hide it on the map.': 'Tryck på ett namn för att visa eller dölja det på kartan.',
+    'place': 'plats', 'places': 'platser', 'Mountain or hill': 'Berg eller höjd', 'Symbols': 'Symboler', 'Places': 'Platser',
+    'Likely or possible location': 'Trolig eller möjlig plats', 'Uncertain: only a proposal': 'Osäker: bara ett förslag',
+    'Show the other proposed sites on the map': 'Visa de andra föreslagna platserna på kartan', 'Show the other proposed sites': 'Visa de andra föreslagna platserna',
+    'Hide the other proposed sites': 'Dölj de andra föreslagna platserna', 'Where was': 'Var låg', 'Other proposed sites': 'Andra föreslagna platser',
+    'Sources.': 'Källor.', 'The map could not load.': 'Kartan gick inte att hämta.', 'Location uncertain': 'Osäker plats', 'Possible location': 'Möjlig plats', 'uncertain': 'osäker', 'hill': 'höjd',
+    'Likely location': 'Trolig plats', 'Modern site': 'Plats i dag', 'Site': 'Plats', 'First named in': 'Nämns först i', 'at': 'i', 'OpenBible.info entry ↗': 'OpenBible.info ↗',
+    'Region': 'Område', 'Show map': 'Visa karta', 'Ancient roads': 'Antika vägar', 'Roads': 'Vägar' };
+  function T(en) { return SVD && SVUI[en] || en; }
+  function svText(x) { return SVD && SVD.text && typeof x === 'string' && SVD.text[x] || x; }
+  function localizeSpec(spec) {
+    if (!SVD) return spec;
+    var o = JSON.parse(JSON.stringify(spec));
+    ['title', 'ref', 'placesLabel', 'placesName', 'groupsLabel', 'siteLabel', 'sources'].forEach(function (k) { if (o[k]) o[k] = svText(o[k]); });
+    (o.notes || []).forEach(function (n) { n.h = svText(n.h); n.p = (n.p || []).map(svText); });
+    function svVv(v) { return typeof v === 'string' ? v.replace(/^vv\. /, 'v. ') : v; }
+    (o.moves || []).forEach(function (m) { m.text = svText(m.text); m.vv = svVv(m.vv); });
+    (o.symbols || []).forEach(function (x) { x.key = svText(x.key); x.vv = svVv(x.vv); if (x.label) x.label = svText(x.label); });
+    (o.named || []).forEach(function (x) { x.site = svText(x.site); x.note = svText(x.note); if (x.short) x.short = displayName(x.short); });
+    (o.regions || []).forEach(function (x) { if (x.label) x.label = svText(x.label); if (x.note) x.note = svText(x.note); });
+    (o.groups || []).forEach(function (g) { g.name = svText(g.name); if (g.short) g.short = svText(g.short); (g.places || []).forEach(function (p) { if (p.note) p.note = svText(p.note); }); });
+    (o.waterNames || []).forEach(function (w) { if (w.s) w.s = svText(w.s); });
+    (o.outlines || []).forEach(function (x) { if (x.key) x.key = svText(x.key); if (x.label) x.label = svText(x.label); });
+    if (o.alternates) (o.alternates.sites || []).forEach(function (x) { x.name = svText(x.name); if (x.note) x.note = svText(x.note); });
+    return o;
+  }
+  function svFeatures(fc, keys) {   // base-map labels (seas, rivers, regions, roads) in Swedish
+    if (!SVD || !fc || !fc.features) return fc;
+    return { type: 'FeatureCollection', features: fc.features.map(function (f) {
+      var p = Object.assign({}, f.properties);
+      keys.forEach(function (k) { if (typeof p[k] === 'string') p[k] = SVD.names[p[k]] || svText(p[k]); });
+      return { type: 'Feature', geometry: f.geometry, properties: p };
+    }) };
   }
 
   var engineP = null;
@@ -419,10 +473,10 @@
   function buildAtlas(id) {
     var root = el('figure', 'dbm');
     root.setAttribute('aria-label', 'Map');
-    root.innerHTML = '<div class="dbm-head"><span data-dbm-title>Map</span><button type="button" class="dbm-close db-x" data-dbm-close aria-label="Close map">' +
+    root.innerHTML = '<div class="dbm-head"><span data-dbm-title>' + T('Map') + '</span><button type="button" class="dbm-close db-x" data-dbm-close aria-label="' + T('Close map') + '">' +
       '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2 2 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>' +
-      '<div class="dbm-frame"><div class="dbm-map"></div><div class="dbm-msg">Loading the map…</div></div>' +
-      '<div class="dbm-info"><div class="dbm-keyunder"><div class="dbm-key" data-dbm-key></div></div><div class="dbm-notes"></div><div class="db-foot"><button type="button" class="db-foot-close" data-dbm-close>Close<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2 2 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div>';
+      '<div class="dbm-frame"><div class="dbm-map"></div><div class="dbm-msg">' + T('Loading the map…') + '</div></div>' +
+      '<div class="dbm-info"><div class="dbm-keyunder"><div class="dbm-key" data-dbm-key></div></div><div class="dbm-notes"></div><div class="db-foot"><button type="button" class="db-foot-close" data-dbm-close>' + T('Close') + '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2 2 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div>';
     var ctx = { id: id, root: root, frame: root.querySelector('.dbm-frame'), map: null, ready: false, queue: [], shown: null, marks: {}, big: false,
       citiesOn: !(window.matchMedia && matchMedia('(max-width: 760px)').matches) };   // phones start without the cities layer
     wireAtlas(ctx);
@@ -441,24 +495,24 @@
   function fillAtlas(ctx, spec, hn) {
     ctx.spec = spec;
     var root = ctx.root;
-    root.setAttribute('aria-label', 'Map: ' + spec.title);
-    root.querySelector('[data-dbm-title]').innerHTML = 'Map · ' + esc(spec.title) + ' <em>' + esc(spec.ref) + '</em>';
+    root.setAttribute('aria-label', T('Map') + ': ' + spec.title);
+    root.querySelector('[data-dbm-title]').innerHTML = T('Map') + ' · ' + esc(spec.title) + ' <em>' + esc(spec.ref) + '</em>';
     ctx.frame.insertAdjacentHTML('beforeend',
       '<div class="dbm-cartouche"><b>' + esc(spec.title) + '</b><i>' + esc(spec.ref) + '</i></div>' +
-      '<div class="dbm-tools"><div class="dbm-seg" role="group" aria-label="Map style">' +
-        '<button type="button" data-dbm-mode="ancient" aria-pressed="true">Ancient</button>' +
-        '<button type="button" data-dbm-mode="modern" aria-pressed="false">Modern</button>' +
-        '<button type="button" data-dbm-mode="sat" aria-pressed="false">Satellite</button></div>' +
+      '<div class="dbm-tools"><div class="dbm-seg" role="group" aria-label="' + T('Map style') + '">' +
+        '<button type="button" data-dbm-mode="ancient" aria-pressed="true">' + T('Ancient') + '</button>' +
+        '<button type="button" data-dbm-mode="modern" aria-pressed="false">' + T('Modern') + '</button>' +
+        '<button type="button" data-dbm-mode="sat" aria-pressed="false">' + T('Satellite') + '</button></div>' +
         '<div class="dbm-seg"><button type="button" data-dbm-3d aria-pressed="false">3D</button>' +
-        '<button type="button" data-dbm-big aria-pressed="false"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 1h4v4M11 1 7 5M5 11H1V7M1 11l4-4"/></svg><span>Enlarge</span></button></div></div>' +
-      '<div class="dbm-keyfloat"><div class="dbm-keyhead"><span>Key</span><button type="button" data-dbm-keytoggle aria-expanded="true">Hide</button></div><div class="dbm-key" data-dbm-key></div></div>' +
-      '<div class="dbm-offline" hidden>The background map couldn’t load. The routes and places are still shown.</div>');
+        '<button type="button" data-dbm-big aria-pressed="false"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 1h4v4M11 1 7 5M5 11H1V7M1 11l4-4"/></svg><span>' + T('Enlarge') + '</span></button></div></div>' +
+      '<div class="dbm-keyfloat"><div class="dbm-keyhead"><span>' + T('Key') + '</span><button type="button" data-dbm-keytoggle aria-expanded="true">' + T('Hide') + '</button></div><div class="dbm-key" data-dbm-key></div></div>' +
+      '<div class="dbm-offline" hidden>' + T('The background map couldn’t load. The routes and places are still shown.') + '</div>');
     var moves = spec.moves || [];
     ctx.shown = new Set(moves.map(function (m) { return m.n; }));
     var keyHTML = '';
     if (moves.length) {
-      keyHTML += '<div class="dbm-keytools"><h4>Movements</h4><span><button type="button" data-dbm-all="1">Show all</button><button type="button" data-dbm-all="0">Hide all</button></span></div>' +
-        '<p class="dbm-hint">Tap a line, the cities or the roads to show or hide them on the map.</p><ol>' +
+      keyHTML += '<div class="dbm-keytools"><h4>' + T('Movements') + '</h4><span><button type="button" data-dbm-all="1">' + T('Show all') + '</button><button type="button" data-dbm-all="0">' + T('Hide all') + '</button></span></div>' +
+        '<p class="dbm-hint">' + T('Tap a line, the cities or the roads to show or hide them on the map.') + '</p><ol>' +
         moves.map(function (m) {
           return '<li><button type="button" class="dbm-krow" data-dbm-move="' + m.n + '" aria-pressed="true">' + swatch(m) +
             '<span class="dbm-badge" style="background:' + sideColor(m.side) + '">' + m.n + '</span><span>' + esc(m.text) + ' <span class="dbm-vv">' + esc(m.vv || '') + '</span></span></button></li>';
@@ -467,27 +521,27 @@
     var groups = spec.groups || [];
     ctx.gshown = new Set(groups.filter(function (g) { return !g.hidden; }).map(function (g) { return g.id; }));
     if (groups.length) {
-      keyHTML += '<div class="dbm-keytools"><h4>' + esc(spec.groupsLabel || 'Areas') + '</h4><span><button type="button" data-dbm-gall="1">Show all</button><button type="button" data-dbm-gall="0">Hide all</button></span></div>' +
-        (moves.length ? '' : '<p class="dbm-hint">Tap a name to show or hide it on the map.</p>') + '<ul class="dbm-groups">' +
+      keyHTML += '<div class="dbm-keytools"><h4>' + esc(spec.groupsLabel || T('Areas')) + '</h4><span><button type="button" data-dbm-gall="1">' + T('Show all') + '</button><button type="button" data-dbm-gall="0">' + T('Hide all') + '</button></span></div>' +
+        (moves.length ? '' : '<p class="dbm-hint">' + T('Tap a name to show or hide it on the map.') + '</p>') + '<ul class="dbm-groups">' +
         groups.map(function (g) {
           var sw = g.area ? '<svg viewBox="0 0 56 20"><rect x="3" y="3" width="50" height="14" rx="2" fill="' + g.color + '" fill-opacity="0.22" stroke="' + g.color + '" stroke-width="1.6" stroke-dasharray="4 2.5"/><circle cx="28" cy="10" r="3.4" fill="' + g.color + '" stroke="var(--dbm-paper)" stroke-width="1.2"/></svg>'
                           : '<svg viewBox="0 0 56 20"><circle cx="28" cy="10" r="4.6" fill="' + g.color + '" stroke="var(--dbm-paper)" stroke-width="1.4"/></svg>';
           return '<li><button type="button" class="dbm-krow dbm-cities" data-dbm-group="' + esc(g.id) + '" aria-pressed="' + (ctx.gshown.has(g.id)) + '">' + sw +
-            '<span>' + esc(g.name) + ' <span class="dbm-vv">' + esc(g.vv || '') + (g.places ? ' · ' + g.places.length + (g.places.length === 1 ? ' place' : ' places') : '') + '</span></span></button></li>';
+            '<span>' + esc(g.name) + ' <span class="dbm-vv">' + esc(g.vv || '') + (g.places ? ' · ' + g.places.length + ' ' + (g.places.length === 1 ? T('place') : T('places')) : '') + '</span></span></button></li>';
         }).join('') + (groups.some(function (g) { return (g.places || []).some(function (p) { return p.k === 'mount'; }); })
-          ? '<li class="dbm-srow"><svg viewBox="0 0 56 20"><path d="M28 4.5 34.5 15.5H21.5Z" fill="var(--dbm-label)" stroke="var(--dbm-paper)" stroke-width="1.2" stroke-linejoin="round"/></svg><span>Mountain or hill</span></li>' : '') + '</ul>';
+          ? '<li class="dbm-srow"><svg viewBox="0 0 56 20"><path d="M28 4.5 34.5 15.5H21.5Z" fill="var(--dbm-label)" stroke="var(--dbm-paper)" stroke-width="1.2" stroke-linejoin="round"/></svg><span>' + T('Mountain or hill') + '</span></li>' : '') + '</ul>';
     }
     var symSeen = {};
     var keyOther = (spec.symbols && spec.symbols.length) || spec.places || (spec.outlines && spec.outlines.length) || spec.world;
-    keyHTML += (spec.symbols && spec.symbols.length ? '<h4>Symbols</h4>' : keyOther ? '<h4>Map</h4>' : '') + '<ul>' + (spec.symbols || []).filter(function (s) {
+    keyHTML += (spec.symbols && spec.symbols.length ? '<h4>' + T('Symbols') + '</h4>' : keyOther ? '<h4>' + T('Map') + '</h4>' : '') + '<ul>' + (spec.symbols || []).filter(function (s) {
       var k = s.type + '|' + s.key;                   // one key row per distinct event (same symbol and wording counted once)
       if (symSeen[k]) return false; symSeen[k] = true; return true;
     }).map(function (s) {
       return '<li class="dbm-srow" data-dbm-sym="' + esc(s.type) + '">' + SYM[s.type](SYM_COLOR[s.type]) + '<span>' + esc(s.key) + ' <span class="dbm-vv">' + esc(s.vv || '') + '</span></span></li>';
     }).join('');
     if (spec.places) {
-      keyHTML += '<li><button type="button" class="dbm-krow dbm-cities" data-dbm-cities aria-pressed="true">' + SYM.city() + '<span>' + esc(spec.placesLabel || 'Places') +
-        ' <span class="dbm-mini">' + SYM.uncertain() + 'uncertain</span><span class="dbm-mini">' + SYM.mount() + 'hill</span></span></button></li>';
+      keyHTML += '<li><button type="button" class="dbm-krow dbm-cities" data-dbm-cities aria-pressed="true">' + SYM.city() + '<span>' + esc(spec.placesLabel || T('Places')) +
+        ' <span class="dbm-mini">' + SYM.uncertain() + T('uncertain') + '</span><span class="dbm-mini">' + SYM.mount() + T('hill') + '</span></span></button></li>';
     }
     // proposed old outlines (e.g. a former shoreline): a dashed line that can be switched off
     (spec.outlines || []).forEach(function (o, i) {
@@ -497,11 +551,11 @@
     });
     if (spec.world) {                                  // wide maps: how sure each dot is
       var dot = function (o) { return '<svg viewBox="0 0 56 20"><circle cx="28" cy="10" r="4.6" fill="var(--dbm-label)" fill-opacity="' + o + '" stroke="var(--dbm-paper)" stroke-width="1.4"/></svg>'; };
-      keyHTML += '<li class="dbm-srow">' + dot(1) + '<span>Likely or possible location</span></li><li class="dbm-srow">' + dot(0.5) + '<span>Uncertain: only a proposal</span></li>';
+      keyHTML += '<li class="dbm-srow">' + dot(1) + '<span>' + T('Likely or possible location') + '</span></li><li class="dbm-srow">' + dot(0.5) + '<span>' + T('Uncertain: only a proposal') + '</span></li>';
     }
     keyHTML += '</ul>';
     root.querySelectorAll('[data-dbm-key]').forEach(function (k) { k.innerHTML = keyHTML; });
-    var ALT_BTN = '<p><button type="button" class="dbm-link" data-dbm-alt>Show the other proposed sites on the map</button></p>';
+    var ALT_BTN = '<p><button type="button" class="dbm-link" data-dbm-alt>' + T('Show the other proposed sites on the map') + '</button></p>';
     var flagged = (spec.notes || []).some(function (n) { return n.alternates; });
     var notes = (spec.notes || []).map(function (n) {
       return '<h3>' + esc(n.h) + '</h3>' + n.p.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
@@ -510,9 +564,9 @@
     // a map with other proposed sites always offers the button, even without a note for it
     if (spec.alternates && !flagged) {
       var names = spec.alternates.sites.map(function (a) { return esc(a.name); }).join(', ');
-      notes += '<h3>Where was ' + esc(displayName(spec.alternates.for, hn)) + '?</h3><p>Other proposed sites: ' + names + '.</p>' + ALT_BTN;
+      notes += '<h3>' + T('Where was') + ' ' + esc(displayName(spec.alternates.for, hn)) + '?</h3><p>' + T('Other proposed sites') + ': ' + names + '.</p>' + ALT_BTN;
     }
-    root.querySelector('.dbm-notes').innerHTML = notes + '<p class="dbm-src src-fold">' + (spec.sources ? '<b>Sources.</b> ' + spec.sources : SOURCES_NOTE) + '</p>' +
+    root.querySelector('.dbm-notes').innerHTML = notes + '<p class="dbm-src src-fold">' + (spec.sources ? '<b>' + T('Sources.') + '</b> ' + spec.sources : SVD ? SOURCES_NOTE_SV : SOURCES_NOTE) + '</p>' +
       '<button type="button" class="src-more" aria-expanded="false">more</button>';
     foldCheck(root.querySelector('.dbm-src'));
   }
@@ -539,7 +593,7 @@
       else if (t.closest('[data-dbm-keytoggle]')) {
         var kf = ctx.root.querySelector('.dbm-keyfloat'), closed = kf.classList.toggle('closed');
         var kb = ctx.root.querySelector('[data-dbm-keytoggle]');
-        kb.textContent = closed ? 'Show' : 'Hide'; kb.setAttribute('aria-expanded', String(!closed));
+        kb.textContent = closed ? T('Show') : T('Hide'); kb.setAttribute('aria-expanded', String(!closed));
         if (window.innerWidth >= 760) fitDefault(ctx, reduceMotion ? 0 : 600);
       }
       else if ((b = t.closest('[data-dbm-alt]'))) toggleAlt(ctx, b);
@@ -555,8 +609,10 @@
   function bootMap(ctx) {
     var msg = ctx.frame.querySelector('.dbm-msg');
     Promise.all([loadEngine(), getJSON('data/maps/' + ctx.id + '.json'), getJSON('data/maps/base/water.json'), hebrewNames(),
-                 getJSON('data/maps/base/ancient.json').catch(function () { return null; })])
+                 getJSON('data/maps/base/ancient.json').catch(function () { return null; }), svMapData()])
       .then(function (res) {
+        SVD = res[5];
+        if (SVD) res[1] = localizeSpec(res[1]);
         if (!res[1].world) return res;
         // A wide map (e.g. the Table of Nations): seas, lakes and great rivers of the whole region
         // a map may name a more detailed sea of its own (e.g. "sea-med": the 1:10m Mediterranean coast for Acts)
@@ -573,6 +629,10 @@
         if (state.ctx !== ctx) return;                       // closed while loading
         var spec = res[1], water = res[2], hn = res[3];
         water.ancient = spec.world ? null : res[4];
+        if (SVD) {
+          water.names = svFeatures(water.names, ['n', 's']); water.rivers = svFeatures(water.rivers, ['n', 'name', 'label']);
+          if (water.ancient) water.ancient = { regions: svFeatures(water.ancient.regions, ['n']), streams: svFeatures(water.ancient.streams, ['n', 'name', 'label']), roads: svFeatures(water.ancient.roads, ['n', 'name', 'label']) };
+        }
         if (!spec.world && water.nile) water.rivers = water.nile;     // regional maps: the Nile and its Delta branches
         fillAtlas(ctx, spec, hn);
         var placesP = spec.places ? getJSON('data/maps/places/' + spec.places + '.json').catch(function () { return null; }) : Promise.resolve(null);
@@ -583,12 +643,12 @@
         });
       })
       .catch(function (err) {
-        if (msg) msg.textContent = 'The map could not load. (' + err.message + ')';
+        if (msg) msg.textContent = T('The map could not load.') + ' (' + err.message + ')';
       });
   }
 
   function makeMap(ctx, ml, spec, water, places, hn) {
-    if (places && settings().hebrewNames) {
+    if (places && (settings().hebrewNames || SVD)) {
       places = { type: 'FeatureCollection', features: places.features.map(function (f) {
         var p = Object.assign({}, f.properties); p.d = displayName(p.n, hn); return { type: 'Feature', geometry: f.geometry, properties: p };
       }) };
@@ -832,13 +892,13 @@
   }
   function placeFill() { return ['case', ['==', ['get', 'k'], 'mount'], css('--accent-soft'), ['==', ['get', 'c'], 0], 'rgba(0,0,0,0)', css('--dbm-city')]; }
   function placePopup(p, spec, gname) {
-    var conf = ['Location uncertain', 'Possible location', 'Likely location'][p.c] || '';
+    var conf = T(['Location uncertain', 'Possible location', 'Likely location'][p.c] || '');
     var bookName = spec.placesName || (spec.places === 'JOS' || /^josh-/.test(spec.id) ? 'Joshua' : spec.places);
     function ref(f) { return /[A-Za-z]/.test(f) ? esc(f) : esc(bookName) + ' ' + esc(f); }   // "John 2:1" is given whole
-    return '<div class="dbm-pp"><h4>' + esc(p.d || p.n) + '</h4><p class="site">' + (p.m ? (spec.siteLabel || 'Modern site') + ': ' + esc(p.m) + ' · ' : '') + conf + '</p>' +
-      (gname && !p.gf ? '<p>' + esc(gname) + (p.f ? ', ' + ref(p.f) : '') + '.</p>' : p.f ? '<p>First named in ' + esc(bookName) + ' at ' + esc(p.f) + '.</p>' : '') +
+    return '<div class="dbm-pp"><h4>' + esc(p.d || p.n) + '</h4><p class="site">' + (p.m ? (spec.siteLabel || T('Modern site')) + ': ' + esc(p.m) + ' · ' : '') + conf + '</p>' +
+      (gname && !p.gf ? '<p>' + esc(gname) + (p.f ? ', ' + ref(p.f) : '') + '.</p>' : p.f ? '<p>' + T('First named in') + ' ' + esc(bookName) + ' ' + T('at') + ' ' + esc(p.f) + '.</p>' : '') +
       (p.note ? '<p>' + esc(p.note) + '</p>' : '') +
-      (p.u ? '<a href="https://www.openbible.info/geo/ancient/' + esc(p.u) + '" target="_blank" rel="noopener">OpenBible.info entry ↗</a>' : '') + '</div>';
+      (p.u ? '<a href="https://www.openbible.info/geo/ancient/' + esc(p.u) + '" target="_blank" rel="noopener">' + T('OpenBible.info entry ↗') + '</a>' : '') + '</div>';
   }
 
   /* Groups: places in an allotment, a clan's towns, a list of kings. Each group may carry an
@@ -1300,11 +1360,11 @@
     ctx.root.classList.toggle('dbm-big', on);
     document.body.classList.toggle('dbm-locked', on);
     var b = ctx.root.querySelector('[data-dbm-big]');
-    if (b) { b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = on ? 'Close' : 'Enlarge'; }
+    if (b) { b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = on ? T('Close') : T('Enlarge'); }
     var kf = ctx.root.querySelector('.dbm-keyfloat');
     if (on && kf && window.innerWidth < 760) {
       kf.classList.add('closed');
-      var kb = ctx.root.querySelector('[data-dbm-keytoggle]'); kb.textContent = 'Show'; kb.setAttribute('aria-expanded', 'false');
+      var kb = ctx.root.querySelector('[data-dbm-keytoggle]'); kb.textContent = T('Show'); kb.setAttribute('aria-expanded', 'false');
     }
     if (ctx.map) requestAnimationFrame(function () { ctx.map.resize(); if (in3d(ctx)) view3d(ctx, 0); else fitDefault(ctx, 0); });
   }
@@ -1319,7 +1379,7 @@
       ctx.map.fitBounds(alt.bounds, { padding: 40, duration: reduceMotion ? 0 : 1200 });
       if (state.mode === 'inline') ctx.frame.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     } else { (ctx.altMarks || []).forEach(function (m) { m.remove(); }); ctx.altMarks = []; }
-    ctx.root.querySelectorAll('[data-dbm-alt]').forEach(function (x) { x.textContent = ctx.altOn ? 'Hide the other proposed sites' : 'Show the other proposed sites on the map'; });
+    ctx.root.querySelectorAll('[data-dbm-alt]').forEach(function (x) { x.textContent = ctx.altOn ? T('Hide the other proposed sites') : T('Show the other proposed sites on the map'); });
   }
 
   var popup = null;
@@ -1331,9 +1391,9 @@
     var p = (ctx.spec.named || []).filter(function (x) { return x.name === name; })[0];
     if (p) {
       var altBtn = ctx.spec.alternates && ctx.spec.alternates.for === p.name
-        ? '<p><button type="button" class="dbm-link" data-dbm-alt>' + (ctx.altOn ? 'Hide the other proposed sites' : 'Show the other proposed sites') + '</button></p>' : '';
-      showPopup(ctx, p.ll, '<div class="dbm-pp"><h4>' + esc(displayName(p.name, ctx.hn)) + '</h4><p class="site">Modern site: ' + esc(p.site) + '</p><p>' + esc(p.note) + '</p>' + altBtn +
-        (p.ob ? '<a href="https://www.openbible.info/geo/ancient/' + esc(p.ob) + '" target="_blank" rel="noopener">OpenBible.info entry ↗</a>' : '') + '</div>');
+        ? '<p><button type="button" class="dbm-link" data-dbm-alt>' + (ctx.altOn ? T('Hide the other proposed sites') : T('Show the other proposed sites')) + '</button></p>' : '';
+      showPopup(ctx, p.ll, '<div class="dbm-pp"><h4>' + esc(displayName(p.name, ctx.hn)) + '</h4><p class="site">' + T('Modern site') + ': ' + esc(p.site) + '</p><p>' + esc(p.note) + '</p>' + altBtn +
+        (p.ob ? '<a href="https://www.openbible.info/geo/ancient/' + esc(p.ob) + '" target="_blank" rel="noopener">' + T('OpenBible.info entry ↗') + '</a>' : '') + '</div>');
       return p.ll;
     }
     // a town in one of the map's groups (a tribe's allotment, a city of refuge…): show it with its group, turning the group on if needed
@@ -1351,7 +1411,7 @@
     }
     var r = (ctx.spec.regions || []).filter(function (x) { return x.n === name; })[0];
     if (r) {
-      showPopup(ctx, r.ll, '<div class="dbm-pp"><h4>' + esc(displayName(r.n, ctx.hn)) + '</h4><p class="site">Region</p><p>' + esc(r.note || '') + '</p></div>');
+      showPopup(ctx, r.ll, '<div class="dbm-pp"><h4>' + esc(displayName(r.n, ctx.hn)) + '</h4><p class="site">' + T('Region') + '</p><p>' + esc(r.note || '') + '</p></div>');
       return r.ll;
     }
     var f = ctx.places && ctx.places.features.filter(function (x) { return x.properties.n === name; })[0];

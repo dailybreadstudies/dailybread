@@ -511,3 +511,8 @@ domain investor when it expired in Oct 2026 and is listed on GoDaddy.)
   the edges or a portrait on a coloured ground), then add an entry to the index in Bible order with the fields from `<id>.json`.
 - `blot.py` / `back.py` are the first version of the same steps (Esther 5:5 only).
 
+
+### Swedish maps (Dec 2026)
+- All map texts are translated in `data/maps/i18n/sv.json` = {names: English place name → Swedish, text: English string → Swedish}. The map JSON files themselves stay English; `assets/maps.js` (`svMapData`, `localizeSpec`, `svFeatures`, `T()`) swaps in the Swedish at load when the interface is Swedish.
+- When an English map string changes or a new map is added, the Swedish lookup misses and that string shows in English until it is added to `text` in sv.json. Place names come from `names`; Hebrew-names mode still wins.
+- Swedish spelling: Jeshua, Messias, Toran, HERREN; Folkbibeln-style place names (Efesus, Milet, Kios, Sikem, Betel…). Verse ranges show as "v." not "vv.".
