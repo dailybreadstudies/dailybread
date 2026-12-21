@@ -662,7 +662,7 @@
       var q = function (sel, html) { var e = tp.querySelector(sel); if (e) e.innerHTML = html; };
       q('.tp-h', 'Veckans <em>Toratexter</em>');
       q('.tp-lead', 'Här är en översikt över varje veckas Toratext, som kallas <em>parasha</em> och läses i varje synagoga i hela världen varje sabbat (se <a href="./?r=ACT.15.21">Apg. 15:21</a>). Den läses tillsammans med den tillhörande texten från Profeterna, som kallas <em>haftara</em> (se <a href="./?r=LUK.4.16">Luk. 4:16</a>). Här finns också förslag på texter från apostlarna. Dessa vanliga läsningar kan ändras vid särskilda sabbater och högtider.');
-      q('.tp-head .tp-note', '<i aria-hidden="true"></i>Texter som är förbundna med en prickad linje kan läsas tillsammans som en dubbel text, beroende på om det är skottår eller inte.');
+      q('.tp-head .tp-note', '<i aria-hidden="true"></i>Texter som är kopplade med en prickad linje kan läsas tillsammans som en dubbel text, beroende på om det är skottår eller inte.');
       var brk = tp.querySelectorAll('.tp-brk');
       if (brk[0]) brk[0].innerHTML = 'Versnumreringen skiljer sig på några ställen mellan engelska och hebreiska utgåvor av Bibeln. Tabellen följer versnumren i de flesta engelska översättningar, med motsvarande hebreiska verser inom hakparentes&nbsp;[&nbsp;].';
       if (brk[1]) brk[1].innerHTML = 'De traditionella synagogläsningarna följer den askenasiska traditionen. De messianska läsningarna från apostlarna är förslag och följer ingen etablerad tradition.';
