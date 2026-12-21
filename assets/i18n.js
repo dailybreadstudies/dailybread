@@ -656,7 +656,7 @@
         'Numbers': '4 Mos.', 'Phil.': 'Fil.', 'Rev.': 'Upp.', 'Ro.': 'Rom.', 'Zec.': 'Sak.', '1 Cor.': '1 Kor.', '1 Jn.': '1 Joh.', '1 Ki.': '1 Kung.', '1 Pet.': '1 Petr.',
         '1 Sam.': '1 Sam.', '1 Thess.': '1 Tess.', '1 Tim.': '1 Tim.', '2 Cor.': '2 Kor.', '2 Ki.': '2 Kung.', '2 Pet.': '2 Petr.', '2 Sam.': '2 Sam.' };
       var bkRe = new RegExp('^(' + Object.keys(BK).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.()]/g, '\\$&'); }).join('|') + ')(?= ?[\\d\\[])');
-      var BOOKS_SV = { 'Genesis': '1 Moseboken', 'Exodus': '2 Moseboken', 'Leviticus': '3 Moseboken', 'Numbers': '4 Moseboken', 'Deuteronomy': '5 Moseboken' };
+      var BOOKS_SV = { 'Genesis': '1 Mosebok', 'Exodus': '2 Mosebok', 'Leviticus': '3 Mosebok', 'Numbers': '4 Mosebok', 'Deuteronomy': '5 Mosebok' };
       var tp = document.querySelector('main');
       if (!tp) return;
       var q = function (sel, html) { var e = tp.querySelector(sel); if (e) e.innerHTML = html; };
