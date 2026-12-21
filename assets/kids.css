@@ -133,3 +133,6 @@ html.kids[data-theme="dark"] .bs-bk.ten .bs-band { stroke: #102221; }
 .kids .wc-gloss { font-family: var(--kid-font); font-weight: 700; color: var(--kid-teal); }
 .kids .wc-reveal { font-size: 1rem; letter-spacing: 0.02em; }
 .kids .wc-verse mark { background: var(--kid-gold); color: #1f1f1f; box-shadow: none; }
+
+/* kids/torah-portions.html: the table alone (no commentary bands), so a little room before the footer */
+html.kids body.tp main { padding-bottom: 3rem; }

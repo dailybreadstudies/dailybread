@@ -24,10 +24,11 @@ GitHub Pages publishes in a minute or two. Always `git pull` first — other ses
   (arielmedia.shop/products/torah-2vol-set-te, assets/img/messiah-in-the-torah.webp + .png fallback, transparent, 760px wide, live "This week: <portion> … Volume I/II");
   Daily Bread Torah Class over the photo assets/img/torah-class-wide.jpg (larsenarson.com/torah; one lesson per portion;
   **$29/month and the 2-week trial are written in the page — update if they change**). Planned next: Introduction to the Bible.
+- `kids/torah-portions.html` (Dec 2026): the Kids copy, made by `tools/make_kids_pages.py` (`python3 tools/make_kids_pages.py torah-portions.html` makes just that page) — Kids look, the table alone: no commentary column, no week's commentary, no book band; the week is marked from data/kids/days. The portion's name on Kids Today (and over the Torah reading) opens it, in every language.
 - After the Torah reading on Today (Classic only), one quiet line: "Go deeper into <portion> with … Messiah in the Torah … Torah Class".
 - `torah-portions.html?d=DATE` — **Torah Portions** (Dec 2026): the journal's table of all 54 portions (meaning, Torah, standard Haftarah, suggested
   Apostles; dotted bracket = may be read together), written straight in the page from the 5787 journal pp. 11–14; every passage opens in the Bible reader as only that selection, on one page with its range as the title (the whole Torah portion too: `./?r=GEN.44.18-47.27`, `GEN.12-17`; `./?r=ISA.42.5-43.10`, parts joined by `_`: `ISA.27.6-28.13_29.22-23`; `parseSelection`/`renderSelection` in reader.js; English numbering). Not in the menu: opened from the
-  portion's name on Today (dotted underline, Classic only). assets/portions.js marks that day's row (both rows of a double portion, none in a
+  portion's name on Today (dotted underline; Kids has its own copy, below). assets/portions.js marks that day's row (both rows of a double portion, none in a
   feast week), shows that week's commentary teaser at the foot when data/commentary.json has one, and puts a book icon in the last column
   for every portion in commentary.json (→ `read.html?p=vayigash`, the article by portion name, without a date). Then an ad for the two-volume set.
 - `maps-test.html` — copy of index for trying map changes (keep its settings panel and blessings in step with index).

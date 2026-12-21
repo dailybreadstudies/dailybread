@@ -1882,11 +1882,9 @@
       (isSat ? 'Shabbat' : dObj.toLocaleDateString('en-GB', { weekday: 'long' })) + '</span>' +
       '<span id="day-events">' + dayEventsHtml(planEvents(day)) + '</span></p>';
     if (day.parsha) {
-      // the portion's name opens the table of all the portions with its row marked (Classic only)
-      var pTag = KIDS ? 'span' : 'a';
-      header += '<p class="page-parsha">Torah Portion: <' + pTag + ' class="parsha-name"' +
-        (KIDS ? '' : ' href="torah-portions.html?d=' + day.date + '"') + '><em>' + day.parsha.name + '</em>' +
-        (day.parsha.meaning ? ' (' + day.parsha.meaning + ')' : '') + '</' + pTag + '></p>';
+      // the portion's name opens the table of all the portions with its row marked (Kids: kids/torah-portions.html, without the commentary)
+      header += '<p class="page-parsha">Torah Portion: <a class="parsha-name" href="torah-portions.html?d=' + day.date + '"><em>' + day.parsha.name + '</em>' +
+        (day.parsha.meaning ? ' (' + day.parsha.meaning + ')' : '') + '</a></p>';
     }
     // The day's readings: section, reference and a check once marked complete
     header += '<ol class="day-plan" aria-label="Today’s readings">' +
@@ -1943,8 +1941,8 @@
       var sub = p.title || passage.titles.join(' &middot; ');
       if (p.reading && READING_ORDINALS[p.reading]) {      // "… · Fourth reading from the Torah Portion" (the section titles first)
         // … and the portion by name: "Seventh reading from the Torah Portion Vayeshev (He Settled)"
-        var pn = day.parsha && day.parsha.name ? ' <' + (KIDS ? 'span' : 'a href="torah-portions.html?d=' + day.date + '"') + ' class="sr-parsha" data-name="' + escapeAttr(day.parsha.name) + '">' + day.parsha.name +
-          (day.parsha.meaning ? ' (<span class="sr-mean">' + day.parsha.meaning + '</span>)' : '') + (KIDS ? '</span>' : '</a>') : '';
+        var pn = day.parsha && day.parsha.name ? ' <a href="torah-portions.html?d=' + day.date + '" class="sr-parsha" data-name="' + escapeAttr(day.parsha.name) + '">' + day.parsha.name +
+          (day.parsha.meaning ? ' (<span class="sr-mean">' + day.parsha.meaning + '</span>)' : '') + '</a>' : '';
         sub = (sub ? sub + ' &middot; ' : '') + '<span class="sub-reading"><span class="sr-what">' + READING_ORDINALS[p.reading] + ' reading from the Torah Portion</span>' + pn + '</span>';
       }
       if (sub) html += '<p class="chapter-sub">' + sub + '</p>';

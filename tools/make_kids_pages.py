@@ -3,12 +3,13 @@
 
     python3 tools/make_kids_pages.py
 
-kids/index.html, kids/progress.html and kids/deeper.html are copies of index.html, progress.html and deeper.html with the Kids logo, menu,
+kids/index.html, kids/progress.html, kids/deeper.html and kids/torah-portions.html are copies of index.html, progress.html and deeper.html with the Kids logo, menu,
 fonts (assets/kids.css) and storage keys, so any change to the Classic reader carries over. Run it again after
 editing index.html, progress.html or deeper.html. kids/about.html is written by hand.
 """
 import os
 import re
+import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 KIDS = os.path.join(ROOT, 'kids')
@@ -82,11 +83,32 @@ def kidsify(html, page):
     return '<!-- Made by tools/make_kids_pages.py from the Classic page; edit that page and run the script again. -->\n' + html
 
 
+def kids_portions(html):
+    """kids/torah-portions.html: the table alone, in the Kids look; no commentary column, week's commentary or book band."""
+    html = re.sub(r'<title>[^<]*</title>', '<title>Torah Portions · Daily Bread for Kids</title>', html, count=1)
+    html = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Every weekly Torah portion with '
+                  'its meaning, its Haftarah from the Prophets and suggested readings from the Apostles.">', html, count=1)
+    html = re.sub(r'<th scope="col" class="tp-c">[^<]*</th>', '', html)
+    html = html.replace('<td class="tp-c"></td>', '')
+    html = re.sub(r'\s*<!-- The week.s commentary.*?</section>\n', '\n', html, count=1, flags=re.S)
+    html = re.sub(r'\s*<!-- The commentary itself, in print -->.*?</section>\n', '\n', html, count=1, flags=re.S)
+    html = html.replace('<footer class="tp-foot">Daily Bread Online ·', '<footer class="tp-foot">Daily Bread for Kids ·', 1)
+    if 'tp-cm' in html.split('</style>', 1)[1] or 'tp-ad' in html.split('</style>', 1)[1] or 'tp-c"' in html:
+        raise SystemExit('make_kids_pages: commentary left on kids/torah-portions.html')
+    return html
+
+
 def main():
     os.makedirs(KIDS, exist_ok=True)
-    for src, dst, page in (('index.html', 'index.html', 'today'), ('progress.html', 'progress.html', 'progress'), ('deeper.html', 'deeper.html', 'deeper')):
+    only = sys.argv[1:]   # e.g. torah-portions.html to make just that page
+    for src, dst, page in (('index.html', 'index.html', 'today'), ('progress.html', 'progress.html', 'progress'), ('deeper.html', 'deeper.html', 'deeper'),
+                           ('torah-portions.html', 'torah-portions.html', 'portions')):
+        if only and dst not in only:
+            continue
         html = open(os.path.join(ROOT, src), encoding='utf-8').read()
         out = kidsify(html, page)
+        if dst == 'torah-portions.html':
+            out = kids_portions(out)
         if out.startswith('<!--'):
             first, rest = out.split('\n', 1)
             out = rest.replace('<!doctype html>', '<!doctype html>\n' + first, 1)

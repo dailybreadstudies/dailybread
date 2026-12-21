@@ -25,7 +25,8 @@
   // The last column: an icon for every portion that has an article (new entries in data/commentary.json appear by themselves)
   var BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M6.5 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.5H7.5A2 2 0 0 1 5.5 18.5V4.5a1 1 0 0 1 1-1z"/><path d="M5.5 18.5a2 2 0 0 1 2-2H18"/><path d="M9 7.5h5.5M9 10.5h5.5"/></svg>';
-  var commentary = getJSON('data/commentary.json');
+  var KIDS = document.body.getAttribute('data-edition') === 'kids';   // kids/torah-portions.html: the table alone, no commentary
+  var commentary = KIDS ? Promise.resolve({}) : getJSON('data/commentary.json');
   commentary.then(function (all) {
     Object.keys(all.portions || {}).forEach(function (n) {
       rowsOf(n).forEach(function (tr) {
@@ -35,7 +36,7 @@
     });
   }).catch(function () { /* no icons */ });
 
-  getJSON('data/days/' + date + '.json').then(function (day) {
+  getJSON((KIDS ? 'data/kids/days/' : 'data/days/') + date + '.json').then(function (day) {
     var name = day.parsha && day.parsha.name;
     if (!name) return;
     var rows = rowsOf(name);
@@ -46,7 +47,7 @@
 
     return commentary.then(function (all) {
       var c = (all.portions || {})[name];
-      if (!c) return;
+      if (!c || !$('tp-cm')) return;
       var href = 'read.html?d=' + date + '&a=weekly';
       var tw = esc(c.title).split(' '), k = c.em ? c.em.split(' ').length : tw.length > 3 ? 2 : 1;   // the last words in italics, as in deeper.js
       // A taste of the text: the first sentences of the commentary itself, up to about 30 words

@@ -115,7 +115,7 @@
     // Reading settings, Hebrew (Dec 2026)
     'Hebrew Font': 'Hebreiskt typsnitt', 'Verse Markers': 'Versmarkeringar',
     // footers
-    'Contact': 'Kontakt', 'Guide': 'Guide', 'Published by': 'Utgiven av', '· Published by': '· Utgiven av',  'Daily Bread Online · Published by': 'Dagligt bröd online · Utgiven av',
+    'Contact': 'Kontakt', 'Guide': 'Guide', 'Published by': 'Utgiven av', '· Published by': '· Utgiven av',  'Daily Bread Online · Published by': 'Dagligt bröd online · Utgiven av', 'Daily Bread for Kids · Published by': 'Dagligt bröd Junior · Utgiven av',
     // Give
     'Help keep': 'Hjälp oss hålla', 'free for everyone.': 'gratis för alla.',
     'Daily Bread Online has no subscriptions, no advertising and no tracking. It is made possible by readers who give, so that anyone, anywhere, can read through the whole Bible this year.':
@@ -646,7 +646,7 @@
       return;
     }
     if (page === 'torah-portions.html') {   // the table of Torah portions (Dec 2026): translated in place; Lars Enarson's English commentary and the English book are left out (reader.css)
-      document.title = 'Veckans Toratexter · Dagligt bröd online';
+      document.title = 'Veckans Toratexter · ' + (/\/kids\//.test(location.pathname) ? 'Dagligt bröd Junior' : 'Dagligt bröd online');
       var PM = {};
       Object.keys(SV_PARASHA).forEach(function (k) { PM[k.toLowerCase()] = SV_PARASHA[k]; });
       ['He Went:Han gick', 'Standing:Ni står', 'Statute:Stadgan', 'Balak:Balak', 'Tribes:Stammar', 'Journeys:Resor'].forEach(function (x) { x = x.split(':'); PM[x[0].toLowerCase()] = x[1]; });
@@ -668,7 +668,7 @@
       if (brk[1]) brk[1].innerHTML = 'De traditionella synagogläsningarna följer den askenasiska traditionen. De messianska läsningarna från apostlarna är förslag och följer ingen etablerad tradition.';
       tp.querySelectorAll('.tp-en').forEach(function (e) { var k = e.textContent.trim(); if (BOOKS_SV[k]) e.textContent = BOOKS_SV[k]; });
       tp.querySelectorAll('.tp-table thead').forEach(function (th) {
-        th.innerHTML = '<tr><th scope="col">Namn</th><th scope="col">Betydelse</th><th scope="col">Torah</th><th scope="col">Haftara</th><th scope="col">Apostlarna</th><th scope="col" class="tp-c">Kommentar</th></tr>';
+        th.innerHTML = '<tr><th scope="col">Namn</th><th scope="col">Betydelse</th><th scope="col">Torah</th><th scope="col">Haftara</th><th scope="col">Apostlarna</th>' + (th.querySelector('.tp-c') ? '<th scope="col" class="tp-c">Kommentar</th>' : '') + '</tr>';
       });
       tp.querySelectorAll('td.tp-m').forEach(function (td) {
         td.innerHTML = td.innerHTML.split(/(<[^>]+>)/).map(function (part) {
