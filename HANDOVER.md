@@ -470,7 +470,7 @@ The illustrations beside the verses (illus.js) show in all three themes, like ma
 Main colour: pastel periwinkle (`--p-main`, with indigo text on it) for buttons and chosen options; John found the first version's deep apricot
 too harsh, so do not bring burnt orange back. `--accent` is a soft indigo for links and small text, the labels a little darker than his list (at least 4.5:1);
 `--p-apricot` is his apricot for underlines, checks and play. "Mark … Complete" turns soft peach when done.
-Progress section colours (`--bb0–3`) and the maps (`--dbm-*`) are left alone; Bible text is neutral. The dark block is written twice (Dark, and Auto
+Progress has its own pastel set (21 Dec 2026, John: the theme should reach the circle, bars and shelves too): `--bb0–3` Torah rose, Prophets periwinkle, Writings honey stone, Apostles sky (warm/cool in turn, red on Torah, checked for colour blindness; Sepia deeper, Dark lighter), unread parts at 30% (`--bb-pale`), shelf spines outlined in a deeper shade of their own colour with dark titles when full. The maps (`--dbm-*`) are left alone; Bible text is neutral. The dark block is written twice (Dark, and Auto
 on a dark device): change both. Not on Kids (make_kids_pages.py drops it). A new Classic page needs the pastel.css link and the pastel.js script.
 To open it to everyone, see the note at the top of pastel.js. 
 **Pastel pictures (19 Dec 2026):** six of John's painted pictures replace the line drawings in Pastel: blessings (lamp), torah (scroll), prophets (shofar),

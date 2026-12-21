@@ -3,7 +3,8 @@
    the device, through the same data-theme as reader.css. Tokens as in reader.css, plus:
    --p-nav top bar · --p-apricot the lighter apricot (underlines, checks, play) · --p-logo DAILY BREAD · --p-mount a map mark kept as it was.
    Main colour: periwinkle. --p-main/--p-hover the pastel fills, --p-on the dark text on them; --accent a soft indigo for links and small text, --muted/--accent-soft/--accent-faint the labels: all at least 4.5:1.
-   Not touched: the Progress section colours (--bb0–3) and the maps (--dbm-*). The repeated :root only outweighs reader.css. */
+   Progress (21 Dec 2026, John): the section colours --bb0–3 have their own pastel set (block below the dark ones), as do the shelf spines. Not touched: the maps (--dbm-*).
+   The repeated :root only outweighs reader.css. */
 :root:root:root[data-palette="pastel"] {
   --paper: #fdfcfa;
   --ink: #1e222e;
@@ -169,6 +170,30 @@
     --p-blot2: #242229;
   }
 }
+
+/* Progress in pastel (21 Dec 2026): the circle, the section and book bars, the shelves and Your study's shelves. Still warm/cool in turn, red on Torah
+   as in the classic set: Torah rose, Prophets periwinkle, Writings honey stone, Apostles sky. Neighbours checked apart for red-green and blue-yellow
+   colour blindness (each colour also has its name beside it). Sepia a shade deeper, Dark lighter. */
+:root:root:root[data-palette="pastel"] { --bb0: #d77a72; --bb1: #7787d0; --bb2: #d3a262; --bb3: #6fb0d6; --bb-pale: 30%; }
+:root:root:root[data-palette="pastel"][data-theme="sepia"] { --bb0: #c86c62; --bb1: #6876bd; --bb2: #bf8f4f; --bb3: #5c9cc4; }
+:root:root:root[data-palette="pastel"][data-theme="dark"] { --bb0: #eda29a; --bb1: #a5b0e8; --bb2: #e7c18c; --bb3: #a3d3ef; --bb-pale: 26%; }
+@media (prefers-color-scheme: dark) {
+  :root:root:root[data-palette="pastel"]:not([data-theme="light"]):not([data-theme="sepia"]) { --bb0: #eda29a; --bb1: #a5b0e8; --bb2: #e7c18c; --bb3: #a3d3ef; --bb-pale: 26%; }
+}
+/* the unread part a little stronger than classic's 20%, or the pastels vanish into the paper */
+:root:root:root[data-palette="pastel"] :is(.bb-track) { stroke: color-mix(in srgb, var(--bb) var(--bb-pale), var(--paper)); }
+:root:root:root[data-palette="pastel"] :is(.bb-bar, .bb-bbar) { background: color-mix(in srgb, var(--bb) var(--bb-pale), var(--paper)); }
+/* the books on the shelf: soft outlines in a deeper shade of their own colour instead of black, a gentle wash as they fill, dark titles on a full spine */
+:root:root:root[data-palette="pastel"] .bs-bk { --c-deep: color-mix(in srgb, var(--c) 58%, var(--ink)); }
+:root:root:root[data-palette="pastel"] .bs-bk .bs-body { fill: color-mix(in srgb, var(--c) 7%, var(--paper)); stroke: var(--c-deep); stroke-width: 1; }
+:root:root:root[data-palette="pastel"] .bs-bk .bs-fill { opacity: 0.5; }
+:root:root:root[data-palette="pastel"] .bs-bk .bs-band { stroke: var(--c-deep); opacity: 0.45; }
+:root:root:root[data-palette="pastel"] .bs-bk text { fill: var(--c-deep); }
+:root:root:root[data-palette="pastel"] .bs-bk.done .bs-fill { opacity: 1; }
+:root:root:root[data-palette="pastel"] .bs-bk.done text { fill: color-mix(in srgb, var(--c) 30%, #1e222e); }
+:root:root:root[data-palette="pastel"] .bs-bk.done .bs-band { stroke: color-mix(in srgb, var(--c) 30%, #1e222e); opacity: 0.4; }
+:root:root:root[data-palette="pastel"] .bs-bk:is(:hover, :focus-visible) .bs-body { stroke-width: 1.6; }
+:root:root:root[data-palette="pastel"] .bs-board { fill: color-mix(in srgb, var(--p-apricot) 38%, var(--line-strong)); }
 
 :root:root:root[data-palette="pastel"] .topbar { background: var(--p-nav); }
 :root:root:root[data-palette="pastel"] .tb-logo { color: var(--p-logo); }
