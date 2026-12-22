@@ -1,5 +1,5 @@
 {
-"_about": "Swedish for the family trees (Dec 2026): \"names\" English name -> Folkbibeln spelling (display only; the links in the Bible text still use the English); \"text\" English tree text -> Swedish. assets/trees.js uses it with the Swedish interface.",
+"_about": "Swedish for the family trees (Dec 2026): \"names\" English name -> Folkbibeln spelling (display only; the links in the Bible text still use the English); \"text\" English tree text -> Swedish. assets/trees.js uses it with the Swedish interface. With a Swedish Bible text, the names in the text are linked by their Swedish spellings: the Folkbibeln form in \"names\" and, per tree and person, the other spellings of the Svenska 1917 in \"textForms\" (made by tools/trees_sv1917_forms.py).",
 "names": {
 "Seth": "Set",
 "Enosh": "Enos",
@@ -1459,5 +1459,27 @@
 "commander of the army": "befälhavare för hären",
 "1 Samuel calls him \"son of Saul's uncle Ner.\" Killed by Joab at Hebron (2 Samuel 3:27).": "1 Samuelsboken kallar honom ”son till Sauls farbror Ner”. Dödad av Joab i Hebron (2 Sam. 3:27).",
 "Zechariah in 9:37": "Sakarja i 9:37"
+},
+"textForms": {
+"1ch-1-adam-israel": {"riphath": ["Difat"], "tarshish": ["Tarsisa"], "cush": ["Kus"], "abraham": ["Abram"], "zepho": ["Sefi"], "gatam": ["Gaetam"], "jalam": ["Jaelam"], "alvan": ["Aljan"], "shepho": ["Sefi"], "hemdan": ["Hamran"], "akan": ["Jaakan"]},
+"1ch-2-judah": {"bathshua": ["Sua"], "ishi": ["Jisei"], "ahlai": ["Alai"], "sismai": ["Sisamai"], "nahshon": ["Naheson"], "abishai": ["Absai"], "caleb": ["Kelubai"], "jahdai": ["Jadai"]},
+"1ch-3-david": {"bathsheba": ["Bat-Sua"], "igal": ["Jigeal"], "hodaviah": ["Hodauja"]},
+"1ch-4-judah-simeon": {"etam": ["Abi-Etam"], "hazzelelponi": ["Hasselelponi"], "helah": ["Helea"], "temeni": ["Timeni"], "jabez": ["Jaebes"], "ishi": ["Jisei"], "shiphi": ["Sifei"], "ishi-s": ["Jisei"]},
+"1ch-5-transjordan": {"jahdo": ["Jado"], "sheba": ["Seba"], "jacan": ["Jaekan"], "ishi": ["Jisei"], "hodaviah": ["Hodauja"], "jahdiel": ["Jadiel"]},
+"1ch-6-levites": {"bukki": ["Bucki"], "zerahiah": ["Seraja"], "zuph": ["Sif"], "zophai": ["Elkana-Sofai"], "mahli": ["Maheli"], "mahli-e": ["Maheli"]},
+"1ch-6-priests": {"bukki": ["Bucki"]},
+"1ch-7-tribes": {"izrahiah": ["Jisraja"], "jahmai": ["Jamai"], "shemuel": ["Samuel"], "jashub": ["Jasib"], "iri": ["Ir"], "jahziel": ["Jahasiel"], "ishhod": ["Is-Hod"], "mahlah": ["Mahela"], "ahian": ["Ajan"], "shechem": ["Sekem"], "eleadah": ["Eleada"], "ladan": ["Laedan"], "nun": ["Non"], "shomer": ["Semer"], "rohgah": ["Rohaga"]},
+"1ch-8-benjamin": {"shaharaim": ["Saharaim"], "misham": ["Miseam"], "ahio": ["Ajo"], "anthothijah": ["Antotja"], "penuel": ["Peniel"], "sachia": ["Sakeja"]},
+"1ch-9-jerusalem": {"hodaviah": ["Hodauja"]},
+"exo-6-levi": {"mahli": ["Maheli"]},
+"gen-10-nations": {"cush": ["Kus"]},
+"gen-11-shem-abram": {"abram": ["Abraham"]},
+"gen-29-jacob": {"benjamin": ["Ben-Oni"]},
+"gen-36-esau": {"gatam": ["Gaetam"], "jalam": ["Jaelam"]},
+"gen-46-seventy": {"jahleel": ["Jaleel"], "jahzeel": ["Jaseel"]},
+"luk-3-adam": {"cainan": ["Kainan"], "mahalalel": ["Maleleel"], "jared": ["Jaret"], "enoch": ["Enok"], "methuselah": ["Matusala"], "lamech": ["Lamek"], "arphaxad": ["Arfaksad"], "cainan-2": ["Kainan", "Kainam"], "reu": ["Ragau"], "serug": ["Seruk"], "nahor": ["Nakor"], "terah": ["Tara"], "perez": ["Fares"], "hezron": ["Esrom"], "amminadab": ["Aminadab"], "nahshon": ["Naasson"], "boaz": ["Boos"], "obed": ["Jobed"], "jesse": ["Jessai"], "nathan": ["Natam"], "shealtiel": ["Salatiel"], "zerubbabel": ["Sorobabel"], "maath": ["Maat"], "nahum": ["Naum"], "peleg": ["Falek"]},
+"mat-1-messiah": {"perez": ["Fares"], "zerah": ["Sara"], "hezron": ["Esrom"], "ram": ["Aram"], "amminadab": ["Aminadab"], "nahshon": ["Naasson"], "rahab": ["Rakab"], "boaz": ["Boes"], "obed": ["Jobed"], "jesse": ["Jessai"], "rehoboam": ["Roboam"], "asa": ["Asaf"], "uzziah": ["Osias"], "jotham": ["Joatam"], "ahaz": ["Akas"], "hezekiah": ["Esekias"], "amon": ["Amos"], "jeconiah": ["Jekonias"], "shealtiel": ["Salatiel"], "zerubbabel": ["Sorobabel"], "jesus": ["Jesus", "Jesu"]},
+"rut-4-perez-david": {"nahshon": ["Naheson"]},
+"saul-family": {"jeiel": ["Jeguel"], "kish-1": ["Kis"], "kish": ["Kis"], "tarea": ["Taarea", "Taharea"], "jehoaddah": ["Jaera"], "raphah": ["Refaja"], "malchishua": ["Malki-Sua"], "ahio": ["Ajo"], "zecher": ["Sakarja"], "shimeah": ["Simeam"]}
 }
 }

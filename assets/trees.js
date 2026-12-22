@@ -175,11 +175,38 @@
     });
   }
 
+  /* A Swedish Bible text (reader.js marks the reading data-tlang="sv"): the names are found by their Swedish
+     spellings instead, the Folkbibeln form ("names") and the Svenska 1917's own forms for this tree ("textForms"),
+     with the Swedish genitive s (Davids, Urias'). The English links of an English text are not touched. */
+  var svLinkP = null;
+  function svLinkData() {
+    return svLinkP || (svLinkP = getJSON('data/trees/i18n/sv.json').catch(function () { return null; }));
+  }
+  // Swedish words that are also names here: not linked at the start of a sentence ("Hela folket", "Er" = you)
+  var SV_STOP = { 'Er': 1, 'Hur': 1, 'Hela': 1, 'Resa': 1, 'Set': 1, 'Ros': 1, 'Sur': 1, 'Mas': 1, 'Us': 1, 'Men': 1 };
+  function svFormsOf(p, t, d) {
+    var list = [], tf = (d.textForms && d.textForms[t.id] && d.textForms[t.id][p.id]) || [];
+    [p.n].concat(p.forms || []).forEach(function (f) {
+      var sw = d.names[f];
+      if (sw) list.push(sw);
+      if (/^[A-Z]/.test(f) && !/\(/.test(f)) list.push(f);               // the 1917 often keeps the English form (Abigail, Abraham)
+    });
+    list = list.concat(tf).map(function (f) { return String(f).replace(/\s*\(.*?\)\s*/g, '').trim(); })
+      .filter(function (f, i, a) { return f && a.indexOf(f) === i; });
+    return list;
+  }
   function linkNames(scr, a, t, hn) {
     var akey = t.id + '@' + a.c + ':' + a.v;
     if (scr.querySelector('.dbt-name[data-dbt-a="' + akey + '"]')) return;
+    var sec = scr.closest('section'), sv = sec && sec.getAttribute('data-tlang') === 'sv';
+    if (sv) return svLinkData().then(function (d) { if (d && d.names) linkWith(scr, a, t, akey, d); });
+    linkWith(scr, a, t, akey, null, hn);
+  }
+  function linkWith(scr, a, t, akey, svd, hn) {
+    if (scr.querySelector('.dbt-name[data-dbt-a="' + akey + '"]')) return;
     var forms = {};
     t.people.forEach(function (p) {
+      if (svd) { svFormsOf(p, t, svd).forEach(function (k) { (forms[k] = forms[k] || []).push(p); }); return; }
       var list = (p.forms || []).slice();
       if (!/\(/.test(p.n)) list.push(p.n);
       list.forEach(function (f) {
@@ -189,7 +216,9 @@
     });
     var keys = Object.keys(forms).sort(function (x, y) { return y.length - x.length; });
     if (!keys.length) return;
-    var re = new RegExp('(?<![A-Za-z\\-])(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?![A-Za-z]|-[a-z])', 'g');
+    var L = svd ? 'A-Za-zÅÄÖåäöÉéÜü' : 'A-Za-z';
+    var re = new RegExp('(?<![' + L + '\\-])(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')' +
+      (svd ? "(s(?![" + L + "])|'|)" : '') + '(?![' + L + ']|-[a-zåäö])', 'g');
     var lo = a.range ? a.range[0] : 1, hi = a.range ? a.range[1] : 999;
     var c = parseInt(scr.closest('section').getAttribute('data-c') || '1', 10), v = 0, node, texts = [];
     var walker = document.createTreeWalker(scr, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
@@ -212,20 +241,21 @@
       var frag = document.createDocumentFragment(), last = 0, mt;
       while ((mt = re.exec(s))) {
         var cands = forms[mt[1]];
+        if (svd && SV_STOP[mt[1]] && !mt[2] && /(^|[.!?:;]\s*)$/.test(s.slice(0, mt.index))) continue;
         // Hebrew Names on: Yehudah from "Judea" (reader.js marks it <span class="hn" data-en>) is not Judah the man
         var en = tn.parentNode && tn.parentNode.classList && tn.parentNode.classList.contains('hn') && tn.parentNode.getAttribute('data-en');
         if (en) cands = cands.filter(function (x) { return (x._en || []).indexOf(en) >= 0; });
         if (!cands.length) continue;
         var p = cands.filter(function (x) { return x.vv.indexOf(tv[1]) >= 0; })[0] || cands[0];
         frag.appendChild(document.createTextNode(s.slice(last, mt.index)));
-        var span = el('span', 'dbt-name', esc(mt[1]));
+        var span = el('span', 'dbt-name', esc(mt[0]));
         span.setAttribute('data-dbt-tree', t.id);
         span.setAttribute('data-dbt-id', p.id);
         span.setAttribute('data-dbt-a', akey);
         span.setAttribute('role', 'button');
         span.tabIndex = 0;
         frag.appendChild(span);
-        last = mt.index + mt[1].length;
+        last = mt.index + mt[0].length;
       }
       frag.appendChild(document.createTextNode(s.slice(last)));
       tn.parentNode.replaceChild(frag, tn);

@@ -1101,7 +1101,8 @@
     var v = transOk() ? sweVer() : null, shown = false;
     document.querySelectorAll('#portions section.portion[data-book]').forEach(function (sec) {
       if (!v) return;
-      if (isSfb(sec.getAttribute('data-book'))) { shown = true; return; }
+      // the language of the Bible text in this reading, for the name and place links (trees.js, maps.js)
+      if (isSfb(sec.getAttribute('data-book'))) { shown = true; if (v.lang) sec.setAttribute('data-tlang', v.lang); return; }
       var sc = sec.querySelector('.scripture');
       if (!sc || sec.querySelector('.sfb-credit')) return;
       var p = document.createElement('p');

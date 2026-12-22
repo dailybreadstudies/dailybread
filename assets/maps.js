@@ -121,7 +121,7 @@
     (o.named || []).forEach(function (x) { x.site = svText(x.site); x.note = svText(x.note); if (x.short) x.short = displayName(x.short); });
     (o.regions || []).forEach(function (x) { if (x.label) x.label = svText(x.label); if (x.note) x.note = svText(x.note); });
     (o.groups || []).forEach(function (g) { g.name = svText(g.name); if (g.short) g.short = svText(g.short); (g.places || []).forEach(function (p) { if (p.note) p.note = svText(p.note); }); });
-    (o.waterNames || []).forEach(function (w) { if (w.s) w.s = svText(w.s); });
+    (o.waterNames || []).forEach(function (w) { if (w.n) w.n = SVD.names && SVD.names[w.n] || svText(w.n); if (w.s) w.s = svText(w.s); });
     (o.outlines || []).forEach(function (x) { if (x.key) x.key = svText(x.key); if (x.label) x.label = svText(x.label); });
     if (o.alternates) (o.alternates.sites || []).forEach(function (x) { x.name = svText(x.name); if (x.note) x.note = svText(x.note); });
     return o;
@@ -228,20 +228,37 @@
           pin.title = 'Map: ' + m.title + ' (' + m.ref + ')';
           target.parentNode.insertBefore(pin, target);
           window.DBPinLayout(target);
-          if (m.links && m.links.length && !m.bookwide) linkPlaces(scr, marks, m, hn);
+          if (m.links && m.links.length && !m.bookwide) linkPlacesIn(sec, scr, marks, m, hn);
         });
-        bookLinks.forEach(function (m) { linkPlaces(scr, marks, m, hn); });
+        bookLinks.forEach(function (m) { linkPlacesIn(sec, scr, marks, m, hn); });
       });
       updateMargin();
       afterRender();
     });
   }
 
+  /* A Swedish Bible text (reader.js marks the reading data-tlang="sv"): the places are found by their Swedish names
+     (data/maps/i18n/sv.json "names"; a name missing there is taken as the same in Swedish), with the genitive s.
+     An English text keeps its English links untouched. */
+  var svLinkP = null;
+  function linkPlacesIn(sec, scr, marks, m, hn) {
+    if (sec.getAttribute('data-tlang') !== 'sv') return linkPlaces(scr, marks, m, hn);
+    svLinkP = svLinkP || getJSON('data/maps/i18n/sv.json').catch(function () { return null; });
+    svLinkP.then(function (d) { if (d && d.names) linkPlaces(scr, marks, m, hn, d); });
+  }
+  var PERSON_AFTER_SV = /^[’']?\s*(?:,\s*)?(?:sade|säger|svarade|frågade|födde|fick sonen|Iskariot)\b/;
+  var PERSON_BEFORE_SV = /\b(?:son|dotter|fader|far|moder|mor|broder|bror|syster|hustru|man) till\s*$/;
+
   /* Wrap the map's place names in the chapter so a tap shows them on the map */
-  function linkPlaces(scr, marks, m, hn) {
+  function linkPlaces(scr, marks, m, hn, svd) {
     var forms = {}, from = {};                         // from: Hebrew form → the English place names it stands for
     var al = m.aliases || {};                          // "Gadarenes" → Gadara, "Samaritans" → Samaria
-    m.links.forEach(function (n) {
+    if (svd) m.links.forEach(function (n) {
+      var sw = svd.names[n] || n;
+      if (!/^[A-ZÅÄÖ]/.test(sw)) return;                 // "filistéernas land" and the like: a phrase, not a name in the text
+      forms[sw] = al[n] || n; (from[sw] = from[sw] || []).push(n);
+    });
+    else m.links.forEach(function (n) {
       var to = al[n] || n;
       forms[n] = to;
       (from[n] = from[n] || []).push(n);
@@ -249,7 +266,10 @@
       if (h !== n) { forms[h] = to; (from[h] = from[h] || []).push(n); }
     });
     var keys = Object.keys(forms).sort(function (a, b) { return b.length - a.length; });
-    var re = new RegExp('(?<![A-Za-z\\-])(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?![A-Za-z]|-[a-z])', 'g');
+    if (!keys.length) return;
+    var L = svd ? 'A-Za-zÅÄÖåäöÉé' : 'A-Za-z';
+    var re = new RegExp('(?<![' + L + '\\-])(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')' +
+      (svd ? "(s(?![" + L + "])|'|)" : '') + '(?![' + L + ']|-[a-zåäö])', 'g');
     var c = parseInt(scr.closest('section').getAttribute('data-c') || '1', 10);
     var walker = document.createTreeWalker(scr, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
@@ -283,15 +303,17 @@
       var frag = document.createDocumentFragment(), last = 0, mt, s = t.nodeValue, cv = inCh.get(t);
       while ((mt = re.exec(s))) {
         if (cv && (skip(mt[1], cv) || skip(forms[mt[1]], cv))) continue;   // keyed by the form in the text or by the place
-        if (!placeSense(t, s, mt, from[mt[1]], m.need)) continue;
+        if (svd && m.need && (from[mt[1]] || []).some(function (n) { return m.need[n]; })) continue;   // an English-context rule: left plain in Swedish
+        if (svd ? (PERSON_AFTER_SV.test(s.slice(mt.index + mt[0].length)) || PERSON_BEFORE_SV.test(s.slice(0, mt.index)))
+                : !placeSense(t, s, mt, from[mt[1]], m.need)) continue;
         frag.appendChild(document.createTextNode(s.slice(last, mt.index)));
-        var span = el('span', 'dbm-place', esc(mt[1]));
+        var span = el('span', 'dbm-place', esc(mt[0]));
         span.setAttribute('data-dbm-place', forms[mt[1]]);
         span.setAttribute('data-dbm-map', m.id);
         span.setAttribute('role', 'button');
         span.tabIndex = 0;
         frag.appendChild(span);
-        last = mt.index + mt[1].length;
+        last = mt.index + mt[0].length;
       }
       frag.appendChild(document.createTextNode(s.slice(last)));
       t.parentNode.replaceChild(frag, t);
@@ -633,6 +655,7 @@
           water.names = svFeatures(water.names, ['n', 's']); water.rivers = svFeatures(water.rivers, ['n', 'name', 'label']);
           if (water.ancient) water.ancient = { regions: svFeatures(water.ancient.regions, ['n']), streams: svFeatures(water.ancient.streams, ['n', 'name', 'label']), roads: svFeatures(water.ancient.roads, ['n', 'name', 'label']) };
         }
+        if (SVD && water.nile) water.nile = svFeatures(water.nile, ['n', 'name', 'label']);
         if (!spec.world && water.nile) water.rivers = water.nile;     // regional maps: the Nile and its Delta branches
         fillAtlas(ctx, spec, hn);
         var placesP = spec.places ? getJSON('data/maps/places/' + spec.places + '.json').catch(function () { return null; }) : Promise.resolve(null);
