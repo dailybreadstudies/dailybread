@@ -53,7 +53,7 @@
     'bidragsgivare. Satellitbilder © Esri. Kartetiketter och vattendrag: OpenFreeMap (OpenMapTiles, OpenStreetMap). De antika huvudvägarna är ungefärliga, efter vedertagna rekonstruktioner av vägsträckningarna. Kartmotor: MapLibre GL.';
 
   // ── Small helpers ───────────────────────────────────────────
-  var MAPS_DATA_V = 'c6e511d9';     // set by tools/stamp_assets.py from the contents of data/maps, so updated maps are fetched fresh
+  var MAPS_DATA_V = '08d1d28a';     // set by tools/stamp_assets.py from the contents of data/maps, so updated maps are fetched fresh
   function getJSON(url) {
     if (/^data\/maps\//.test(url)) url += (url.indexOf('?') < 0 ? '?v=' : '&v=') + MAPS_DATA_V;
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' (' + r.status + ')'); return r.json(); });

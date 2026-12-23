@@ -96,13 +96,16 @@
       '<select data-pod-src="' + date + '" aria-label="Listen to">' +
       ['moms', 'bsb'].map(function (k) { return '<option value="' + k + '"' + (k === src ? ' selected' : '') + '>' + SOURCES[k] + '</option>'; }).join('') +
       '</select></span>' : '');
+    // spec.kind / short (Swedish): "Ljudbibel 4 läsningar (SFB98)", so the row reads as the audio Bible's own choice
+    var kind = src === 'bsb' && sp && sp.kind ? '<span class="pod-kind">' + esc(sp.kind) + '</span>' : '';
+    if (kind) name = '<span class="pod-show">(' + esc(sp.short || sp.name) + ')</span>';
     return '<li class="dp-listen' + (on ? ' is-playing' : '') + (rowOpen(date) ? ' is-open' : '') + '" data-pod="' + date + '">' +
       '<button type="button" class="pod-btn" data-pod-toggle="' + date + '" aria-pressed="' + on + '" aria-label="' +
       (on ? 'Pause ' : 'Play ') + esc(rowName(date, src)) + '">' + (on ? ICON_PAUSE : ICON_PLAY) + '</button>' +
       '<span class="dp-label pod-label" data-pod-toggle="' + date + '">Listen</span>' +
       // the length first, then what is playing, on one line (the name is cut short with … on narrow screens)
-      '<span class="pod-meta">' + (meta ? '<span class="pod-len">' + meta + '</span><span class="pod-sep" aria-hidden="true">·</span>' : '') +
-      name + pick + '</span></li>';
+      '<span class="pod-meta">' + kind + (meta ? '<span class="pod-len">' + meta + '</span>' + (kind ? '' : '<span class="pod-sep" aria-hidden="true">·</span>') : '') +
+      (kind ? '<span class="pod-pick">' + name + pick + '</span>' : name + pick) + '</span></li>';
   }
   // "4 readings", or where you stopped: "Apostles · 6 min left"
   function bsbMeta(date) {

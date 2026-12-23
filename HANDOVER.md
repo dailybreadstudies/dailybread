@@ -49,6 +49,9 @@ GitHub Pages publishes in a minute or two. Always `git pull` first — other ses
 - Where you stopped is remembered per day (and per Bible chapter) in `localStorage['dbs-podcast'].pos['q:day:DATE']`
   ({ i: file, t: seconds in it, T/L: place and length of the whole }); play resumes there, and the LISTEN row then reads
   "Apostles · 6 min left". Listening to the end clears it.
+- Swedish: the row reads "Ljudbibel 4 läsningar (SFB98)" (`kind`/`short` in the spec; SFB98/SFB15, plus "dramatiserad"), the
+  dropdown keeps the full names. Changing the recording's edition (98 ↔ 2015) also changes the Bible text when that is a
+  Folkbibeln; the 1917 and the DBV stay, and changing the text never changes the recording (`chooseSvAudio`, 23 Dec 2026).
 - Bible reader (`?r=GEN.1`): a ▶ after the chapter heading plays that chapter.
 - Audio: public-domain BSB read by Bob Souer (CC0), straight from OpenBible.com
   (`https://openbible.com/audio/souer/BSB_01_Gen_019.mp3`: book number, OpenBible code — TIT is `Tts` — 3-digit chapter).

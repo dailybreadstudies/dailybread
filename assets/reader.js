@@ -2025,21 +2025,29 @@
   // (SWESFBO1DA), the New Testament dramatized (SWESFBN2DA, the only New Testament recording); ℗ Stiftelsen Svenska
   // Folkbibeln, music and sound effects ℗ 2018 Hosanna. Bible Brain's links are signed and last a day, so they are asked
   // for when the day is shown. Start and stop points inside a chapter use the same estimate as the BSB audio.
-  // The reader chooses the recording in the settings (Ljudbibel, settings.svAudio); it stays whatever text is shown.
+  // The reader chooses the recording in the settings (Ljudbibel, settings.svAudio); it stays whatever text is shown,
+  // but going from Folkbibeln 98 to 2015 (or back) changes a Folkbibeln text with it (chooseSvAudio).
   // SFB98 has no plain New Testament reading, so its plain choice uses the dramatized New Testament.
   var SV_AUDIO = {
-    sfb98:  { name: 'Folkbibeln 98', O: 'SWESFBO1DA', N: 'SWESFBN2DA', ed: 'Svenska Folkbibeln 98' },
-    sfb98d: { name: 'Folkbibeln 98 dramatiserad', O: 'SWESFBO2DA', N: 'SWESFBN2DA', ed: 'Svenska Folkbibeln 98' },
-    sfb15:  { name: 'Folkbibeln 2015', O: 'SWESFVO1DA', N: 'SWESFVN1DA', ed: 'Svenska Folkbibeln 2015' },
-    sfb15d: { name: 'Folkbibeln 2015 dramatiserad', O: 'SWESFVO2DA', N: 'SWESFVN2DA', ed: 'Svenska Folkbibeln 2015' }
+    sfb98:  { name: 'Folkbibeln 98', short: 'SFB98', text: 'sfb98', O: 'SWESFBO1DA', N: 'SWESFBN2DA', ed: 'Svenska Folkbibeln 98' },
+    sfb98d: { name: 'Folkbibeln 98 dramatiserad', short: 'SFB98 dramatiserad', text: 'sfb98', O: 'SWESFBO2DA', N: 'SWESFBN2DA', ed: 'Svenska Folkbibeln 98' },
+    sfb15:  { name: 'Folkbibeln 2015', short: 'SFB15', text: 'sfb15', O: 'SWESFVO1DA', N: 'SWESFVN1DA', ed: 'Svenska Folkbibeln 2015' },
+    sfb15d: { name: 'Folkbibeln 2015 dramatiserad', short: 'SFB15 dramatiserad', text: 'sfb15', O: 'SWESFVO2DA', N: 'SWESFVN2DA', ed: 'Svenska Folkbibeln 2015' }
   };
   function chooseSvAudio(v) {   // from the Lyssna row (podcast.js) or the settings
     if (!SV_AUDIO[v]) return;
+    // Changing edition (98 ↔ 2015) takes the Bible text along when the text is a Folkbibeln too (John, 23 Dec 2026).
+    // The 1917, the DBV and other texts stay, and choosing a text never changes the recording.
+    var was = SV_AUDIO[svAudioKey()].text, now = SV_AUDIO[v].text;
+    var newText = was !== now && settings.version !== now && /^sfb(98|15)$/.test(settings.version) && sweOk(now);
     settings.svAudio = v;
+    if (newText) settings.version = now;
     saveSettings();
+    if (newText) refreshPanel();
     var sel = document.querySelector('[data-audio-select]');
     if (sel) sel.value = v;
-    if (current && current.day) loadDay(current.day.date, true);   // the Lyssna row picks up the new recording
+    if (newText && current && current.bible) reloadBible();
+    else if (current && current.day) loadDay(current.day.date, true);   // the Lyssna row picks up the new recording
   }
   document.addEventListener('dbs-audio-choice', function (e) { chooseSvAudio(e.detail && e.detail.value); });
   function svAudioKey() { return SV_AUDIO[settings.svAudio] ? settings.svAudio : 'sfb98'; }
@@ -2055,7 +2063,7 @@
       });
       return got[k];
     })).then(function (urls) {
-      return { title: spec.title === 'Today’s readings' ? 'Dagens läsningar' : spec.title, name: rec.name, only: true,
+      return { title: spec.title === 'Today’s readings' ? 'Dagens läsningar' : spec.title, name: rec.name, kind: 'Ljudbibel', short: rec.short, only: true,
         choices: Object.keys(SV_AUDIO).map(function (k) { return { v: k, label: SV_AUDIO[k].name }; }), choice: svAudioKey(),
         show: rec.name + ' · ℗ Stiftelsen Svenska Folkbibeln, Hosanna', link: 'https://www.folkbibeln.se', artist: rec.ed,
         items: spec.items.map(function (it, i) { return Object.assign({}, it, { u: urls[i] }); }) };
