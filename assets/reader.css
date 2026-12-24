@@ -506,11 +506,13 @@ html.orig-off .blessing .hebrew-blessing { display: none; }
 .scripture .pmo, .scripture .pi1 { padding-inline-start: 1.4em; }
 .scripture .pc { text-align: center; }
 
-/* Poetry: hanging lines, second level indented */
+/* Lists: hanging lines, second level indented. Poetry (John, 24 Dec 2026): every line, first or second level, starts on one
+   straight edge, 1.6em in, the same as the first line of a paragraph in the Indent layout; only a wrapped line goes deeper.
+   padding + text-indent must always come to 1.6em. */
 .scripture .q1, .scripture .q2, .scripture .qr, .scripture .li1, .scripture .li2 {
   margin: 0; padding-inline-start: 2.2em; text-indent: -1.4em;
 }
-.scripture .q2 { padding-inline-start: 3.6em; }
+.scripture .q1, .scripture .q2 { padding-inline-start: 3em; }
 .scripture .li2 { padding-inline-start: 3.6em; }
 .scripture .qr { text-align: end; font-style: italic; padding-inline-start: 0; text-indent: 0; }
 .scripture .poetry-end { margin-bottom: 1.05rem; }
@@ -966,8 +968,9 @@ a.sref:hover { color: var(--accent-deep); text-decoration-color: var(--accent-so
   .lead { font-size: 0.92rem; }
   .blessing .hebrew-blessing { font-size: 1.25rem; }
   .blessing .lead-he { font-size: 1.5rem; }
-  .scripture .q1, .scripture .li1 { padding-inline-start: 1.8em; text-indent: -1.2em; }
-  .scripture .q2, .scripture .li2 { padding-inline-start: 2.8em; }
+  .scripture .q1, .scripture .q2 { padding-inline-start: 2.8em; text-indent: -1.2em; }
+  .scripture .li1 { padding-inline-start: 1.8em; text-indent: -1.2em; }
+  .scripture .li2 { padding-inline-start: 2.8em; }
   .nav-bar { flex-direction: column; align-items: stretch; }
   .nav-indicator { order: -1; margin-bottom: 0.5rem; }
   .nav-center { order: -1; flex-direction: column; align-items: stretch; margin-bottom: 0.4rem; }
@@ -1111,7 +1114,7 @@ html.lay-verses .scripture p.vs-line:not(:first-child, .stanza + p) { margin-top
 
 /* The opening of a reading (reader.js markOpenings): a two-line drop cap where it begins at a chapter's verse 1 in prose,
    otherwise just a flush first line. Spaced and Indent layouts only; Verse by verse shows the number as usual. */
-html:not(.lay-verses) .scripture p:is(.open-dc, .open-flush) { text-indent: 0; }
+html:not(.lay-verses) .scripture p:is(.open-dc, .open-flush):not(.q1, .q2) { text-indent: 0; }
 html:not(.lay-verses) .scripture p.open-dc .vn-dc { font-size: 0; margin: 0; }
 html:not(.lay-verses) .scripture .dc {   /* as Lars Enarson's commentary drop cap (deeper.html #cm-body .dc): heading face, light, accent colour */
   float: left; font-family: var(--display); font-weight: 300; color: var(--accent);
