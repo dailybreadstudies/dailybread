@@ -3348,6 +3348,16 @@
     return 'Daily Bread · ' + dObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
       (d.hebrewDate ? ' · ' + d.hebrewDate : '');
   }
+  // The middle of the three Traditional Blessings (for all believers in Messiah), in English, read out after the reminder to
+  // bless God (John, 25 Dec 2026). Taken from the page's own template, with the Divine Name setting, without heading or Hebrew.
+  function messianicBlessing() {
+    var tpl = document.getElementById('blessings-template'), src = tpl && tpl.content.querySelectorAll('.blessing')[1];
+    if (!src) return '';
+    var c = src.cloneNode(true);
+    c.querySelectorAll('.blessing-who, .hebrew-blessing, button').forEach(function (x) { x.remove(); });
+    applyDivineName(c);
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
   function dayIntro() {
     var d = current && current.day;
     if (!d) return { title: '', paras: [] };
@@ -3362,6 +3372,8 @@
     }
     document.querySelectorAll('#today-box p, #history-box p.hist-text, .calendar-intro p').forEach(add);
     paras.push('Remember to take a moment to pray and bless God before reading the Scriptures.');
+    var bl = messianicBlessing();
+    if (bl) paras.push(bl);
     return { title: title, paras: paras };
   }
   document.addEventListener('click', function (e) {
