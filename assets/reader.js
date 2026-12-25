@@ -3358,6 +3358,17 @@
     applyDivineName(c);
     return c.textContent.replace(/\s+/g, ' ').trim();
   }
+  // "Our Torah portion this week is Vayechi, which means “He Lived.”" (John, 25 Dec 2026), after the date. Double portions
+  // are read as two; in a festival week, which has no weekly portion, the festival is named instead.
+  function portionLine(d) {
+    var p = d.parsha;
+    if (!p || !p.name) return '';
+    var names = p.name.split('\u2013'), means = (p.meaning || '').split('\u2013'), two = names.length > 1;
+    var feast = /^(Pesach|Shavuot|Rosh HaShanah|Yom Kippur|Sukkot)$/.test(p.name);
+    if (feast) return 'Our Torah readings this week are for ' + p.name + (p.meaning ? ', ' + (/^(Feast|Day) /.test(p.meaning) ? 'the ' : '') + p.meaning : '') + '.';
+    return 'Our Torah portion' + (two ? 's this week are ' : ' this week is ') + names.join(' and ') +
+      (p.meaning ? ', which mean' + (two ? ' ' : 's ') + '\u201c' + means.join('\u201d and \u201c') + '.\u201d' : '.');
+  }
   function dayIntro() {
     var d = current && current.day;
     if (!d) return { title: '', paras: [] };
@@ -3370,6 +3381,8 @@
       var t = c.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
       if (t) paras.push(t);
     }
+    var pl = portionLine(d);
+    if (pl) paras.push(pl);
     document.querySelectorAll('#today-box p, #history-box p.hist-text, .calendar-intro p').forEach(add);
     paras.push('Remember to take a moment to pray and bless God before reading the Scriptures.');
     var bl = messianicBlessing();
