@@ -364,7 +364,6 @@
     document.documentElement.classList.toggle('lay-indent', lay === 'indent');
     document.documentElement.classList.toggle('lay-verses', lay === 'verses');
     document.documentElement.classList.toggle('no-verses', settings.verseNumbers === false);
-    document.documentElement.classList.toggle('orig-off', settings.original === 'off');   // Hebrew blessings only with Original Text on
     document.documentElement.classList.toggle('show-og', !!settings.showOG);   // Daniel: Old Greek under Theodotion
     document.documentElement.classList.toggle('cant-on', !!settings.cantillation);   // Shofar: Regular with cantillation, Demi-Bold without
     if (settings.heFont === 'shofar' || settings.heFont === 'sbl') document.documentElement.setAttribute('data-hefont', settings.heFont);

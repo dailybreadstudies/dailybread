@@ -100,7 +100,7 @@ GitHub Pages publishes in a minute or two. Always `git pull` first — other ses
    3 lines with "more"). Source: `data/history.csv` -> `node tools/build_history.mjs` -> `data/history.json`;
    date logic in `assets/history.js` (see README).
 6. "Take a moment to pray before reading the Scriptures." ⓘ + collapsible **Traditional Blessings** (remembered);
-   last blessing indented "Jewish disciples pray:" ⓘ. Hebrew blessing lines show only when Original Languages is on.
+   last blessing indented "Jewish disciples pray:" ⓘ. Hebrew blessing lines always show, whatever Original Languages is set to (John, 26 Dec 2026).
 6b. The Torah reading's italic subtitle starts with "Fourth reading from the Torah Portion · …": `reading` (1–7) on the Torah
    portion in each day file, set by `tools/make_days.py` (counted through the days of a weekly portion; not on Pesach, Shavuot,
    Rosh HaShanah, Yom Kippur, Sukkot or Vezot HaBracha, whose readings are festival readings).

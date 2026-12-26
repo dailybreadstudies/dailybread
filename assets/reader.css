@@ -475,7 +475,6 @@ a.parsha-name:focus-visible { outline: 2px solid var(--accent-soft); outline-off
 .info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--accent); }
 .info-btn:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 1px; }
 .fn-pop .info-text { display: block; font: 400 0.86rem/1.6 var(--sans); color: var(--pop-ink); }
-html.orig-off .blessing .hebrew-blessing { display: none; }
 .blessing-jewish { margin-inline-start: 1.6rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--rule); }
 .blessing-who { margin: 0 0 0.4rem; font: 600 0.72rem/1.4 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-soft); }
 .blessing-who .info-btn { vertical-align: -3px; }
@@ -1569,8 +1568,8 @@ html[data-rtl] .tb-logo::after { content: 'לחם חוקנו'; font-family: 'Sho
 @media (max-width: 700px) { html[data-rtl] .tb-logo::after { font-size: 28px; } }
 /* The section labels: Hebrew only (the English label is translated, the pointed Hebrew beside it is left out) */
 html[data-rtl] .division-label .he { display: none; }
-/* Blessings: the Hebrew is the blessing (not only with Original Languages on) */
-html[data-rtl] .blessing .hebrew-blessing { display: block !important; margin-top: 0; }
+/* Blessings: the Hebrew is the blessing */
+html[data-rtl] .blessing .hebrew-blessing { margin-top: 0; }
 html[data-rtl]:not([data-hefont="sbl"]) .blessing .hebrew-blessing { font-family: 'Shofar', var(--hebrew); }
 /* A Bible text that is not Hebrew stays left to right as a whole (verses, margin titles, map pins). */
 html[dir="rtl"] .scripture:not([dir="rtl"]), html[dir="rtl"] .footnote-list:not([dir="rtl"]) { direction: ltr; }
