@@ -50,20 +50,21 @@
         '<a class="ar-btn" href="https://www.larsenarson.com/torah" rel="noopener">Try two weeks free</a>' +
       '</div></div></div></section>';
 
-  Promise.all([portion ? {} : getJSON('data/days/' + date + '.json'), getJSON('data/commentary.json', true)]).then(function (r) {
+  Promise.all([portion ? {} : getJSON('data/days/' + date + '.json'), getJSON('data/commentary.json', true).then(function (c) { return window.DBDrafts ? DBDrafts.add(c) : c; })]).then(function (r) {
     var day = r[0];
     if (portion) Object.keys(r[1].portions || {}).forEach(function (n) { if (n.toLowerCase().replace(/[^a-z]/g, '') === portion) day = { parsha: { name: n } }; });
     var parsha = day.parsha && day.parsha.name, c = parsha && (r[1].portions || {})[parsha];
     if (!c) return fail(portion ? 'There is no commentary on this portion yet.' : 'There is no commentary for this week yet.');
     var tw = esc(c.title).split(' '), k = c.em ? c.em.split(' ').length : tw.length > 3 ? 2 : 1;   // the last word or two in italics
-    var img = c.image || 'deeper-scrolls';
+    var img = c.image == null ? 'deeper-scrolls' : c.image;   // "" = no picture yet: the banner stays plain
     var first = true;
     var body = c.blocks.map(function (b) {
       var t = lordify(esc(b.t));
       if (b.k === 'q') return '<blockquote class="cm-q"><p>' + t + '</p></blockquote>';
       if (first) {   // drop cap on the first paragraph of the commentary itself
         first = false;
-        return '<p class="cm-p cm-first"><span class="dc" aria-hidden="true">' + t.charAt(0) + '</span><span class="visually-hidden">' + t.charAt(0) + '</span>' + t.slice(1) + '</p>';
+        var n = /^[“‘]/.test(t) ? 2 : 1;   // an opening quotation mark goes with its letter
+        return '<p class="cm-p cm-first"><span class="dc" aria-hidden="true">' + t.slice(0, n) + '</span><span class="visually-hidden">' + t.slice(0, n) + '</span>' + t.slice(n) + '</p>';
       }
       return '<p class="cm-p">' + t + '</p>';
     }).join('') + (c.excerpt ? '<p class="cm-p cm-more">…</p>' : '');
@@ -78,6 +79,7 @@
         '</div></section>' + MORE;
     document.title = c.title + ' · Daily Bread Online';
     var bg = box.querySelector('.ar-bg');
+    if (!img) { bg.classList.add('empty'); document.dispatchEvent(new Event('article-ready')); return; }
     var url = 'assets/img/' + img + (window.innerWidth * (window.devicePixelRatio || 1) <= 1100 ? '-sm' : '') + '.jpg';
     var pic = new Image();
     pic.onload = function () { bg.style.backgroundImage = 'url(' + url + ')'; bg.classList.add('on'); };

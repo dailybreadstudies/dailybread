@@ -26,7 +26,7 @@
   var BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M6.5 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.5H7.5A2 2 0 0 1 5.5 18.5V4.5a1 1 0 0 1 1-1z"/><path d="M5.5 18.5a2 2 0 0 1 2-2H18"/><path d="M9 7.5h5.5M9 10.5h5.5"/></svg>';
   var KIDS = document.body.getAttribute('data-edition') === 'kids';   // kids/torah-portions.html: the table alone, no commentary
-  var commentary = KIDS ? Promise.resolve({}) : getJSON('data/commentary.json');
+  var commentary = KIDS ? Promise.resolve({}) : getJSON('data/commentary.json').then(function (c) { return window.DBDrafts ? DBDrafts.add(c) : c; });
   commentary.then(function (all) {
     Object.keys(all.portions || {}).forEach(function (n) {
       rowsOf(n).forEach(function (tr) {
@@ -61,7 +61,7 @@
       $('tp-x').innerHTML = esc(taste.trim()).replace(/\bLORD\b/g, '<span class="lord">Lord</span>') + '\u00a0…';
       $('tp-f').innerHTML = 'From Lars Enarson’s commentary on <em>' + esc(name) + '</em> in <em>Messiah in the Torah</em>, Vol. I.';
       $('tp-btn').href = $('tp-img').href = href;
-      $('tp-img').style.backgroundImage = 'url(assets/img/' + (c.image || 'deeper-scrolls') + '-sm.jpg)';
+      $('tp-img').style.backgroundImage = c.image === '' ? 'none' : 'url(assets/img/' + (c.image || 'deeper-scrolls') + '-sm.jpg)';
       if (c.pos) $('tp-img').style.backgroundPosition = c.pos;
       $('tp-cm').hidden = false;
     });

@@ -217,7 +217,8 @@
       set('tz-lead', lordify(esc(taste.trim())) + ' …');
       set('tz-from', 'From Lars Enarson’s commentary on <em>' + esc(day.parsha.name) + '</em> in <em>Messiah in the Torah</em>, Vol. I.');
       var tz = document.getElementById('tz-img');
-      if (tz) { tz.href = href; tz.style.backgroundImage = 'url(' + IMG + (comm.image || 'deeper-scrolls') + '-sm.jpg)'; if (comm.pos) tz.style.backgroundPosition = comm.pos; }
+      if (tz) { tz.href = href; tz.style.backgroundImage = comm.image === '' ? 'none' : 'url(' + IMG + (comm.image || 'deeper-scrolls') + '-sm.jpg)';   // "" = no picture yet
+        if (comm.pos) tz.style.backgroundPosition = comm.pos; }
       var tb = document.getElementById('tz-btn'); if (tb) tb.href = href;
     }
     var back = document.getElementById('dp-back');
@@ -235,7 +236,7 @@
     getJSON('data/words/lex-he.json'),
     getJSON('data/words/lex-grc.json'),
     getJSON('data/bsb/index.json'),
-    KIDS ? Promise.resolve({}) : getJSON('data/commentary.json', true).catch(function () { return {}; }),
+    KIDS ? Promise.resolve({}) : getJSON('data/commentary.json', true).then(function (c) { return window.DBDrafts ? DBDrafts.add(c) : c; }).catch(function () { return {}; }),
     getJSON('data/words/card-glosses.json').catch(function () { return {}; })
   ]).then(function (res) {
     var day = res[0], picks = res[1][date] || [], lex = { he: res[2], grc: res[3] };
