@@ -331,6 +331,12 @@ a.parsha-name:focus-visible { outline: 2px solid var(--accent-soft); outline-off
 .done-next:empty + .day-done { margin-top: 2rem; }   /* clear of the "1 of 4" under the buttons */
 .dd-title { font-family: var(--display); font-size: 1.6rem; font-weight: 400; color: var(--done); margin: 0 0 0.2rem; }
 .dd-text { font: 400 0.78rem/1.7 var(--sans); color: var(--muted); margin: 0 auto; max-width: 32rem; }
+/* The end of a book of the Torah: "Chazak, Chazak, v'nitchazek" under the last verse, in the same style */
+.chazak { clear: both; margin: 2.6rem 0 0; text-align: center; }
+.chazak-t { font-style: italic; line-height: 1.35; margin-bottom: 0.45rem; }
+.chazak-en { font-size: 0.92rem; color: var(--ink-soft); }
+html.i18n-he .chazak-t { font-style: normal; }
+html.i18n-he .chazak-en { display: none; }   /* the title is the Hebrew itself */
 .dd-text a { color: var(--accent); text-decoration-color: var(--accent-line); text-underline-offset: 2px; }   /* also the journal link (no visited purple) */
 .dd-text a:hover { color: var(--accent-deep); }
 .dd-progress { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 2px; white-space: nowrap; }

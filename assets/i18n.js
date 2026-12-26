@@ -54,6 +54,9 @@
       'Aposteln Shaul (Paulus) skriver: ”Vilket företräde har då juden, eller vilken nytta har omskärelsen? Ett stort företräde på allt sätt. Först och främst att Guds ord har anförtrotts åt dem” (Rom. 3:1–2). Judar ber därför denna välsignelse.',
     'Translation Notes': 'Översättningsnoter', '← Previous': '← Föregående', 'Next →': 'Nästa →',
     'Go deeper into': 'Gå djupare i', 'with the commentary': 'med kommentaren', 'and the weekly': 'och den veckovisa',
+    'Be strong, and may we be strengthened.': 'Var stark, och må vi bli styrkta.',
+    'We have completed a whole book of the Torah! This is the traditional Hebrew blessing.':
+      'Vi har läst klart en hel bok i Toran! Detta är den traditionella hebreiska välsignelsen.',
     'Dig deeper →': 'Gräv djupare →',
     'Studies find we understand more when we read on paper, and remember more when we write by hand. The printed':
       'Studier visar att vi förstår mer när vi läser på papper och minns mer när vi skriver för hand. Den tryckta',
@@ -351,6 +354,9 @@
     'The Apostle Shaul (Paul) writes, “Then what advantage has the Jew? Or what is the benefit of circumcision? Great in every respect. First of all, that they were entrusted with the oracles of God” (Rom. 3:1–2). Jews therefore pray this blessing.':
       'שאול השליח כותב: ״אם כן, מה יתרונו של היהודי או מה התועלת אשר במילה? הרבה, על כל פנים; ראשית כל, בידיהם הופקדו דברי אלוהים״ (אל הרומים ג 1–2). משום כך מתפללים היהודים ברכה זו.',
     'Translation Notes': 'הערות תרגום', '← Previous': '→ הקודם', 'Next →': 'הבא ←',
+    'Chazak, Chazak, v\u2019nitchazek': 'חֲזַק חֲזַק וְנִתְחַזֵּק',
+    'We have completed a whole book of the Torah! This is the traditional Hebrew blessing.':
+      'סיימנו ספר שלם מן התורה! זו הברכה המסורתית.',
     'Dig deeper →': 'להעמיק ←', 'Dig deeper': 'להעמיק', 'Well done!': 'כל הכבוד!', 'Word study': 'לימוד מילים', 'Commentary': 'פירוש',
     'Review your progress': 'להתקדמות שלכם', 'A Hebrew word and a Greek word from today’s reading': 'מילה בעברית ומילה ביוונית מקריאות היום',
     'One Hebrew and one Greek word from today’s readings': 'מילה בעברית ומילה ביוונית מקריאות היום',

@@ -1947,6 +1947,7 @@
       }
       if (sub) html += '<p class="chapter-sub">' + sub + '</p>';
       html += scriptureDiv(passage) + passage.html + '</div>';
+      if (p.label === 'Torah' && endsTorahBook(r)) html += CHAZAK;
       if (!passage.originalOnly && !passage.he) {
         html += '<div class="apparatus"><div class="apparatus-title">Translation Notes</div><div class="footnote-list">' +
           renderNotes(passage.notes, displayRef(r)) + '</div></div>';
@@ -1965,6 +1966,17 @@
     drawProgress();
     if (window.DBPodcast && DBPodcast.refresh) DBPodcast.refresh();
   }
+
+  // The Torah reading that completes a book (four on Shabbat; Deuteronomy on Simchat Torah): the traditional words under
+  // its last verse, in the style of "Well done!" (John, 26 Dec 2026). Read from the passage, so it needs no new data each year.
+  var TORAH_ENDS = { GEN: [50, 26], EXO: [40, 38], LEV: [27, 34], NUM: [36, 13], DEU: [34, 12] };
+  function endsTorahBook(r) {
+    var last = r.parts ? r.parts[r.parts.length - 1] : r, end = TORAH_ENDS[r.book];
+    return !!end && last.c2 === end[0] && (last.v2 === null || last.v2 >= end[1]);
+  }
+  var CHAZAK = '<div class="chazak"><p class="dd-title chazak-t">Chazak, Chazak, v\u2019nitchazek</p>' +
+    '<p class="dd-text chazak-en">Be strong, and may we be strengthened.</p>' +
+    '<p class="dd-text">We have completed a whole book of the Torah! This is the traditional Hebrew blessing.</p></div>';
 
   // ── Listen to a reading: the public-domain BSB audio (Bob Souer, CC0) played from OpenBible.com ──
   // One mp3 per chapter (BSB_01_Gen_006.mp3). A reading that starts or ends inside a chapter starts and stops at an
