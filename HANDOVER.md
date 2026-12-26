@@ -132,7 +132,7 @@ Vayetze (“God’s Unshakable Promise to Jacob”), Vayishlach (“Jacob Wrestl
 by His Brothers”), Miketz (“Joseph Is Exalted”),
 and for the rest of Genesis Beresheet (“The Messiah Is the Beginning”), Noach (“The Days of Noah and the Last Days”),
 Vayigash (“Joseph Makes Himself Known”), Vayechi (“Jacob Lives”), taken from the textbook PDF with pdftotext -layout; check Hebrew words by hand when adding more.
-**Drafts (Dec 2026):** all of Exodus waits in `data/commentary-drafts.json`, shown only on John's account (`assets/drafts.js`, loaded before article.js, deeper.js and portions.js). To publish a portion, move its entry to `data/commentary.json`. `"image": ""` = no picture yet (plain dark banner and teaser).
+**Drafts (Dec 2026):** all of Exodus waits in `data/commentary-drafts.json`, shown only on John's account (`assets/drafts.js`, loaded before article.js, deeper.js and portions.js). To publish a portion, move its entry to `data/commentary.json`. `"image": ""` = no picture yet (plain dark banner and teaser). Pictures so far: Shmot bricks, Va’era nile, Bo passover, Beshalach marah.
 
 **Word study = flashcards (Oct 2026):** the word study is one flashcard box (`#deeper`, driven by `assets/practice.js`;
 deeper.js only builds each word's back: the verse in English and Hebrew/Greek, count, links). The day's two words come first:
