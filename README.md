@@ -203,7 +203,10 @@ Newfoundland at a smaller scale. `tools/build_flat_maps.py` projects everything 
 the routes from `tools/viking-routes.json` (the red lines and arrows traced from John's example, in canvas units; `stops` = places a line breaks around), and writes `data/maps/viking-draft.json`
 (`"flat": true`) and `data/maps/base/viking-draft-relief.webp`. `map-draft.html` hands it to `assets/flatmap.js` (SVG; the ids are
 listed in `FLAT` there). The route colour (`ROUTE_COLOR`) and `baseWidth` are set in the build script. The places on John's example key (symbols, Swedish
-names, label sides) are `KEY_PLACES`, drawn at a constant size on screen; each layer has its own on/off button. Modern reservoirs are left out and the
+names, label sides) are `KEY_PLACES`, drawn at a constant size on screen; each layer has its own on/off button. The bar at the bottom steps through
+two stages (`stages()` in flatmap.js; arrow keys and presentation clickers work too): the homeland filling in, then the routes growing out of it.
+One clock drives everything, so back is forward in reverse; `spread()` in the build script works out when each route and place is reached.
+Modern reservoirs are left out and the
 Aral Sea is drawn as it was before the 1960s.
 
 ## Archaeology finds

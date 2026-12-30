@@ -36,7 +36,19 @@
     body.draft-clean .dbm-tools > :not(.draft-hs), body.draft-clean .dbm-basescale { display: none !important; }
     /* flat maps ("flat": true, assets/flatmap.js) */
     .flat-host { position: fixed; user-select: none; -webkit-user-select: none; inset: 0; background: var(--dbm-water); touch-action: none; cursor: grab; }
-    .flat-svg { display: block; width: 100%; height: 100%; }
+    .flat-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    /* the stages: forward and back in time */
+    .flat-film { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+    .flat-host { overflow: hidden; } .flat-film canvas { position: absolute; left: 0; top: 0; }
+    .staged .flat-area-colony, .staged .flat-area-raid, body.staging .flat-tools { display: none; }
+    .flat-stage { position: absolute; left: 50%; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 0.35rem;
+      padding: 0.35rem; border-radius: 999px; background: rgba(255, 253, 248, .94); color: #2a231c; box-shadow: 0 2px 14px rgba(0, 0, 0, .22); transition: opacity .4s; cursor: default; }
+    .flat-stage button { width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: #2a231c; color: #fff; font: 400 1.7rem/1 var(--sans, Inter, sans-serif); padding: 0 0 0.2rem; cursor: pointer; }
+    .flat-stage button:disabled { background: none; color: #b9ae9f; cursor: default; }
+    .flat-stage span { min-width: 12.5rem; text-align: center; font: 600 1rem/1.2 var(--sans, Inter, sans-serif); }
+    .flat-stage b { font-weight: 600; display: block; } .flat-stage i { display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.35rem; }
+    .flat-stage u { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #cfc5b6; } .flat-stage u.on { background: #c8102e; }
+    .flat-host.still { cursor: none; } .still .flat-stage { opacity: 0; }
     .flat-sea, .flat-lake { fill: var(--dbm-water); } .flat-landfill { fill: var(--dbm-paper); }
     .flat-coast, .flat-river, .flat-lake { stroke: var(--dbm-water-line); stroke-width: calc(0.9px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-coast, .flat-river { fill: none; } .flat-lake { stroke-width: calc(0.6px * var(--flat-line, 1)); }
@@ -60,8 +72,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=6a91785e"></script>
-<script src="assets/maps.js?v=fc790a5b"></script>
+<script src="assets/flatmap.js?v=41221acd"></script>
+<script src="assets/maps.js?v=4e131d53"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');

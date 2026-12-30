@@ -25,7 +25,7 @@ import sys
 import numpy as np
 from pyproj import Proj
 from shapely import make_valid, transform
-from shapely.geometry import Polygon, box, shape
+from shapely.geometry import Point, Polygon, box, shape
 from shapely.ops import unary_union
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -355,9 +355,34 @@ def areas(land):
 
     def cut(g):
         return poly_path([q for p in land for q in parts(p.intersection(g), 'Polygon') if q.area > 0.25])
+    areas.home = home
     return [{'id': 'raid', 'name': 'Raided', 'color': '#a9ae93', 'd': cut(raid)},
             {'id': 'colony', 'name': 'Settled', 'color': '#ecd02c', 'd': cut(colony)},
             {'id': 'homeland', 'name': 'Homeland', 'color': '#f28a2e', 'd': cut(home)}]
+
+
+def spread(routes, places):
+    """For the stages: when each route starts and each place is reached, as distance (canvas units) from the homeland along the
+    routes. A route starts where another one passes its first point; a gap between two lines counts three times its width."""
+    home = areas.home
+    lines = [np.array(m['line'], float) for m in routes]
+    along = [np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))] for c in lines]
+    todo, start = {}, {}
+    for n, c in enumerate(lines):
+        d = home.distance(Point(c[0]))
+        todo[n] = 0.0 if d < 32 else 3 * d
+    while todo:                                                       # nearest first
+        n = min(todo, key=todo.get)
+        start[n] = t = todo.pop(n)
+        for m_ in todo:
+            gap = np.hypot(*(lines[n] - lines[m_][0]).T)
+            todo[m_] = min(todo[m_], float((t + along[n] + 3 * gap).min()))
+    for n, m_ in enumerate(routes):
+        m_['t'] = round(start[n], 1)
+    for p in places:
+        p['home'] = int(home.contains(Point(p['at'])))
+        p['t'] = round(min(float((start[n] + along[n] + 2 * np.hypot(*(c - p['at']).T)).min()) for n, c in enumerate(lines)), 1)
+    return round(max(start[n] + along[n][-1] for n in start), 1)
 
 
 def points():
@@ -412,6 +437,7 @@ def main():
         'borders': ''.join(path(q.coords, False) for q in solid), 'bordersDotted': ''.join(path(q.coords, False) for q in dotted),
         'credit': 'Coastline, lakes, rivers and relief: Natural Earth (public domain).',
     }
+    out['stages'] = {'reach': spread(out['moves'], out['places'])}     # flatmap.js: homeland, then the routes growing out of it
     p = os.path.join(MAPS, ID + '.json')
     json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('wrote %s (%d KB): %d land pieces, %d lakes, %d rivers, %d routes' % (p, os.path.getsize(p) // 1024, len(land), len(lakes), len(rivers), len(routes)))
