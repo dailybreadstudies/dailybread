@@ -27,7 +27,7 @@
   }
 
   // the symbols of the map key, about 12px wide, centred on 0,0
-  var SIZE = { centrum: 1.35, handel: 1.25, militar: 1.4, bosattning: 1.6, strid: 1.6, huvudstad: 1.9, skepp: 1 };         // how much larger than the plain town circle each kind is drawn
+  var SIZE = { centrum: 1.35, handel: 1.25, militar: 1.4, bosattning: 1.6, strid: 1.6, huvudstad: 1.9, skepp: 0.86 };         // how much larger than the plain town circle each kind is drawn
   function big(q) { return SIZE[q.p.kinds[0]] || 1; }
   function symbol(kind, g) {
     if (SIZE[kind]) g = el('g', { transform: 'scale(' + SIZE[kind] + ')' }, g);

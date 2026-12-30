@@ -155,7 +155,7 @@ KEY_PLACES = [
 # units. stops = where the line passes one of the key's places (it breaks around the symbol); arrow = a head at the end.
 ROUTE_COLOR = '#c8102e'
 # Viking ships on the routes: (route, how far along it, 0 to 1), facing the way the route runs
-SHIPS = [('n-south', 0.42), ('i-980', 0.5), ('s-844', 0.66), ('s-riviera', 0.45), ('s-jorsala', 0.86)]
+SHIPS = [('n-south', 0.42), ('i-980', 0.5), ('s-844', 0.66), ('s-riviera', 0.45), ('s-jorsala', 0.86), ('k-860', 0.55)]
 
 # the map's own colours, in place of the site's: water, land, line (coast and rivers), inset (its border)
 # The sea is that of John's globe illustration, the land pure white to stand out from it (30 Dec 2026). Borders are grey: white does not show on this land.
