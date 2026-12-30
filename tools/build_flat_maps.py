@@ -141,6 +141,7 @@ KEY_PLACES = [
     ('Österbygden', '', ['bosattning'], 'inset', -45.515, 61.152, 'r', None),
     ("L'Anse aux Meadows", '(Leifsbodarna)', ['bosattning'], 'inset', -55.533, 51.596, 'r', None),
     ('Shetland (Hjaltland)', '', ['bosattning'], 'main', -1.25, 60.3, 't', None),
+    ('Färöarna', '', [], 'main', -6.95, 62.05, 'l', None),                       # a name alone, as on the example
     ('Man', '', ['bosattning'], 'main', -4.55, 54.22, 'b', None),
     ('', '', ['bosattning'], 'main', -6.3, 57.3, 'r', None),                    # Skye
     ('', '', ['bosattning'], 'main', -0.35, 49.15, 'r', None),                   # Normandy
@@ -330,7 +331,12 @@ def areas(land):
     def cut(g):
         return poly_path([q for p in land for q in parts(p.intersection(g), 'Polygon') if q.area > 0.25])
     areas.home = home
-    return [{'id': 'raid', 'name': 'Raided', 'color': '#a9ae93', 'd': cut(raid)},
+    # stage 3 of the story shows the raided land before any of it was settled: with the colonies in it, but not the islands that
+    # were settled empty (Iceland, the Faroes) or Greenland
+    empty = unary_union([Polygon(np.column_stack(FRAMES['main'].xy(*zip(*ring)))) for ring in COLONY['main'][:2]]).union(inset)
+    before = raid.union(colony.difference(empty)).buffer(0.6)
+    return [{'id': 'before', 'color': '#a9ae93', 'd': cut(before.difference(home))},
+            {'id': 'raid', 'name': 'Raided', 'color': '#a9ae93', 'd': cut(raid)},
             {'id': 'colony', 'name': 'Settled', 'color': '#ecd02c', 'd': cut(colony)},
             {'id': 'homeland', 'name': 'Homeland', 'color': '#f28a2e', 'd': cut(home)}]
 

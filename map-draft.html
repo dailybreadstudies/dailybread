@@ -40,7 +40,8 @@
     /* the stages: forward and back in time */
     .flat-film { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
     .flat-host { overflow: hidden; } .flat-film canvas { position: absolute; left: 0; top: 0; }
-    .staged .flat-area-colony, .staged .flat-area-raid, body.staging .flat-tools { display: none; }
+    .flat-area-before { display: none; } .staged .flat-area-colony, .staged .flat-area-raid, .staged[data-stage="0"] .flat-area-homeland, body.staging .flat-tools { display: none; }
+    .staged[data-stage="3"] .flat-area-before, .staged[data-stage="4"] .flat-area-raid, .staged[data-stage="4"] .flat-area-colony { display: inline; }
     .flat-stage { position: absolute; left: 50%; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 0.35rem;
       padding: 0.35rem; border-radius: 999px; background: rgba(255, 253, 248, .94); color: #2a231c; box-shadow: 0 2px 14px rgba(0, 0, 0, .22); transition: opacity .4s; cursor: default; }
     .flat-stage button { width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: #2a231c; color: #fff; font: 400 1.7rem/1 var(--sans, Inter, sans-serif); padding: 0 0 0.2rem; cursor: pointer; }
@@ -48,13 +49,13 @@
     .flat-stage span { min-width: 12.5rem; text-align: center; font: 600 1rem/1.2 var(--sans, Inter, sans-serif); }
     .flat-stage b { font-weight: 600; display: block; } .flat-stage i { display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.35rem; }
     .flat-stage u { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #cfc5b6; } .flat-stage u.on { background: #c8102e; }
-    .flat-host.still { cursor: none; } .still .flat-stage { opacity: 0; }
+    .flat-host.still { cursor: none; } .still .flat-stage, .flat-host.still ~ .flat-tools { opacity: 0; } .flat-tools { transition: opacity .4s; }
     .flat-sea, .flat-lake { fill: var(--dbm-water); } .flat-landfill { fill: var(--dbm-paper); }
     .flat-coast, .flat-river, .flat-lake { stroke: var(--dbm-water-line); stroke-width: calc(0.9px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-coast, .flat-river { fill: none; } .flat-lake { stroke-width: calc(0.6px * var(--flat-line, 1)); }
     .flat-border { fill: none; stroke: #fff; stroke-width: calc(1.3px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-border-dotted { stroke-width: calc(1.9px * var(--flat-line, 1)); stroke-linecap: round; stroke-dasharray: 0.1 3.8; }
-    .fp-open { fill: #fff; stroke: #17130f; stroke-width: 1.2px; } .fp-ink { fill: #17130f; } .fp-royal { fill: #f5a868; stroke: #6b2a0c; stroke-width: 1.2px; stroke-linejoin: round; }
+    .fp-open { fill: #fff; stroke: #17130f; stroke-width: 1.2px; } .fp-ink { fill: #17130f; } .fp-ink.fp-edge { stroke: #fff; stroke-width: 1.8px; stroke-linejoin: round; paint-order: stroke; } .fp-gate { fill: #fff; }
     .fp-roof { fill: #8a4524; stroke: #4e2411; stroke-width: 0.7px; } .fp-wall { fill: #fff; stroke: #4e2411; stroke-width: 0.7px; }
     .fp-name { font: 500 11.5px/1 Inter, system-ui, sans-serif; fill: #17130f; paint-order: stroke; stroke: rgba(250, 245, 236, .82); stroke-width: 2.6px; stroke-linejoin: round; }
     .fp-major { font-weight: 700; } .fp-name { opacity: 0; transition: opacity .25s; pointer-events: none; } .fp-name.on { opacity: 1; }
@@ -72,8 +73,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=492c5bf5"></script>
-<script src="assets/maps.js?v=59aaa788"></script>
+<script src="assets/flatmap.js?v=329627bd"></script>
+<script src="assets/maps.js?v=18816605"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');
@@ -88,7 +89,7 @@
       var hs = document.createElement('button'); hs.type = 'button'; hs.className = 'draft-hs'; hs.textContent = 'Hide';
       hs.addEventListener('click', function () { hs.textContent = document.body.classList.toggle('draft-clean') ? 'Show' : 'Hide'; });
       box.appendChild(hs);
-      [[(spec.places || []).length, 'Places', 'no-places'], [spec.borders, 'Borders', 'no-borders']].concat((spec.areas || []).slice().reverse().map(function (a) { return [1, a.name, 'no-' + a.id]; })).forEach(function (o) {
+      [[(spec.places || []).length, 'Places', 'no-places'], [spec.borders, 'Borders', 'no-borders']].concat((spec.areas || []).filter(function (a) { return a.name; }).reverse().map(function (a) { return [1, a.name, 'no-' + a.id]; })).forEach(function (o) {
         if (!o[0]) return;
         var b = document.createElement('button'); b.type = 'button'; b.className = 'draft-hs'; b.textContent = o[1] + ' off';
         b.addEventListener('click', function () { b.textContent = o[1] + (document.body.classList.toggle(o[2]) ? ' on' : ' off'); });
