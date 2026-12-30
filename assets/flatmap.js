@@ -216,7 +216,7 @@
       places.forEach(function (q) { q.e.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); q.e.style.opacity = Math.min(1, q.vis * 2.5); q.z.setAttribute('transform', 'scale(' + S * pop(q.vis) * (small < 1 ? 0.5 : phone < 1 ? 0.8 : 1) + ')'); if (q.g) q.g.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); });
       var shown = t >= NAMES_AT - 0.001;
       if (st.all && !shown && bw >= 700) {                       // every name in the whole view: the largest size at which all have room
-        if (st.fitFor !== bw + 'x' + bh) { st.fitFor = bw + 'x' + bh; for (st.fitN = 2; st.fitN > 1 && layout(places, min, 1, st.fitN, false); st.fitN -= 0.1); }
+        if (st.fitFor !== bw + 'x' + bh) { st.fitFor = bw + 'x' + bh; for (st.fitN = 2; st.fitN > 0.75 && layout(places, min, 1, st.fitN, false); st.fitN -= 0.1); }
         N = st.fitN + (2 - st.fitN) * ramp(t, 0, NAMES_AT);
       }
       layout(places, v.k, S * (phone < 1 ? 0.8 : 1), N, shown);
