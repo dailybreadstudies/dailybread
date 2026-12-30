@@ -108,7 +108,8 @@
     el('path', { d: spec.lakes, transform: 'scale(.1)', 'class': 'flat-lake' }, all);
     el('path', { d: spec.land, transform: 'scale(.1)', 'class': 'flat-coast' }, all);
     if (spec.inset) el('polygon', { points: spec.inset.map(function (p) { return p.join(','); }).join(' '), 'class': 'flat-inset' }, all);
-    all = el('g', { 'clip-path': 'url(#flat-edge)' }, over);
+    el('rect', { width: W, height: H }, el('clipPath', { id: 'flat-edge2' }, el('defs', {}, over)));      // its own: a hidden drawing's clip hides everything
+    all = el('g', { 'clip-path': 'url(#flat-edge2)' }, over);
     var routes = el('g', { 'class': 'flat-routes' }, all), dots = el('g', { 'class': 'flat-dots' }, all), scale = el('path', { 'class': 'flat-scale' }, all);
     // a route breaks around every place it passes (stops); its arrowhead, if it has one, sits at the very end
     var legs = [];
