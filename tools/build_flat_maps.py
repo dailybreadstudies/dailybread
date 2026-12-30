@@ -110,6 +110,9 @@ PLACES = {
 }
 WEST, RAID, EAST = '#1b4f9c', '#c8102e', '#0f6a43'      # one colour per kind of journey
 
+# the map's own colours, in place of the site's: water, land, line (coast and rivers), inset (its border)
+COLORS = {'water': '#ffffff', 'inset': '#4f7b85'}
+
 
 def m(*lls):
     return [('main',) + p for p in lls]
@@ -304,6 +307,7 @@ def main():
     out = {
         'id': ID, 'title': 'The Viking world', 'draft': True, 'base': True, 'flat': True, 'size': SIZE,
         'baseWidth': 2.6,
+        'colors': COLORS,
         'inset': INSET, 'kmPerUnit': round(1 / PX_KM, 4),
         'relief': 'data/maps/base/%s-relief.webp' % ID,
         'named': [{'name': n, 'at': pt[n], 'll': list(PLACES[n][1:3]), 'source': PLACES[n][3], **({'dot': 'capital'} if n == 'Jerusalem' else {})} for n in PLACES],

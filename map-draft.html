@@ -40,7 +40,7 @@
     .flat-sea, .flat-lake { fill: var(--dbm-water); } .flat-landfill { fill: var(--dbm-paper); }
     .flat-coast, .flat-river, .flat-lake { stroke: var(--dbm-water-line); stroke-width: calc(0.9px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-coast, .flat-river { fill: none; } .flat-lake { stroke-width: calc(0.6px * var(--flat-line, 1)); }
-    .flat-inset { fill: none; stroke: #fff; stroke-width: calc(1px + 1px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; }
+    .flat-inset { fill: none; stroke: var(--flat-inset, #fff); stroke-width: calc(1px + 1px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; }
     .flat-route { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-dots { fill: #111; } .flat-scale { fill: none; stroke: #333; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.8; }
     .flat-tools { position: fixed; right: 0.6rem; top: calc(0.6rem + env(safe-area-inset-top, 0px)); z-index: 5; }
@@ -51,8 +51,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=62735b1d"></script>
-<script src="assets/maps.js?v=c0018cd9"></script>
+<script src="assets/flatmap.js?v=5bab7f41"></script>
+<script src="assets/maps.js?v=13f5e910"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');

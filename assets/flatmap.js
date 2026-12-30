@@ -27,6 +27,8 @@
   function open(spec, host) {
     var W = spec.size[0], H = spec.size[1];
     host.innerHTML = '';
+    var C = spec.colors || {}, vars = { water: '--dbm-water', land: '--dbm-paper', line: '--dbm-water-line', inset: '--flat-inset' };
+    for (var ck in vars) if (C[ck]) host.style.setProperty(vars[ck], C[ck]);
     var svg = el('svg', { 'class': 'flat-svg', role: 'img', 'aria-label': spec.title }, host);
     var defs = el('defs', {}, svg);
     el('path', { d: spec.land, transform: 'scale(.1)' }, el('clipPath', { id: 'flat-land' }, defs));
