@@ -27,7 +27,7 @@
   }
 
   // the symbols of the map key, about 12px wide, centred on 0,0
-  var SIZE = { militar: 1.4, bosattning: 1.6, strid: 1.6 };         // forts, longhouses and battles are drawn larger than the rest
+  var SIZE = { militar: 1.4, bosattning: 1.6, strid: 1.6, huvudstad: 1.9, skepp: 1 };         // forts, longhouses and battles are drawn larger than the rest
   function big(q) { return SIZE[q.p.kinds[0]] || 1; }
   function symbol(kind, g) {
     if (SIZE[kind]) g = el('g', { transform: 'scale(' + SIZE[kind] + ')' }, g);
@@ -41,14 +41,24 @@
       el('path', { d: 'M-4.7 3.1H4.7', stroke: '#fff', 'stroke-width': 0.8, fill: 'none' }, g);
     }
     else if (kind === 'stad') el('circle', { r: 4.6, 'class': 'fp-open' }, g);
-    else if (kind === 'strid') {                                 // crossed swords
+    else if (kind === 'skepp') {                                // a longship under sail, bound to the right
+      var hull = 'M-13.5 -5.2C-13.6 -0.4 -11.6 2 -9 2.3H8.6C11.6 2 13.2 -0.8 13 -6C13 -8 15.6 -8.2 15.4 -6.4C16.6 -8.6 14.6 -10.4 12.7 -9.2C11 -8 11.8 -4.6 9.6 -2.6H-9.4C-11.4 -3.4 -11.6 -6 -11.8 -8.4C-13.6 -8.6 -13.5 -7 -13.5 -5.2Z';
+      var hullLow = 'M-12.6 -1.4C-10.6 5.6 -6.4 7 0 7S10.6 5.6 12.4 -1.6Z', sail = 'M-7.4 -15.4H7.4Q9.6 -9.6 7 -4.4H-7Q-4.8 -9.6 -7.4 -15.4Z';
+      [hull, hullLow, sail, 'M0 -17.6V0'].forEach(function (d) { el('path', { d: d, fill: '#fff', stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round' }, g); });
+      el('path', { d: 'M0 -17.6V0', stroke: '#17130f', 'stroke-width': 1.2 }, g);
+      el('path', { d: sail, fill: '#fff' }, g);
+      el('path', { d: 'M-7.4 -15.4H-4.4Q-1.9 -9.6 -4.2 -4.4H-7Q-4.8 -9.6 -7.4 -15.4ZM-1.5 -15.4H1.5Q3.9 -9.6 1.4 -4.4H-1.4Q1 -9.6 -1.5 -15.4ZM4.4 -15.4H7.4Q9.6 -9.6 7 -4.4H4.2Q6.6 -9.6 4.4 -15.4Z', fill: '#c8102e' }, g);
+      el('path', { d: sail, fill: 'none', stroke: '#17130f', 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, g);
+      el('path', { d: hull, 'class': 'fp-ink' }, g); el('path', { d: hullLow, 'class': 'fp-ink' }, g);
+      [-7.5, -3.75, 0, 3.75, 7.5].forEach(function (x) { el('circle', { cx: x, cy: 0.4, r: 1.35, fill: '#fff' }, g); });
+    } else if (kind === 'strid') {                                 // crossed swords
       ['#fff', '#17130f'].forEach(function (c, i) {
         [1, -1].forEach(function (f) {
           el('path', { d: 'M-5.6 -6.4L3.4 3.6M1.2 5.4L5.2 1.6M3.6 3.8L6 6.4', transform: 'scale(' + f + ' 1)', fill: 'none', stroke: c, 'stroke-width': i ? 1.7 : 4, 'stroke-linecap': 'round' }, g);
         });
       });
     } else if (kind === 'ort') el('circle', { r: 3, 'class': 'fp-ink fp-edge' }, g);
-    else if (kind === 'huvudstad') el('rect', { x: -4.4, y: -4.4, width: 8.8, height: 8.8, 'class': 'fp-open' }, g);
+    else if (kind === 'huvudstad') el('rect', { x: -4.4, y: -4.4, width: 8.8, height: 8.8, fill: '#c8102e', stroke: '#fff', 'stroke-width': 1, 'paint-order': 'stroke' }, g);
     else if (kind === 'bosattning') {
       el('path', { d: 'M-8 4.6H8V0.6H9.5Q8.6 -3.6 6.6 -4.4Q0 -6 -6.6 -4.4Q-8.6 -3.6 -9.5 0.6H-8Z', fill: '#fff', stroke: '#fff', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, g);
       el('path', { d: 'M-8 0H8V4.6H-8Z', 'class': 'fp-wall' }, g);
@@ -81,7 +91,7 @@
     places.forEach(function (q) { q.show = q.due !== false && (show || q.force); if (!q.show && q.t) { q.t.classList.remove('on'); q.side = null; } });
     places = stay;
     var sym = places.map(function (q) {
-      var o = q.p.off || [0, 0], w = (q.p.kinds[0] === 'bosattning' ? 9.5 : 5.5) * s * big(q), h = 5.5 * s * big(q), two = q.p.kinds.length > 1 ? 13.5 * s : 0;
+      var o = q.p.off || [0, 0], w = ({ bosattning: 9.5, skepp: 14 }[q.p.kinds[0]] || 5.5) * s * big(q), h = (q.p.kinds[0] === 'skepp' ? 13 : 5.5) * s * big(q), two = q.p.kinds.length > 1 ? 13.5 * s : 0;
       return shift([-w - two, -h, w, h], q.p.at[0] * k + o[0] * s, q.p.at[1] * k + o[1] * s);
     }), done = [], left = 0;
     var rank = function (q) { return { centrum: 0, huvudstad: 0, stad: 1, handel: 1 }[q.p.kinds[0]]; };
@@ -153,10 +163,11 @@
     }
     var title = null;
     if (spec.bigTitle) { title = document.createElement('div'); title.className = 'flat-title'; spec.bigTitle.forEach(function (l) { var x = document.createElement('span'); x.textContent = l; title.appendChild(x); }); host.appendChild(title); }
-    var keyed = el('g', { 'class': 'flat-places' }, all);
+    var ships = el('g', { 'class': 'flat-ships' }, all), keyed = el('g', { 'class': 'flat-places' }, all);
     var always = el('g', { 'class': 'flat-always' }, all);       // Jerusalem: its square and name show in every view
     var places = (spec.places || []).map(function (p) {
-      var jeru = p.kinds[0] === 'huvudstad', g = el('g', {}, jeru ? always : keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
+      var jeru = p.kinds[0] === 'huvudstad', g = el('g', {}, jeru ? always : p.kinds[0] === 'skepp' ? ships : keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
+      if (p.flip) s = el('g', { transform: 'scale(-1 1)' }, s);
       p.kinds.forEach(function (k, i) { symbol(k, i ? el('g', { transform: 'translate(-13.5 0.6)' }, s) : s); });
       return { p: p, e: g, z: z, vis: 1, force: jeru, always: jeru, group: p.g ? p.g : p.home ? 1 : p.at[0] < 1000 && p.at[1] < 470 && !jeru ? 5 : !p.kinds.length || p.kinds[0] === 'bosattning' ? 4 : p.kinds[0] === 'stad' || jeru ? 2 : 3 };      // group: the stage it belongs to
     });
@@ -170,7 +181,7 @@
     function measure() { places.forEach(function (q) { if (q.t) q.w = Math.max.apply(null, Array.from(q.t.children).map(function (c) { return c.getComputedTextLength(); })) + 1; }); }
     measure();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); if (v.k) draw(true); });
-    function placeAt(c) { var b = null, d = 30; places.forEach(function (q) { var e = Math.hypot(q.p.at[0] - c[0], q.p.at[1] - c[1]); if (e < d) { d = e; b = q; } }); return b; }
+    function placeAt(c) { var b = null, d = 30; places.forEach(function (q) { if (q.p.kinds[0] === 'skepp') return; var e = Math.hypot(q.p.at[0] - c[0], q.p.at[1] - c[1]); if (e < d) { d = e; b = q; } }); return b; }
     legs.forEach(function (l) { l.qa = l.from && placeAt(l.c[0]); l.qb = l.to && placeAt(l.c[l.c.length - 1]); });
     // a plain route dot right beside a symbol gives way to it
     marks.forEach(function (m) {

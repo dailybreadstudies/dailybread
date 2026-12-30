@@ -76,15 +76,15 @@
     .flat-route { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-dots { fill: #111; } .flat-scale { fill: none; stroke: #333; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.8; }
     .flat-tools { position: fixed; right: 0.6rem; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); z-index: 5; }
-    body.draft-clean .flat-routes, body.draft-clean .flat-scale { display: none; }
+    body.draft-clean .flat-routes, body.draft-clean .flat-ships, body.draft-clean .flat-scale { display: none; }
     .draft-err { padding: 2rem; font: 1rem/1.5 var(--sans, Inter, sans-serif); }
   </style>
 </head>
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=263ff204"></script>
-<script src="assets/maps.js?v=e8ff8ba9"></script>
+<script src="assets/flatmap.js?v=615fe71a"></script>
+<script src="assets/maps.js?v=d976ca25"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');

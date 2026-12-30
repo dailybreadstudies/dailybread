@@ -154,10 +154,12 @@ KEY_PLACES = [
 # photo and carried onto this projection through some 80 known points, then eased off the coast: tools/viking-routes.json, in canvas
 # units. stops = where the line passes one of the key's places (it breaks around the symbol); arrow = a head at the end.
 ROUTE_COLOR = '#c8102e'
+# Viking ships on the routes: (route, how far along it, 0 to 1), facing the way the route runs
+SHIPS = [('n-south', 0.42), ('i-980', 0.5), ('s-844', 0.66), ('s-riviera', 0.45), ('s-jorsala', 0.86)]
 
 # the map's own colours, in place of the site's: water, land, line (coast and rivers), inset (its border)
-# Land and sea are those of John's globe illustration (30 Dec 2026). Borders are grey: white does not show on this land.
-COLORS = {'water': '#c4d8dd', 'land': '#f2f3f0', 'line': '#7f9fa9', 'inset': '#7f9fa9', 'border': '#b4bdbf'}
+# The sea is that of John's globe illustration, the land pure white to stand out from it (30 Dec 2026). Borders are grey: white does not show on this land.
+COLORS = {'water': '#c4d8dd', 'land': '#ffffff', 'line': '#7f9fa9', 'inset': '#7f9fa9', 'border': '#b4bdbf'}
 RED = {'raid': '#efb7b0', 'home': '#dc6a61', 'settled': '#8f1d27'}       # light: plunder and taxes; medium: the homeland; dark: settled land
 
 
@@ -420,6 +422,11 @@ def main():
         'borders': ''.join(path(q.coords, False) for q in solid), 'bordersDotted': ''.join(path(q.coords, False) for q in dotted),
         'credit': 'Coastline, lakes, rivers and relief: Natural Earth (public domain).',
     }
+    for rid, f in SHIPS:
+        c = np.array(next(r_['line'] for r_ in routes if r_['id'] == rid), float)
+        d = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]
+        x, y = (np.interp([f * d[-1], min(f + 0.05, 1) * d[-1]], d, c[:, k]) for k in (0, 1))
+        out['places'].append({'n': '', 'kinds': ['skepp'], 'at': [round(float(x[0]), 1), round(float(y[0]), 1)], 'side': 'r', 'g': 2, **({'flip': 1} if x[1] < x[0] else {})})
     for p in out['places']:
         if p['n'] in ('Kanarieöarna', 'New York', 'Aleppo'):
             p['g'] = 2                                   # comes with the routes
