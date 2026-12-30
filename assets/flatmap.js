@@ -37,6 +37,7 @@
     el('rect', { width: W, height: H, 'class': 'flat-sea' }, all);
     el('path', { d: spec.land, transform: 'scale(.1)', 'class': 'flat-landfill' }, all);
     el('image', { href: spec.relief, width: W, height: H, preserveAspectRatio: 'none', 'clip-path': 'url(#flat-land)', 'class': 'flat-relief' }, all);
+    if (spec.borders) el('path', { d: spec.borders, transform: 'scale(.1)', 'class': 'flat-border' }, all);
     el('path', { d: spec.rivers, transform: 'scale(.1)', 'class': 'flat-river' }, all);
     el('path', { d: spec.lakes, transform: 'scale(.1)', 'class': 'flat-lake' }, all);
     el('path', { d: spec.land, transform: 'scale(.1)', 'class': 'flat-coast' }, all);

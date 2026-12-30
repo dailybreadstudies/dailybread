@@ -40,6 +40,9 @@
     .flat-sea, .flat-lake { fill: var(--dbm-water); } .flat-landfill { fill: var(--dbm-paper); }
     .flat-coast, .flat-river, .flat-lake { stroke: var(--dbm-water-line); stroke-width: calc(0.9px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-coast, .flat-river { fill: none; } .flat-lake { stroke-width: calc(0.6px * var(--flat-line, 1)); }
+    .flat-border { fill: none; stroke: #fff; stroke-width: calc(1.3px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+    body.no-borders .flat-border { display: none; }
+    .flat-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
     .flat-inset { fill: none; stroke: var(--flat-inset, #fff); stroke-width: calc(1px + 1px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; }
     .flat-route { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-dots { fill: #111; } .flat-scale { fill: none; stroke: #333; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.8; }
@@ -51,8 +54,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=5bab7f41"></script>
-<script src="assets/maps.js?v=13f5e910"></script>
+<script src="assets/flatmap.js?v=9c58f551"></script>
+<script src="assets/maps.js?v=fea36403"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');
@@ -66,7 +69,13 @@
       var box = document.createElement('div'); box.className = 'flat-tools';
       var hs = document.createElement('button'); hs.type = 'button'; hs.className = 'draft-hs'; hs.textContent = 'Hide';
       hs.addEventListener('click', function () { hs.textContent = document.body.classList.toggle('draft-clean') ? 'Show' : 'Hide'; });
-      box.appendChild(hs); document.body.appendChild(box);
+      box.appendChild(hs);
+      if (spec.borders) {
+        var bb = document.createElement('button'); bb.type = 'button'; bb.className = 'draft-hs'; bb.textContent = 'Borders off';
+        bb.addEventListener('click', function () { bb.textContent = document.body.classList.toggle('no-borders') ? 'Borders on' : 'Borders off'; });
+        box.appendChild(bb);
+      }
+      document.body.appendChild(box);
     }).catch(function (e) { host.innerHTML = '<p class="draft-err">The map could not load. (' + e.message + ')</p>'; });
   }
   else if (!window.DBMaps) document.body.innerHTML = '<p class="draft-err">The map tool could not load.</p>';

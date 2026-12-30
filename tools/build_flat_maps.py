@@ -3,7 +3,8 @@
 
     git clone --depth 1 --filter=blob:none --sparse https://github.com/nvkelso/natural-earth-vector /tmp/ne/nev
     git -C /tmp/ne/nev sparse-checkout set --no-cone /geojson/ne_10m_land.geojson /geojson/ne_10m_lakes.geojson \\
-        /geojson/ne_10m_lakes_europe.geojson /geojson/ne_10m_lakes_historic.geojson /geojson/ne_10m_rivers_lake_centerlines.geojson
+        /geojson/ne_10m_lakes_europe.geojson /geojson/ne_10m_lakes_historic.geojson \\
+        /geojson/ne_10m_admin_0_boundary_lines_land.geojson /geojson/ne_10m_rivers_lake_centerlines.geojson
     git clone --depth 1 --filter=blob:none --no-checkout https://github.com/nvkelso/natural-earth-raster /tmp/ne/r
     git -C /tmp/ne/r checkout HEAD -- 10m_rasters/GRAY_HR_SR/GRAY_HR_SR.tif
     pip install shapely pyproj numpy pillow
@@ -111,7 +112,7 @@ PLACES = {
 WEST, RAID, EAST = '#1b4f9c', '#c8102e', '#0f6a43'      # one colour per kind of journey
 
 # the map's own colours, in place of the site's: water, land, line (coast and rivers), inset (its border)
-COLORS = {'water': '#ffffff', 'inset': '#4f7b85'}
+COLORS = {'water': '#ffffff', 'land': '#e6dac5', 'inset': '#4f7b85'}
 
 
 def m(*lls):
@@ -237,6 +238,27 @@ def build():
     return land, lakes, rivers
 
 
+# Modern borders. John's choice (30 Dec 2026): no lines for Judea, Samaria or Gaza, and the Golan inside Israel (Natural Earth's
+# Israel-Syria line is already the one east of it). Of the other lines Natural Earth marks as disputed, only ordinary borders with
+# a small open question are drawn, so they have no holes; Crimea, Western Sahara and the Cyprus line are not.
+BORDER_KEEP = [{'Israel', 'Syria'}, {'Israel', 'Lebanon'}, {'Syria', 'Lebanon'}, {'Morocco', 'Algeria'}, {'Portugal', 'Spain'},
+               {'Croatia', 'Slovenia'}, {'Republic of Serbia', 'Croatia'}, {'Egypt', 'Sudan'}]
+
+
+def borders():
+    out = []
+    for f in feats('ne_10m_admin_0_boundary_lines_land.geojson'):
+        pr = f['properties']
+        pair = {pr['ADM0_LEFT'], pr['ADM0_RIGHT']}
+        if pair == {'Israel', 'Palestine'} or not (pr['FEATURECLA'].startswith('International') or pair in BORDER_KEEP):
+            continue
+        if 'Palestine' in pair:                  # its outer edges are Israel's borders with Jordan and Egypt here
+            print('border kept as Israel\'s: %s' % sorted(pair))
+        for fr in FRAMES.values():
+            out += [q.simplify(0.12) for q in parts(fr.geom(shape(f['geometry'])), 'LineString')]
+    return out
+
+
 def points():
     return {n: tuple(round(float(v), 1) for v in FRAMES[f].xy(lon, lat)) for n, (f, lon, lat, _) in PLACES.items()}
 
@@ -314,6 +336,7 @@ def main():
         'moves': [{'id': r[0], 'text': r[1], 'color': r[2], 'line': r[6],
                    'stops': [14 * k for k, q in enumerate(r[4]) if isinstance(q, str)]} for r in lines],
         'land': poly_path(land), 'lakes': poly_path(lakes), 'rivers': ''.join(path(q.coords, False) for q in rivers),
+        'borders': ''.join(path(q.coords, False) for q in borders()),
         'credit': 'Coastline, lakes, rivers and relief: Natural Earth (public domain).',
     }
     p = os.path.join(MAPS, ID + '.json')
