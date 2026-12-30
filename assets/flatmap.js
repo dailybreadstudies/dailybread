@@ -28,7 +28,8 @@
 
   // the symbols of the map key, about 12px wide, centred on 0,0
   var SIZE = { centrum: 1.35, handel: 1.25, militar: 1.4, bosattning: 1.6, strid: 1.6, huvudstad: 1.9, skepp: 0.86 };         // how much larger than the plain town circle each kind is drawn
-  function big(q) { return SIZE[q.p.kinds[0]] || 1; }
+  function big(q) { return (SIZE[q.p.kinds[0]] || 1) * (q.fit || 1); }
+  var PHONE = { stad: 1.1, ort: 1.1, centrum: 1.1, kunglig: 1.1, bosattning: 0.9 };      // John's sizes for phones, against the others
   function symbol(kind, g) {
     if (SIZE[kind]) g = el('g', { transform: 'scale(' + SIZE[kind] + ')' }, g);
     if (kind === 'centrum') { el('circle', { r: 6, 'class': 'fp-open' }, g); el('path', { d: 'M0 -4.2L4.2 0L0 4.2L-4.2 0Z', 'class': 'fp-ink' }, g); }
@@ -353,6 +354,8 @@
     function seen(q) { return gone(q) ? 0 : Math.min(q.vis, 1); }
     // the view: k = screen pixels per map unit, (x, y) = the map point at the middle of the screen
     var v = {}, min = 1, bw, bh, last = 0, FILM = window.innerWidth >= 1000 && !matchMedia('(pointer: coarse)').matches ? 2.6 : Math.min(window.innerWidth, window.innerHeight) < 500 ? 1.4 : 2, st = { moving: false, extra: 1, late: true, west: true, regions: true, homeIn: true };      // FILM: pixels per map unit in the picture
+    // the map stays on the screen; on a phone held upright it may rise a little further, clear of the bar and the key's button
+    function holdY(y, hh, k) { var up = bw < 700 && bh > bw ? 65 / k : 0; return Math.min(Math.max(y, Math.min(hh, H / 2)), Math.max(H - hh, H / 2) + up); }
     function fit() { v = { k: min, x: W / 2, y: H / 2 }; }
     function size() {
       var whole = !v.k || v.k <= min * 1.001;
@@ -367,7 +370,7 @@
       v.k = Math.min(Math.max(v.k, min), Math.max(min * 12, 6));
       var hw = bw / 2 / v.k, hh = bh / 2 / v.k;
       v.x = hw * 2 >= W ? W / 2 : Math.min(Math.max(v.x, hw), W - hw);
-      v.y = hh * 2 >= H ? H / 2 : Math.min(Math.max(v.y, hh), H - hh);
+      v.y = holdY(v.y, hh, v.k);
       var box = [v.x - hw, v.y - hh, hw * 2, hh * 2].join(' ');
       over.setAttribute('viewBox', box);
       if (!st.moving) svg.setAttribute('viewBox', box);
@@ -380,12 +383,15 @@
         if (!clear) qrOpen(false);
       }
       var ph = phone(), grow = ph ? 0 : ramp(t, GROW_AT, GROWN_AT);
-      var S = ph ? 0.6 : (1 + 0.5 * ramp(t, 0.05, NAMES_AT)) * (1 + grow), N = ph ? 1.05 : 2 * (1 + grow);       // symbols and dots; names
+      var S = ph ? 0.6 : (1 + 0.5 * ramp(t, 0.05, NAMES_AT)) * (1 + grow), N = ph ? 1.08 + 0.12 * ramp(t, 0.24, 0.36) : 2 * (1 + grow);       // symbols and dots; names
       var u = 1 / v.k, lw = ph ? 0.62 : 1 + (S - 1) * 0.5, gap = (places.length ? 10 : GAP) * S * u, len = 13 * lw * u, half = 4.6 * lw * u;
-      layout.pad = ph ? 5 : 0;
+      layout.pad = ph ? 1.5 : 0;
       places.forEach(function (q) {
         q.hush = ph && !q.always && t < FAR[step(q)]; q.tiny = ph && !q.always && t < 0.1 && step(q) === 2 && ['skepp', 'bosattning', 'strid'].indexOf(q.p.kinds[0]) < 0;
         q.e.style.display = q.tiny ? 'none' : '';
+        q.fit = ph && PHONE[q.p.kinds[0] || 'ort'] || 1;
+        var crown = q.fit === 1 && q.p.kinds[1] === 'kunglig' && q.e.querySelector('.k-kunglig');      // a crown beside a symbol that keeps its size
+        if (crown) Array.from(crown.children).forEach(function (e) { e.style.transform = ph ? 'scale(' + PHONE.kunglig + ')' : ''; });
       });
       legs.forEach(function (l) {
         var g0 = l.from ? gap * (l.qa ? seen(l.qa) : 1) : 0, g1 = l.to ? gap * (l.qb ? seen(l.qb) : 1) : 0;      // no gap until the place is there
@@ -416,7 +422,7 @@
         if (m.sq) { r *= 1.15; m.e.setAttribute('x', m.p.at[0] - r); m.e.setAttribute('y', m.p.at[1] - r); m.e.setAttribute('width', 2 * r); m.e.setAttribute('height', 2 * r); }
         else m.e.setAttribute('r', r);
       });
-      places.forEach(function (q) { q.e.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); q.e.style.opacity = Math.min(1, q.vis * 2.5); q.z.setAttribute('transform', 'scale(' + S * pop(q.vis) + ')'); if (q.g) q.g.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); });
+      places.forEach(function (q) { q.e.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); q.e.style.opacity = Math.min(1, q.vis * 2.5); q.z.setAttribute('transform', 'scale(' + S * (q.fit || 1) * pop(q.vis) + ')'); if (q.g) q.g.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); });
       places.forEach(function (q) { q.gone = gone(q); });
       card = null;
       if (key && key.open() && v.k <= min * 1.02) {              // the open key, in the names' own measure: in the whole view they keep clear of it
@@ -489,7 +495,7 @@
       st.frame = function (at) {
         if (at === 3) { var b = INKS[1].b; return { k: Math.max(min, 0.99 * Math.min(bh / b.h, bw / b.w)), x: b.x + b.w / 2, y: b.y + b.h / 2 }; }
         // the settled land in Europe, below Iceland; then from Iceland across to New York
-        if (at > 5) { var w = spec.views[at - 6]; return { k: Math.max(min, Math.min(bh / w.h, bw / w.w)), x: w.at[0], y: w.at[1] }; }
+        if (at > 5) { var w = spec.views[at - 6], k = Math.max(min, Math.min(bh / w.h, bw / w.w)); return { k: k, x: w.at[0], y: w.at[1] + (bw < 700 && bh > bw ? 65 / k : 0) }; }      // on a phone clear of the bar and the key's button
         if (at === 4) return { k: Math.max(min, Math.min(bh / 500, bw / 660)), x: 1232, y: 600 };
         if (at === 5) return { k: Math.max(min, Math.min(bh / 640, bw / 1000)), x: 500, y: 408 };
         return { k: Math.max(min, 0.6 * Math.min(bh / hb.h, bw / hb.w)), x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
@@ -633,7 +639,7 @@
       function finish() { cancelAnimationFrame(raf); T = ENDS[goal]; if (st.cam) v = Object.assign({}, st.cam.b); st.cam = null; rest(); }
       function hold(c) {                                         // where the edge of the map stops it, so that a glide ends without a jolt
         var hw = bw / 2 / c.k, hh = bh / 2 / c.k;
-        c.x = hw * 2 >= W ? W / 2 : Math.min(Math.max(c.x, hw), W - hw); c.y = hh * 2 >= H ? H / 2 : Math.min(Math.max(c.y, hh), H - hh);
+        c.x = hw * 2 >= W ? W / 2 : Math.min(Math.max(c.x, hw), W - hw); c.y = holdY(c.y, hh, c.k);
         return c;
       }
       // a dot: straight to that stage, finished, without playing what lies between
