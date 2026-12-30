@@ -41,6 +41,7 @@
     else if (kind === 'ort') el('circle', { r: 3, 'class': 'fp-ink fp-edge' }, g);
     else if (kind === 'huvudstad') el('rect', { x: -4.4, y: -4.4, width: 8.8, height: 8.8, 'class': 'fp-open' }, g);
     else if (kind === 'bosattning') {
+      el('path', { d: 'M-8 4.6H8V0.6H9.5Q8.6 -3.6 6.6 -4.4Q0 -6 -6.6 -4.4Q-8.6 -3.6 -9.5 0.6H-8Z', fill: '#fff', stroke: '#fff', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, g);
       el('path', { d: 'M-8 0H8V4.6H-8Z', 'class': 'fp-wall' }, g);
       el('path', { d: 'M-9.5 0.6Q-8.6 -3.6 -6.6 -4.4Q0 -6 6.6 -4.4Q8.6 -3.6 9.5 0.6Z', 'class': 'fp-roof' }, g);
       el('path', { d: 'M-1.4 4.6V1.4H1.4V4.6Z', 'class': 'fp-ink' }, g);
@@ -95,7 +96,7 @@
   function open(spec, host) {
     var W = spec.size[0], H = spec.size[1];
     host.innerHTML = '';
-    var C = spec.colors || {}, vars = { water: '--dbm-water', land: '--dbm-paper', line: '--dbm-water-line', inset: '--flat-inset' };
+    var C = spec.colors || {}, vars = { water: '--dbm-water', land: '--dbm-paper', line: '--dbm-water-line', inset: '--flat-inset', border: '--flat-border' };
     for (var ck in vars) if (C[ck]) host.style.setProperty(vars[ck], C[ck]);
     // two drawings on top of each other: the map itself, and the routes, symbols and names. The stages slide a picture of the map
     // (film) in between, so that the camera can move smoothly without redrawing every coast
@@ -317,7 +318,7 @@
         if (pic.naturalWidth) { g.save(); g.scale(0.1, 0.1); g.clip(land); g.scale(10, 10); g.drawImage(pic, 0, 0, W, H); g.restore(); }
         tenth(function () {
           if (borders) {
-            g.strokeStyle = '#fff'; g.lineWidth = 2.1 * px; g.stroke(new Path2D(spec.borders));
+            g.strokeStyle = col('--flat-border') || '#fff'; g.lineWidth = 2.1 * px; g.stroke(new Path2D(spec.borders));
             g.save(); g.lineCap = 'round'; g.lineWidth = 3 * px; g.setLineDash([0.1, 6 * px]); g.stroke(new Path2D(spec.bordersDotted)); g.restore();
           }
           g.strokeStyle = line; g.lineWidth = 1.5 * px; g.stroke(new Path2D(spec.rivers));

@@ -17,6 +17,7 @@ a "flat" map to assets/flatmap.js, which draws it as SVG. No map tiles, so no Mo
 Frames: each has its own projection and its own part of the canvas.
 Natural Earth is public domain. Modern reservoirs are left out: the Volga and the Dnieper had none.
 """
+import hashlib
 import json
 import math
 import os
@@ -154,7 +155,9 @@ KEY_PLACES = [
 ROUTE_COLOR = '#c8102e'
 
 # the map's own colours, in place of the site's: water, land, line (coast and rivers), inset (its border)
-COLORS = {}        # the site's own (white water and '#e6dac5' land were tried on 30 Dec 2026)
+# Land and sea are those of John's globe illustration (30 Dec 2026). Borders are grey: white does not show on this land.
+COLORS = {'water': '#c4d8dd', 'land': '#f2f3f0', 'line': '#7f9fa9', 'inset': '#7f9fa9', 'border': '#b4bdbf'}
+RED = {'raid': '#efb7b0', 'home': '#dc6a61', 'settled': '#8f1d27'}       # light: plunder and taxes; medium: the homeland; dark: settled land
 
 
 def smooth(pts, steps=14):
@@ -338,11 +341,11 @@ def areas(land):
     empty = unary_union([Polygon(np.column_stack(FRAMES['main'].xy(*zip(*ring)))) for ring in COLONY['main'][:2]]).union(inset)
     west = inset.union(box(777, 100, 1000, 300))
     before = raid.union(colony.difference(empty)).buffer(0.6)
-    return [{'id': 'before', 'color': '#a9ae93', 'd': cut(before.difference(home))},
-            {'id': 'raid', 'name': 'Raided', 'color': '#a9ae93', 'd': cut(raid)},
-            {'id': 'colony', 'name': 'Settled', 'color': '#ecd02c', 'd': cut(colony.difference(west))},
-            {'id': 'colonywest', 'color': '#ecd02c', 'd': cut(colony.intersection(west))},      # Iceland and Greenland: a stage of their own
-            {'id': 'homeland', 'name': 'Homeland', 'color': '#f28a2e', 'd': cut(home)}]
+    return [{'id': 'before', 'color': RED['raid'], 'd': cut(before.difference(home))},
+            {'id': 'raid', 'name': 'Raided', 'color': RED['raid'], 'd': cut(raid)},
+            {'id': 'colony', 'name': 'Settled', 'color': RED['settled'], 'd': cut(colony.difference(west))},
+            {'id': 'colonywest', 'color': RED['settled'], 'd': cut(colony.intersection(west))},      # Iceland and Greenland: a stage of their own
+            {'id': 'homeland', 'name': 'Homeland', 'color': RED['home'], 'd': cut(home)}]
 
 
 def spread(routes, places):
@@ -388,8 +391,8 @@ def relief(scale=1.4):
     d = out - flat
     rgba = np.zeros(X.shape + (4,), np.uint8)
     dark = d < 0
-    rgba[..., :3] = np.where(dark[..., None], (0x5b, 0x47, 0x33), (0xff, 0xfb, 0xf2))
-    rgba[..., 3] = np.clip(np.where(dark, -d * 1.7, d * 2.2), 0, 215)
+    rgba[..., :3] = np.where(dark[..., None], (0x46, 0x4e, 0x52), (0xff, 0xff, 0xff))
+    rgba[..., 3] = np.clip(np.where(dark, -d * 1.4, d * 1.8), 0, 215)
     p = os.path.join(MAPS, 'base', ID + '-relief.webp')
     Image.fromarray(rgba).save(p, quality=60, alpha_quality=55, method=6)
     print('wrote %s (%d KB)' % (p, os.path.getsize(p) // 1024))
@@ -406,7 +409,7 @@ def main():
         'baseWidth': 2.9,
         'colors': COLORS,
         'inset': INSET, 'kmPerUnit': round(1 / PX_KM, 4),
-        'relief': 'data/maps/base/%s-relief.webp' % ID,
+        'relief': 'data/maps/base/%s-relief.webp?v=%s' % (ID, hashlib.md5(open(os.path.join(MAPS, 'base', ID + '-relief.webp'), 'rb').read()).hexdigest()[:8]),
         'named': [],                          # no plain dots: the key's places have their own symbols
         'moves': [dict(m, color=ROUTE_COLOR) for m in routes],
         'land': poly_path(land), 'lakes': poly_path(lakes), 'rivers': ''.join(path(q.coords, False) for q in rivers),
