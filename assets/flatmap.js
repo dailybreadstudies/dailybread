@@ -165,7 +165,7 @@
       var whole = !v.k || v.k <= min * 1.001;
       bw = host.clientWidth; bh = host.clientHeight; min = Math.min(bw / W, bh / H);
       if (whole) fit();
-      if (st.frame && !st.moving && st.at === 1 && !st.touched) v = st.frame();
+      if (st.frame && !st.moving && (st.at === 1 || st.at === 3) && !st.touched) v = st.frame(st.at);
       draw(true);
     }
     function draw(force) {
@@ -272,7 +272,11 @@
 
       // where the homeland is, and the frame that gives it 60% of the screen
       var hp = svg.querySelector('.flat-area-homeland').getBBox(), hb = { x: hp.x / 10, y: hp.y / 10, w: hp.width / 10, h: hp.height / 10 };
-      st.frame = function () { return { k: Math.max(min, 0.6 * Math.min(bh / hb.h, bw / hb.w)), x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 }; };
+      // and at stage 3 the raided land as large as the screen allows
+      st.frame = function (at) {
+        if (at === 3) { var b = INKS[1].b; return { k: Math.max(min, 0.99 * Math.min(bh / b.h, bw / b.w)), x: b.x + b.w / 2, y: b.y + b.h / 2 }; }
+        return { k: Math.max(min, 0.6 * Math.min(bh / hb.h, bw / hb.w)), x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
+      };
       var hx = hb.x + hb.w / 2, hy = hb.y + hb.h / 2;
       function whole() { return { k: min, x: W / 2, y: H / 2 }; }
 
@@ -332,7 +336,7 @@
         madeFor = key; film.innerHTML = '';
         film.appendChild(paint({ x: 0, y: 0, w: W, h: H }, [], borders, FILM));
         INKS.forEach(function (k) {
-          var res = k.id === 'homeland' ? FILM : Math.min(FILM, Math.max(0.9, min * 1.15 * (window.devicePixelRatio || 1)));      // the later layers are seen in the whole view only
+          var res = k.id === 'homeland' ? FILM : Math.min(FILM, Math.max(0.9, st.frame(3).k * (window.devicePixelRatio || 1)));      // the later layers are never seen closer than this
           k.full = paint(k.b, k.show, borders, res); k.at = -1;
           k.c = document.createElement('canvas'); k.c.width = k.full.width; k.c.height = k.full.height;
           k.c.style.left = k.b.x * FILM + 'px'; k.c.style.top = k.b.y * FILM + 'px'; k.c.style.width = k.b.w * FILM + 'px'; k.c.style.height = k.b.h * FILM + 'px'; film.appendChild(k.c);
@@ -409,7 +413,7 @@
           st.wait = false; make();
           if (goal === LAST) { kept = ['no-places', 'no-homeland', 'no-colony', 'no-raid', 'draft-clean'].filter(function (c) { return document.body.classList.contains(c); }); kept.forEach(function (c) { document.body.classList.remove(c); }); }
           goal = to; tell(); st.touched = false;
-          st.cam = { a: Object.assign({}, v), b: to === 1 ? st.frame() : whole(), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : 1.6) : to === 1 ? 3 : 1.8, soft: to === 2 };
+          st.cam = { a: Object.assign({}, v), b: to === 1 || to === 3 ? st.frame(to) : whole(), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : to === 3 ? 3.6 : 3) : to === 1 ? 3 : 1.8, soft: to >= 2 };
           if (to === 2 && dir < 0) { st.cam.wait = 0; st.cam.dur = 1.6; }
           if (Math.abs(st.cam.b.k / v.k - 1) < 1e-3 && Math.hypot(st.cam.b.x - v.x, st.cam.b.y - v.y) < 1) st.cam = null;
           st.moving = true; clock = performance.now(); raf = requestAnimationFrame(tick);
