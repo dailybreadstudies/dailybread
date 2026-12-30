@@ -109,6 +109,76 @@ PLACES = {
     'Abaskun': ('main', 54.0, 36.95, 'approximate: south-east Caspian shore'),
     'Jerusalem': ('main', 35.216, 31.769, GN),
 }
+# The places on the example's key (John, 30 Dec 2026), under its Swedish names. Kinds: centrum (Fornnordiskt centrum), handel
+# (handelscentrum), militar (militärt centrum), kunglig (Kungligt centrum), stad (Stadscentrum), bosattning (Fornnordisk bosättning).
+# (name or '' where the example prints none, second line, kinds, frame, lon, lat, label side, offset in px or None). Two kinds: drawn side by side.
+KEY_PLACES = [
+    ('Kaupang', '', ['centrum', 'kunglig'], 'main', 10.10, 59.01, 'l', None),
+    ('Birka', '', ['centrum'], 'main', 17.545, 59.336, 'br', None),
+    ('Ribe', '', ['centrum'], 'main', 8.770, 55.331, 'l', None),
+    ('Hedeby', '', ['centrum'], 'main', 9.565, 54.491, 'l', None),
+    ('Dublin', '', ['centrum', 'kunglig'], 'main', -6.249, 53.333, 'l', None),
+    ('York', '', ['centrum', 'kunglig'], 'main', -1.083, 53.958, 'r', None),
+    ('Novgorod', '(Holmgård)', ['centrum', 'kunglig'], 'main', 31.271, 58.521, 'r', None),
+    ('Kiev (Könugård)', '', ['centrum', 'kunglig'], 'main', 30.524, 50.455, 'r', None),
+    ('Nunguvik', '', ['handel'], 'inset', -72.81, 64.17, 't', None),           # where the example has it; the site itself (73.0 N, 80.6 W) is off the top of the inset
+    ('Thingvellir', '', ['handel'], 'main', -21.13, 64.26, 'r', None),
+    ('Borg', '', ['handel'], 'main', 13.79, 68.25, 'r', None),
+    ('Lade', '', ['handel', 'kunglig'], 'main', 10.44, 63.447, 'r', None),
+    ('Orkneyöarna', '', ['handel', 'kunglig'], 'main', -2.959, 58.985, 'l', None),
+    ('Gotland', '', ['handel'], 'main', 18.75, 57.62, 'r', None),
+    ('Seeburg', '', ['handel'], 'main', 21.16, 56.535, 'r', None),
+    ('Truso', '', ['handel'], 'main', 19.45, 54.07, 'r', None),
+    ('Staraja Ladoga (Aldeigjuborg)', '', ['handel'], 'main', 32.294, 59.999, 'tr', None),
+    ('Rostov', '', ['handel'], 'main', 39.41, 57.19, 'br', None),
+    ('Bulgar', '', ['handel'], 'main', 49.031, 54.974, 'r', None),
+    ('Waterford', '', ['militar'], 'main', -7.11, 52.26, 'bl', None),
+    ('Jomsborg', '', ['militar'], 'main', 14.61, 53.84, 't', None),
+    ('Gnezdovo', '', ['militar'], 'main', 31.88, 54.78, 'r', None),
+    ('Nantes', '', ['militar'], 'main', -1.553, 47.217, 'r', None),
+    ('Noirmoutier', '', ['militar'], 'main', -2.25, 47.01, 'l', (-3, 3)),
+    ('', '', ['militar'], 'main', 7.3, 53.45, 'r', None),                       # Frisian coast
+    ('', '', ['militar'], 'main', 3.6, 51.52, 'r', None),                       # Walcheren
+    ('', '', ['militar'], 'main', 1.10, 49.44, 'r', None),                      # Rouen
+    ('', '', ['militar'], 'main', -5.973, 37.383, 'r', (-9, 11)),               # below Seville
+    ('', '', ['militar'], 'main', 4.630, 43.677, 'r', (0, 13)),                 # the Camargue, below Arles
+    ('Uppsala', '', ['kunglig'], 'main', 17.63, 59.90, 't', None),
+    ('Jelling', '', ['kunglig'], 'main', 9.42, 55.756, 't', (3, -1)),
+    ('Roskilde', '', ['kunglig'], 'main', 12.08, 55.64, 'r', None),
+    ('', '', ['kunglig'], 'main', 5.28, 59.35, 'r', None),                      # Avaldsnes
+    ('', '', ['kunglig'], 'main', 13.44, 58.39, 'r', None),                     # Västergötland (Skara)
+    ('', '', ['kunglig'], 'main', 16.0, 58.45, 'r', None),                      # Östergötland
+    ('London', '', ['stad'], 'main', -0.126, 51.509, 'l', None),
+    ('Dorestad', '', ['stad'], 'main', 5.342, 51.974, 'br', None),
+    ('Hamburg', '', ['stad'], 'main', 10.0, 53.55, 'b', None),
+    ('Paris', '', ['stad'], 'main', 2.349, 48.853, 'r', None),
+    ('La Coruña', '', ['stad'], 'main', -8.396, 43.371, 'r', None),
+    ('Pamplona', '', ['stad'], 'main', -1.64, 42.81, 'b', None),
+    ('Lissabon', '', ['stad'], 'main', -9.150, 38.725, 'r', None),
+    ('Sevilla', '', ['stad'], 'main', -5.973, 37.383, 'r', None),
+    ('Asilah', '', ['stad'], 'main', -6.03, 35.47, 'l', None),
+    ('Mazimma', '', ['stad'], 'main', -3.88, 35.22, 'b', None),
+    ('Arles', '', ['stad'], 'main', 4.630, 43.677, 'l', None),
+    ('Pisa', '', ['stad'], 'main', 10.404, 43.709, 'r', None),
+    ('Rom', '', ['stad'], 'main', 12.49, 41.89, 'r', None),
+    ('Kherson', '', ['stad'], 'main', 33.49, 44.61, 'r', None),
+    ('Sarkel', '', ['stad'], 'main', 42.25, 47.75, 'l', None),
+    ('Itil', '', ['stad'], 'main', 47.9, 46.05, 'r', None),
+    ('Abasgun', '', ['stad'], 'main', 54.0, 36.95, 'r', None),
+    ('Ardebil', '', ['stad'], 'main', 48.30, 38.25, 'l', None),
+    ('Konstantinopel', '(Miklagård)', ['stad'], 'main', 28.950, 41.014, 'r', None),
+    ('Tripoli', '', ['stad'], 'main', 35.83, 34.44, 'r', None),
+    ('Jerusalem (Jorsala)', '', ['huvudstad'], 'main', 35.216, 31.769, 'r', None),    # always a square
+    ('Bagdad', '', ['stad'], 'main', 44.40, 33.34, 'r', None),
+    ('Kufa', '', ['stad'], 'main', 44.40, 32.03, 'r', None),
+    ('Västerbygden', '', ['bosattning'], 'inset', -50.17, 64.24, 'r', None),
+    ('Österbygden', '', ['bosattning'], 'inset', -45.515, 61.152, 'r', None),
+    ("L'Anse aux Meadows", '(Leifsbodarna)', ['bosattning'], 'inset', -55.533, 51.596, 'r', None),
+    ('Shetland (Hjaltland)', '', ['bosattning'], 'main', -1.25, 60.3, 't', None),
+    ('Man', '', ['bosattning'], 'main', -4.55, 54.22, 'b', None),
+    ('', '', ['bosattning'], 'main', -6.3, 57.3, 'r', None),                    # Skye
+    ('', '', ['bosattning'], 'main', -0.35, 49.15, 'r', None),                   # Normandy
+]
 WEST, RAID, EAST = '#1b4f9c', '#c8102e', '#0f6a43'      # one colour per kind of journey
 
 # the map's own colours, in place of the site's: water, land, line (coast and rivers), inset (its border)
@@ -425,6 +495,8 @@ def main():
                    'stops': [14 * k for k, q in enumerate(r[4]) if isinstance(q, str)]} for r in lines],
         'land': poly_path(land), 'lakes': poly_path(lakes), 'rivers': ''.join(path(q.coords, False) for q in rivers),
         'areas': areas(land),
+        'places': [dict({'n': n, 'kinds': k, 'at': [round(float(v), 1) for v in FRAMES[f].xy(lon, lat)], 'side': side},
+                        **({'n2': n2} if n2 else {}), **({'off': off} if off else {})) for n, n2, k, f, lon, lat, side, off in KEY_PLACES],
         'borders': ''.join(path(q.coords, False) for q in solid), 'bordersDotted': ''.join(path(q.coords, False) for q in dotted),
         'credit': 'Coastline, lakes, rivers and relief: Natural Earth (public domain).',
     }

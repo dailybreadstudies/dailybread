@@ -202,7 +202,8 @@ pixels short of the dots (`BASE_GAP` in maps.js). `act-18-draft` and `act-20-dra
 Newfoundland at a smaller scale. `tools/build_flat_maps.py` projects everything (Natural Earth coast, lakes, rivers, relief), smooths
 and checks the routes (sea legs on water, river legs near a river, portages listed), and writes `data/maps/viking-draft.json`
 (`"flat": true`) and `data/maps/base/viking-draft-relief.webp`. `map-draft.html` hands it to `assets/flatmap.js` (SVG; the ids are
-listed in `FLAT` there). Route colours (`WEST`, `RAID`, `EAST`) and `baseWidth` are set in the build script. Modern reservoirs are left out and the
+listed in `FLAT` there). Route colours (`WEST`, `RAID`, `EAST`) and `baseWidth` are set in the build script. The places on John's example key (symbols, Swedish
+names, label sides) are `KEY_PLACES`, drawn at a constant size on screen; each layer has its own on/off button. Modern reservoirs are left out and the
 Aral Sea is drawn as it was before the 1960s.
 
 ## Archaeology finds
