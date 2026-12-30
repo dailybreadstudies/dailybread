@@ -324,7 +324,14 @@ RAID = {
 def areas(land):
     """The three coloured areas, cut to the coast. Homeland goes over colony, and colony over raided land."""
     def union(rings):
-        return unary_union([make_valid(Polygon(np.column_stack(FRAMES[f].xy(*zip(*ring))))) for f, rs in rings.items() for ring in rs])
+        out = []
+        for f, rs in rings.items():
+            for ring in rs:
+                q = [tuple(map(float, FRAMES[f].xy(*p))) for p in ring]
+                if len(ring) > 20:                # the long hand-traced limits: soft curves, no corners
+                    q = smooth(q[-2:] + q + q[:2], 8)[16:-8]
+                out.append(make_valid(Polygon(q)))
+        return unary_union(out)
     fr = FRAMES['main']
     edge = smooth([tuple(map(float, fr.xy(*p))) for p in HOMELAND_EDGE])
     home = make_valid(Polygon(edge + [tuple(map(float, fr.xy(*p))) for p in HOMELAND_SEA]))
