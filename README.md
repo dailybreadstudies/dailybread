@@ -213,6 +213,8 @@ Sea names are placed by `seas()` in the build script: the roomiest water, clear 
 and only the Atlantic and Mediterranean in the whole view. On phones symbols, lines and names keep one small size at every zoom, and names
 come in steps (`FAR`, `KNOWN` in flatmap.js). The title is set in Caesar Dressing (`assets/fonts`, SIL Open Font Licence).
 A click on the title shows the map's link as a QR code. One clock drives everything, so back is forward in reverse; `spread()` in the build script works out when each route and place is reached.
+A second flat map, `red-streams` ("De röda strömmarna", `red_streams()` in the build script), uses the same land with nothing on it but Jerusalem:
+each push of the button fills one more group of countries with red. To add a stage, add a line to `FILLS` and run the build.
 Modern reservoirs are left out and the
 Aral Sea is drawn as it was before the 1960s.
 

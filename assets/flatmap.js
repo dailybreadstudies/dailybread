@@ -311,6 +311,7 @@
       title = document.createElement('button'); title.type = 'button'; title.className = 'flat-title';
       var words = document.createElement('div'); words.className = 'flat-words'; title.appendChild(words);
       spec.bigTitle.forEach(function (l) { var x = document.createElement('span'); x.textContent = l; words.appendChild(x); });
+      if (spec.subTitle) { var sub = document.createElement('em'); sub.textContent = spec.subTitle; words.appendChild(sub); }
       document.title = spec.bigTitle.join(' ');                  // the name a bookmark gets
       if (spec.qr) {
         var qr = document.createElement('div'); qr.className = 'flat-qr'; qr.hidden = true; title.appendChild(qr);
@@ -328,6 +329,7 @@
       var jeru = p.kinds[0] === 'huvudstad', g = el('g', {}, jeru ? always : p.kinds[0] === 'skepp' ? ships : keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
       if (p.flip) s = el('g', { transform: 'scale(-1 1)' }, s);
       p.kinds.forEach(function (k, i) { symbol(k, i ? el('g', { 'class': 'k-' + k, transform: 'translate(' + -(7 + 6.5 * (SIZE[p.kinds[0]] || 1)) + ' 0.6)' }, s) : el('g', { 'class': 'k-' + k }, s)); });
+      if (p.color) s.querySelectorAll('rect').forEach(function (e) { e.setAttribute('fill', p.color); });
       return { p: p, e: g, z: z, vis: 1, force: jeru, always: jeru, group: p.g ? p.g : p.home ? 1 : p.at[0] < 1000 && p.at[1] < 470 && !jeru ? 5 : !p.kinds.length || p.kinds[0] === 'bosattning' ? 4 : p.kinds[0] === 'stad' || jeru ? 2 : 3 };      // group: the stage it belongs to
     });
     var names = el('g', { 'class': 'flat-names' }, all);       // above every symbol
@@ -466,18 +468,21 @@
     });
     ['pointerup', 'pointercancel'].forEach(function (t) { host.addEventListener(t, function (e) { if (pts.delete(e.pointerId) && !pts.size && !st.moving) draw(true); }); });      // the seas' names look again for room on the screen
     if (window.ResizeObserver) new ResizeObserver(size).observe(host); else window.addEventListener('resize', size);
-    key = keyCard(spec, host, function () { places.forEach(function (q) { q.side = null; }); draw(true); if (st.remake) st.remake(); });
+    if (!spec.fills) key = keyCard(spec, host, function () { places.forEach(function (q) { q.side = null; }); draw(true); if (st.remake) st.remake(); });
     size();
     if (spec.stages) stages();
 
     /* The stages (spec.stages): forward and back in time. 0 = a blank map (but for Jerusalem), 1 = the homeland, 2 = the routes growing out
        of it, with the cities they reach, 3 = the raided land and the Viking centres, 4 = the land settled in Europe,
        5 = Iceland, Greenland and America, 6 to 8 = the same map seen closer (spec.views), 9 = everything, with every name, free to explore: here the layer buttons work. One clock, T, says how far the story has come, so that going back simply runs it the other way. */
+    /* A map with spec.fills (red-streams) has the plain sort of stages: 0 = the blank map, then one more group of countries filling with
+       red like ink at each step, in the whole view, from the point `o` outward. No key, routes or towns. */
     function stages() {
-      var NAMES = ['Hela kartan', 'Vikingarnas hemland', 'Färderna', 'Plundring och beskattning', 'Kolonisering i Europa', 'Kolonisering i väster'].concat(spec.views.map(function (w) { return w.n; }), 'Vikingarnas värld'), INK0 = 1.2, INK1 = 4.0, END1 = 5.2, OUT0 = END1 + 0.4, OUT1 = OUT0 + 12, END2 = OUT1 + 0.8,
+      var F = spec.fills, NAMES = ['Hela kartan', 'Vikingarnas hemland', 'Färderna', 'Plundring och beskattning', 'Kolonisering i Europa', 'Kolonisering i väster'].concat((spec.views || []).map(function (w) { return w.n; }), 'Vikingarnas värld'), INK0 = 1.2, INK1 = 4.0, END1 = 5.2, OUT0 = END1 + 0.4, OUT1 = OUT0 + 12, END2 = OUT1 + 0.8,
         RAID0 = END2 + 0.2, RAID1 = RAID0 + 4, END3 = RAID1 + 0.9, COL0 = END3 + 1.1, COL1 = COL0 + 3.2, END4 = COL1 + 0.9,
         WEST0 = END4 + 1.8, WEST1 = WEST0 + 3.4, END5 = WEST1 + 0.9;
       var ENDS = [0, END1, END2, END3, END4, END5, END5 + 0.2, END5 + 0.4, END5 + 0.6, END5 + 1], LAST = 9, T = 0, goal = 0, raf = 0, clock = 0;
+      if (F) { NAMES = ['Hela kartan'].concat(F.map(function (f) { return f.n; })); ENDS = [0].concat(F.map(function (f, i) { return (i + 1) * 5; })); LAST = F.length; }
       st.at = 0;
       var bar = document.createElement('div'); bar.className = 'flat-stage';
       bar.innerHTML = '<button type="button" aria-label="Back">&#8249;</button><span><b></b><i></i></span><button type="button" aria-label="Forward">&#8250;</button>';
@@ -490,9 +495,10 @@
       tell();
 
       // where the homeland is, and the frame that gives it 60% of the screen
-      var hp = svg.querySelector('.flat-area-homeland').getBBox(), hb = { x: hp.x / 10, y: hp.y / 10, w: hp.width / 10, h: hp.height / 10 };
+      var hp = svg.querySelector('.flat-area-' + (F ? F[0].id : 'homeland')).getBBox(), hb = { x: hp.x / 10, y: hp.y / 10, w: hp.width / 10, h: hp.height / 10 };
       // and at stage 3 the raided land as large as the screen allows
       st.frame = function (at) {
+        if (F) return whole();
         if (at === 3) { var b = INKS[1].b; return { k: Math.max(min, 0.99 * Math.min(bh / b.h, bw / b.w)), x: b.x + b.w / 2, y: b.y + b.h / 2 }; }
         // the settled land in Europe, below Iceland; then from Iceland across to New York
         if (at > 5) { var w = spec.views[at - 6], k = Math.max(min, Math.min(bh / w.h, bw / w.w)); return { k: k, x: w.at[0], y: w.at[1] + (bw < 700 && bh > bw ? 65 / k : 0) }; }      // on a phone clear of the bar and the key's button
@@ -512,6 +518,7 @@
         { id: 'colony', show: ['raid', 'colony', 'homeland'], res: 0.5, soft: 0.04, from: COL0, to: COL1 },
         { id: 'colonywest', show: ['colonywest'], res: 0.7, soft: 0.05, from: WEST0, to: WEST1 }
       ];
+      if (F) INKS = F.map(function (f, i) { return { id: f.id, show: F.slice(0, i + 1).map(function (g) { return g.id; }), res: 0.7, soft: 0.05, o: f.o, from: i * 5 + 0.2, to: i * 5 + 4.6 }; });
       INKS.forEach(function (k) { k.b = boxOf(k.id, 8); });
       var madeFor, pic = new Image(), ready = new Promise(function (ok) { pic.onload = ok; pic.onerror = ok; });
       pic.src = spec.relief;
@@ -550,10 +557,10 @@
         var mw = k.mw = Math.ceil(k.b.w * k.res), mh = k.mh = Math.ceil(k.b.h * k.res), f = k.field = new Float32Array(mw * mh), n = 0;
         k.mask = document.createElement('canvas'); k.mask.width = mw; k.mask.height = mh;
         var g = k.mask.getContext('2d'); g.setTransform(k.res / 10, 0, 0, k.res / 10, -k.b.x * k.res, -k.b.y * k.res); g.fill(new Path2D(areaPath(k.id).d));
-        var inside = g.getImageData(0, 0, mw, mh).data, lo = 1e9, hi = 0, home = k.id === 'homeland', sx = home ? 1 / 0.75 : 1, sc = home ? 1 : 1.6;
+        var inside = g.getImageData(0, 0, mw, mh).data, lo = 1e9, hi = 0, home = k.id === 'homeland', ox = k.o ? k.o[0] : hx, oy = k.o ? k.o[1] : hy, sx = home ? 1 / 0.75 : 1, sc = home ? 1 : 1.6;
         for (var j = 0; j < mh; j++) for (var i = 0; i < mw; i++, n++) {
           var x = k.b.x + i / k.res, y = k.b.y + j / k.res;
-          f[n] = Math.hypot((x - hx) * sx, y - hy) + sc * (95 * (noise(x / 46, y / 46) - 0.5) + 45 * (noise(x / 17, y / 17) - 0.5) + 18 * (noise(x / 6, y / 6) - 0.5));
+          f[n] = Math.hypot((x - ox) * sx, y - oy) + sc * (95 * (noise(x / 46, y / 46) - 0.5) + 45 * (noise(x / 17, y / 17) - 0.5) + 18 * (noise(x / 6, y / 6) - 0.5));
           if (inside[n * 4 + 3] > 100) { if (f[n] < lo) lo = f[n]; if (f[n] > hi) hi = f[n]; }
         }
         for (n = 0; n < f.length; n++) f[n] = (f[n] - lo) / (hi - lo);
@@ -590,8 +597,9 @@
       }
 
       function set() {                                           // everything the clock decides
-        var free = T >= ENDS[LAST] && !st.moving, reach = Math.min(Math.max((T - OUT0) / (OUT1 - OUT0), 0), 1) * spec.stages.reach * 1.001;
+        var free = !F && T >= ENDS[LAST] && !st.moving, reach = Math.min(Math.max((T - OUT0) / (OUT1 - OUT0), 0), 1) * spec.stages.reach * 1.001;
         host.dataset.stage = st.moving ? 0 : Math.min(st.at, 5);      // from 5 on every layer is there
+        if (F) F.forEach(function (f, i) { svg.querySelector('.flat-area-' + f.id).style.display = !st.moving && st.at > i ? 'inline' : 'none'; });
         svg.style.visibility = st.moving ? 'hidden' : '';        // only its picture is up to date while the camera moves
         film.style.opacity = st.moving ? 1 : 0;
         document.body.classList.toggle('staging', !free);
@@ -622,7 +630,7 @@
         var dt = Math.min((now - clock) / 1000, 0.06); clock = now;
         var end = ENDS[goal], cam = st.cam;
         if (T !== end) {
-          var step = end > T ? dt : -dt * (T > END1 ? 3 : 1.8);
+          var step = end > T ? dt : -dt * (F ? 3 : T > END1 ? 3 : 1.8);
           T = end > T ? Math.min(end, T + step) : Math.max(end, T + step);
         }
         if (cam) {
@@ -666,7 +674,8 @@
           st.wait = false; make();
           goal = to; tell(); st.touched = false;
           st.cam = { a: Object.assign({}, v), b: hold(to === 0 || to === 2 || to === LAST ? whole() : st.frame(to)), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : to === 3 ? 3.6 : to === 4 ? 2.6 : 3.2) : to === 1 ? 3 : 1.8, soft: to >= 2 };
-          if (to === 2 && dir < 0) { st.cam.wait = 0; st.cam.dur = 1.6; }
+          if (F) { st.cam.wait = 0; st.cam.dur = 1.3; }
+          else if (to === 2 && dir < 0) { st.cam.wait = 0; st.cam.dur = 1.6; }
           if (Math.abs(st.cam.b.k / v.k - 1) < 1e-3 && Math.hypot(st.cam.b.x - v.x, st.cam.b.y - v.y) < 1) st.cam = null;
           st.moving = true; clock = performance.now(); raf = requestAnimationFrame(tick);
         });

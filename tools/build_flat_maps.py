@@ -4,7 +4,8 @@
     git clone --depth 1 --filter=blob:none --sparse https://github.com/nvkelso/natural-earth-vector /tmp/ne/nev
     git -C /tmp/ne/nev sparse-checkout set --no-cone /geojson/ne_10m_land.geojson /geojson/ne_10m_lakes.geojson \\
         /geojson/ne_10m_lakes_europe.geojson /geojson/ne_10m_lakes_historic.geojson \\
-        /geojson/ne_10m_admin_0_boundary_lines_land.geojson /geojson/ne_10m_rivers_lake_centerlines.geojson
+        /geojson/ne_10m_admin_0_boundary_lines_land.geojson /geojson/ne_10m_rivers_lake_centerlines.geojson \\
+        /geojson/ne_10m_admin_0_countries.geojson
     git clone --depth 1 --filter=blob:none --no-checkout https://github.com/nvkelso/natural-earth-raster /tmp/ne/r
     git -C /tmp/ne/r checkout HEAD -- 10m_rasters/GRAY_HR_SR/GRAY_HR_SR.tif
     pip install shapely pyproj numpy pillow segno
@@ -215,14 +216,15 @@ def poly_path(polys):
     return ''.join(path(r.coords, True) for p in polys for r in [p.exterior, *p.interiors])
 
 
-def build():
+def build(modern=False):
     land, lakes, rivers = [], [], []
     src_land = [make_valid(shape(f['geometry'])) for f in feats('ne_10m_land.geojson')]
     src_lakes = [(shape(f['geometry']), f['properties']) for n in ('ne_10m_lakes.geojson', 'ne_10m_lakes_europe.geojson') for f in feats(n)]
     src_riv = [(shape(f['geometry']), f['properties']) for f in feats('ne_10m_rivers_lake_centerlines.geojson') if f['geometry']]
-    # the Aral Sea as it was before the 1960s, not its modern remains
-    src_lakes = [(g, pr) for g, pr in src_lakes if not box(58, 43.3, 62, 47).contains(g)]
-    src_lakes += [(shape(f['geometry']), f['properties']) for f in feats('ne_10m_lakes_historic.geojson') if f['properties']['name'] == 'Aral Sea']
+    if not modern:
+        # the Aral Sea as it was before the 1960s, not its modern remains
+        src_lakes = [(g, pr) for g, pr in src_lakes if not box(58, 43.3, 62, 47).contains(g)]
+        src_lakes += [(shape(f['geometry']), f['properties']) for f in feats('ne_10m_lakes_historic.geojson') if f['properties']['name'] == 'Aral Sea']
     for name, fr in FRAMES.items():
         for g in src_land:
             for p in parts(fr.geom(g), 'Polygon'):
@@ -451,6 +453,51 @@ def relief(scale=1.4):
     print('wrote %s (%d KB)' % (p, os.path.getsize(p) // 1024))
 
 
+def qr(mid):
+    """A click on the title shows this link as a QR code (segno; low redundancy, so the squares are large)."""
+    link = 'https://dailybread.study/map-draft.html?m=' + mid
+    grid = [list(row) for row in segno.make(link, error='m', micro=False).matrix]
+    return {'link': link, 'n': len(grid), 'd': ''.join('M%d %dh1v1h-1z' % (x, y) for y, row in enumerate(grid) for x, on in enumerate(row) if on)}
+
+
+# The second flat map (John, 30 Dec 2026): "De röda strömmarna", modern countries filling with red, one group at each push of the button.
+# (id, the name in the bar, countries as Natural Earth calls them, colour, where the red starts: lon, lat). Its red is midway between the Viking
+# homeland and the settled land.
+RED_ID = 'red-streams'
+STREAM = '#ae3536'
+FILLS = [
+    ('norden', 'Norden', ('Norway', 'Sweden', 'Finland', 'Aland', 'Denmark'), STREAM, (15.0, 60.5)),
+]
+
+
+def red_streams(base):
+    """The Viking map's own land, sea and borders, with nothing on it but Jerusalem and the red."""
+    land, lakes, rivers = build(modern=True)
+    world = [(f['properties']['ADMIN'], make_valid(shape(f['geometry']))) for f in feats('ne_10m_admin_0_countries.geojson')]
+    out = {k: base[k] for k in ('draft', 'base', 'flat', 'size', 'baseWidth', 'colors', 'inset', 'kmPerUnit', 'relief', 'borders', 'bordersDotted', 'credit')}
+    out.update(id=RED_ID, title='The Red Streams', named=[], moves=[], land=poly_path(land), lakes=poly_path(lakes),
+               rivers=''.join(path(q.coords, False) for q in rivers), areas=[], fills=[], stages={'reach': 1},
+               bigTitle=['De röda', 'strömmarna'], subTitle='The Red Streams', qr=qr(RED_ID),
+               places=[{'n': 'Jerusalem', 'kinds': ['huvudstad'], 'color': '#17130f', 'at': [round(float(v), 1) for v in FRAMES['main'].xy(35.216, 31.769)], 'side': 'r'}])
+    for fid, name, who, color, start in FILLS:
+        missing = set(who) - {n for n, _ in world}
+        assert not missing, missing
+        shp = []
+        for fr in FRAMES.values():
+            inn = unary_union([fr.geom(g) for n, g in world if n in who])
+            if inn.is_empty:
+                continue
+            near = inn.buffer(3)                     # out to the drawn coast, but never over a neighbour's border
+            other = unary_union([q for q in (fr.geom(g) for n, g in world if n not in who) if not q.is_empty and q.intersects(near)])
+            shp.append(inn.buffer(0.8).difference(other))
+        shp = unary_union(shp)
+        out['areas'].append({'id': fid, 'color': color, 'd': poly_path([q for p in land for q in parts(p.intersection(shp), 'Polygon') if q.area > 0.25])})
+        out['fills'].append({'id': fid, 'n': name, 'o': [round(float(v), 1) for v in FRAMES['main'].xy(*start)]})
+    p = os.path.join(MAPS, RED_ID + '.json')
+    json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('wrote %s (%d KB)' % (p, os.path.getsize(p) // 1024))
+
+
 def main():
     land, lakes, rivers = build()
     routes = json.load(open(os.path.join(ROOT, 'tools', 'viking-routes.json'), encoding='utf-8'))
@@ -495,15 +542,14 @@ def main():
     # the closer views that are stages 6 to 8: name, the middle of the view, and the width and height it must hold (canvas units)
     out['views'] = [{'n': n, 'at': at, 'w': w, 'h': h} for n, at, w, h in (
         ('Västra Medelhavet', (781, 1095), 1090, 620), ('Östra Medelhavet och Mellanöstern', (1757, 1180), 860, 484), ('Österled (Ryssland)', (1730, 680), 760, 600))]
-    # a click on the title shows this link as a QR code (segno; low redundancy, so the squares are large)
-    link = 'https://dailybread.study/map-draft.html?m=' + ID
-    grid = [list(row) for row in segno.make(link, error='m', micro=False).matrix]
-    out['qr'] = {'link': link, 'n': len(grid), 'd': ''.join('M%d %dh1v1h-1z' % (x, y) for y, row in enumerate(grid) for x, on in enumerate(row) if on)}
+    out['qr'] = qr(ID)
     out['homeTitle'] = {'lines': ['VIKINGARNAS', 'HEMLAND'], 'at': [round(float(x), 1), round(float(y), 1)], 'size': 19}
     out['stages'] = {'reach': spread(out['moves'], out['places'])}     # flatmap.js: homeland, then the routes growing out of it
     p = os.path.join(MAPS, ID + '.json')
     json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('wrote %s (%d KB): %d land pieces, %d lakes, %d rivers, %d routes' % (p, os.path.getsize(p) // 1024, len(land), len(lakes), len(rivers), len(routes)))
+
+    red_streams(out)
 
 
 if __name__ == '__main__':
