@@ -200,23 +200,15 @@
     return 'url(#' + id + ')';
   }
 
-  // Swedish and English (spec.en: what changes in English). The site's own globe and menu (assets/i18n.js, looks in reader.css); the choice is
+  // Swedish and English (spec.en: what changes in English). Both are written out, each with the site's globe (assets/i18n.js); the choice is
   // this map's own, so that it never changes the reader. A link may ask for a language: &lang=en
   var GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>';
   function langMenu(lang, choose) {
-    var w = document.createElement('div'); w.className = 'tb-lang flat-lang';
-    w.innerHTML = '<button type="button" class="tb-lang-btn" aria-haspopup="menu" aria-expanded="false">' + GLOBE + '<span class="tb-lang-code"></span></button><div class="tb-lang-menu" role="menu" hidden>' +
-      '<button type="button" role="menuitemradio" data-lang="sv" lang="sv">Svenska</button><button type="button" role="menuitemradio" data-lang="en" lang="en">English</button></div>';
-    var btn = w.firstChild, menu = w.lastChild;
-    function show(l) {
-      btn.title = l === 'en' ? 'Language' : 'Språk'; btn.setAttribute('aria-label', btn.title); btn.lastChild.textContent = l.toUpperCase();
-      menu.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.lang === l)); });
-    }
-    function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
-    btn.addEventListener('click', function (e) { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
-    menu.addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('[data-lang]'); close(); if (b) { show(b.dataset.lang); choose(b.dataset.lang); btn.blur(); } });
-    document.addEventListener('click', close); document.addEventListener('pointerdown', function (e) { if (!w.contains(e.target)) close(); });
+    var w = document.createElement('div'); w.className = 'flat-lang';
+    w.innerHTML = [['sv', 'Svenska'], ['en', 'English']].map(function (l) { return '<button type="button" lang="' + l[0] + '">' + GLOBE + '<span>' + l[1] + '</span></button>'; }).join('');
+    function show(l) { w.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.lang === l)); }); }
+    w.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { show(b.lang); choose(b.lang); b.blur(); } });
     show(lang);
     return w;
   }
