@@ -102,13 +102,13 @@ KEY_PLACES = [
     ('Waterford', '', ['militar'], 'main', -7.11, 52.26, 'bl', None),
     ('Jomsborg', '', ['militar'], 'main', 14.61, 53.84, 't', None),
     ('Gnezdovo', '', ['militar'], 'main', 31.88, 54.78, 'r', None),
-    ('Nantes', '', ['militar'], 'main', -1.553, 47.217, 'r', None),
-    ('Noirmoutier', '', ['militar'], 'main', -2.25, 47.01, 'l', (-3, 3)),
+    ('Nantes', '', ['militar'], 'main', -1.553, 47.217, 'r', (5, -2)),
+    ('Noirmoutier', '', ['militar'], 'main', -2.25, 47.01, 'l', (-7, 6)),
     ('', '', ['militar'], 'main', 7.3, 53.45, 'r', None),                       # Frisian coast
     ('', '', ['militar'], 'main', 3.6, 51.52, 'r', None),                       # Walcheren
-    ('', '', ['militar'], 'main', 1.10, 49.44, 'r', None),                      # Rouen
-    ('', '', ['militar'], 'main', -5.973, 37.383, 'r', (-9, 11)),               # below Seville
-    ('', '', ['militar'], 'main', 4.630, 43.677, 'r', (0, 13)),                 # the Camargue, below Arles
+    ('', '', ['militar'], 'main', 1.10, 49.44, 'r', (6, -1)),                      # Rouen
+    ('', '', ['militar'], 'main', -5.973, 37.383, 'r', (-12, 13)),               # below Seville
+    ('', '', ['militar'], 'main', 4.630, 43.677, 'r', (0, 16)),                 # the Camargue, below Arles
     ('Uppsala', '', ['kunglig'], 'main', 17.63, 59.90, 't', None),
     ('Jelling', '', ['kunglig'], 'main', 9.42, 55.756, 't', (3, -1)),
     ('Roskilde', '', ['kunglig'], 'main', 12.08, 55.64, 'r', None),
@@ -135,7 +135,7 @@ KEY_PLACES = [
     ('Ardebil', '', ['stad'], 'main', 48.30, 38.25, 'l', None),
     ('Konstantinopel', '(Miklagård)', ['stad'], 'main', 28.950, 41.014, 'r', None),
     ('Tripoli', '', ['stad'], 'main', 35.83, 34.44, 'r', None),
-    ('Jerusalem (Jorsala)', '', ['huvudstad'], 'main', 35.216, 31.769, 'r', None),    # always a square
+    ('JERUSALEM (JORSALA)', '', ['huvudstad'], 'main', 35.216, 31.769, 'r', None),    # always a square
     ('Bagdad', '', ['stad'], 'main', 44.40, 33.34, 'r', None),
     ('Kufa', '', ['stad'], 'main', 44.40, 32.03, 'r', None),
     ('Västerbygden', '', ['bosattning'], 'inset', -50.17, 64.24, 'r', None),
@@ -143,11 +143,12 @@ KEY_PLACES = [
     ("L'Anse aux Meadows", '(Leifsbodarna)', ['bosattning'], 'inset', -55.533, 51.596, 'r', None),
     ('Shetland (Hjaltland)', '', ['bosattning'], 'main', -1.25, 60.3, 't', None),
     ('Färöarna', '', [], 'main', -6.95, 62.05, 'l', None),                       # a name alone, as on the example
+    ('Aleppo', '', ['strid'], 'main', 37.16, 36.20, 'l', None),                   # a battle; not on the example
     ('Kanarieöarna', '', [], 'main', -15.7, 27.75, 'b', None),
     ('New York', '', ['ort'], 'inset', -74.01, 40.71, 'l', None),                 # a modern town, for orientation, as on the example
     ('Man', '', ['bosattning'], 'main', -4.55, 54.22, 'b', None),
     ('', '', ['bosattning'], 'main', -6.3, 57.3, 'r', None),                    # Skye
-    ('', '', ['bosattning'], 'main', -0.35, 49.15, 'r', None),                   # Normandy
+    ('', '', ['bosattning'], 'main', -0.35, 49.15, 'r', (-5, 1)),                   # Normandy
 ]
 # The red lines of the example (Kända leder och farleder: solid; Troliga färdvägar: dashed), with their arrows. Traced from John's
 # photo and carried onto this projection through some 80 known points, then eased off the coast: tools/viking-routes.json, in canvas
@@ -420,7 +421,7 @@ def main():
         'credit': 'Coastline, lakes, rivers and relief: Natural Earth (public domain).',
     }
     for p in out['places']:
-        if p['n'] in ('Kanarieöarna', 'New York'):
+        if p['n'] in ('Kanarieöarna', 'New York', 'Aleppo'):
             p['g'] = 2                                   # comes with the routes
     x, y = FRAMES['main'].xy(12.4, 61.85)
     out['bigTitle'] = ['Vikingarnas', 'vägar']

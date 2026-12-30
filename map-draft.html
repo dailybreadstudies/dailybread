@@ -66,7 +66,7 @@
     .flat-border { fill: none; stroke: var(--flat-border, #fff); stroke-width: calc(1.3px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-border-dotted { stroke-width: calc(1.9px * var(--flat-line, 1)); stroke-linecap: round; stroke-dasharray: 0.1 3.8; }
     .fp-open { fill: #fff; stroke: #17130f; stroke-width: 1.2px; } .fp-ink { fill: #17130f; } .fp-ink.fp-edge { stroke: #fff; stroke-width: 1.8px; stroke-linejoin: round; paint-order: stroke; } .fp-gate { fill: #fff; }
-    .fp-roof { fill: #8a4524; stroke: #4e2411; stroke-width: 0.7px; } .fp-wall { fill: #fff; stroke: #4e2411; stroke-width: 0.7px; }
+    .fp-roof, .fp-wall { fill: #17130f; }
     .fp-name { font: 500 11.5px/1 Inter, system-ui, sans-serif; fill: #17130f; paint-order: stroke; stroke: rgba(250, 250, 248, .86); stroke-width: 2.6px; stroke-linejoin: round; }
     .fp-major { font-weight: 700; } .fp-name { opacity: 0; transition: opacity .25s; pointer-events: none; } .fp-name.on { opacity: 1; }
     body:not(.no-places) .flat-dot-keyed, body.no-places .flat-places, body.no-places .flat-names { display: none; }
@@ -83,8 +83,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=da139864"></script>
-<script src="assets/maps.js?v=c017ef64"></script>
+<script src="assets/flatmap.js?v=263ff204"></script>
+<script src="assets/maps.js?v=e8ff8ba9"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');

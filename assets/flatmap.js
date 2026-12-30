@@ -27,7 +27,10 @@
   }
 
   // the symbols of the map key, about 12px wide, centred on 0,0
+  var SIZE = { militar: 1.4, bosattning: 1.6, strid: 1.6 };         // forts, longhouses and battles are drawn larger than the rest
+  function big(q) { return SIZE[q.p.kinds[0]] || 1; }
   function symbol(kind, g) {
+    if (SIZE[kind]) g = el('g', { transform: 'scale(' + SIZE[kind] + ')' }, g);
     if (kind === 'centrum') { el('circle', { r: 6, 'class': 'fp-open' }, g); el('path', { d: 'M0 -4.2L4.2 0L0 4.2L-4.2 0Z', 'class': 'fp-ink' }, g); }
     else if (kind === 'handel') el('path', { d: 'M0 -6L6 0L0 6L-6 0Z', 'class': 'fp-open' }, g);
     else if (kind === 'militar') {                               // a square fort: battlements and a gate
@@ -38,13 +41,20 @@
       el('path', { d: 'M-4.7 3.1H4.7', stroke: '#fff', 'stroke-width': 0.8, fill: 'none' }, g);
     }
     else if (kind === 'stad') el('circle', { r: 4.6, 'class': 'fp-open' }, g);
-    else if (kind === 'ort') el('circle', { r: 3, 'class': 'fp-ink fp-edge' }, g);
+    else if (kind === 'strid') {                                 // crossed swords
+      ['#fff', '#17130f'].forEach(function (c, i) {
+        [1, -1].forEach(function (f) {
+          el('path', { d: 'M-5.6 -6.4L3.4 3.6M1.2 5.4L5.2 1.6M3.6 3.8L6 6.4', transform: 'scale(' + f + ' 1)', fill: 'none', stroke: c, 'stroke-width': i ? 1.7 : 4, 'stroke-linecap': 'round' }, g);
+        });
+      });
+    } else if (kind === 'ort') el('circle', { r: 3, 'class': 'fp-ink fp-edge' }, g);
     else if (kind === 'huvudstad') el('rect', { x: -4.4, y: -4.4, width: 8.8, height: 8.8, 'class': 'fp-open' }, g);
     else if (kind === 'bosattning') {
       el('path', { d: 'M-8 4.6H8V0.6H9.5Q8.6 -3.6 6.6 -4.4Q0 -6 -6.6 -4.4Q-8.6 -3.6 -9.5 0.6H-8Z', fill: '#fff', stroke: '#fff', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, g);
       el('path', { d: 'M-8 0H8V4.6H-8Z', 'class': 'fp-wall' }, g);
       el('path', { d: 'M-9.5 0.6Q-8.6 -3.6 -6.6 -4.4Q0 -6 6.6 -4.4Q8.6 -3.6 9.5 0.6Z', 'class': 'fp-roof' }, g);
-      el('path', { d: 'M-1.4 4.6V1.4H1.4V4.6Z', 'class': 'fp-ink' }, g);
+      el('path', { d: 'M-1.4 4.6V1.7H1.4V4.6Z', fill: '#fff' }, g);
+      el('path', { d: 'M-9 0.6H9', stroke: '#fff', 'stroke-width': 0.6 }, g);
     }
   }
   // Names for showing the map on a big screen. How far in the zoom is, from 0 (whole map) to 1 (closest):
@@ -54,7 +64,7 @@
   var SIDES = ['r', 'l', 't', 'b', 'tr', 'br', 'tl', 'bl'];
   // where a name goes beside its symbol, in screen pixels from the place: s = symbol scale, n = name scale
   function spot(q, side, s, n) {
-    var p = q.p, off = p.off || [0, 0], house = p.kinds[0] === 'bosattning', w = (house ? 10 : 6.5) * s, h = 6.5 * s, two = p.kinds.length > 1 ? 13.5 * s : 0;
+    var p = q.p, off = p.off || [0, 0], house = p.kinds[0] === 'bosattning', w = (house ? 10 : 6.5) * s * big(q), h = 6.5 * s * big(q), two = p.kinds.length > 1 ? 13.5 * s : 0;
     var gap = 2.2 * n, line = p.n2 ? 12.5 * n : 0, slant = /[tb]/.test(side), left = /l/.test(side), right = /r/.test(side), W = q.w * n;
     var x = left ? (slant ? w * 0.4 : -w - two - gap) : right ? (slant ? -w * 0.4 : w + gap) : 0;
     var y = /t/.test(side) ? -h - gap - line : /b/.test(side) ? h + gap + 8.6 * n : 4.1 * n - line / 2;
@@ -71,8 +81,8 @@
     places.forEach(function (q) { q.show = q.due !== false && (show || q.force); if (!q.show && q.t) { q.t.classList.remove('on'); q.side = null; } });
     places = stay;
     var sym = places.map(function (q) {
-      var o = q.p.off || [0, 0], w = (q.p.kinds[0] === 'bosattning' ? 9.5 : 5.5) * s, two = q.p.kinds.length > 1 ? 13.5 * s : 0;
-      return shift([-w - two, -5.5 * s, w, 5.5 * s], q.p.at[0] * k + o[0] * s, q.p.at[1] * k + o[1] * s);
+      var o = q.p.off || [0, 0], w = (q.p.kinds[0] === 'bosattning' ? 9.5 : 5.5) * s * big(q), h = 5.5 * s * big(q), two = q.p.kinds.length > 1 ? 13.5 * s : 0;
+      return shift([-w - two, -h, w, h], q.p.at[0] * k + o[0] * s, q.p.at[1] * k + o[1] * s);
     }), done = [], left = 0;
     var rank = function (q) { return { centrum: 0, huvudstad: 0, stad: 1, handel: 1 }[q.p.kinds[0]]; };
     places.map(function (q, i) { return [q, i]; }).filter(function (e) { return e[0].t && e[0].show; })
