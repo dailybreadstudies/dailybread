@@ -332,7 +332,7 @@
       }
       host.appendChild(title);
       if (spec.credits) {                                        // plain lines under the title, with a link: a block of its own, as a button cannot hold a link
-        var head = document.createElement('div'), notes = document.createElement('p'), press = title; head.className = 'flat-head'; notes.className = 'flat-credits';
+        var head = document.createElement('div'), notes = document.createElement('p'), press = title; head.className = 'flat-head' + (spec.serif ? ' serif' : ''); notes.className = 'flat-credits';
         spec.credits.forEach(function (l) {
           var x = document.createElement('span'); notes.appendChild(x);
           l.forEach(function (c) { if (c.href) { var a = document.createElement('a'); a.href = c.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.t; x.appendChild(a); } else x.appendChild(document.createTextNode(c.t)); });
@@ -357,6 +357,7 @@
       q.g = el('g', {}, q.always ? always : names);
       q.t = el('text', { 'class': 'fp-name' + (q.p.kinds[0] === 'centrum' ? ' fp-major' : '') + (q.p.strong ? ' fp-strong' : '') }, q.g);
       [q.p.n, q.p.n2].forEach(function (n, i) { if (n) el('tspan', i ? { x: 0, dy: 12.5 } : { x: 0 }, q.t).textContent = n; });
+      if (q.p.bold) { var ts = q.t.firstChild; ts.textContent = ''; el('tspan', { 'font-weight': 700 }, ts).textContent = q.p.bold; ts.appendChild(document.createTextNode(q.p.n.slice(q.p.bold.length))); }      // the first word alone in bold
     });
     function measure() { places.forEach(function (q) { if (q.t) q.w = Math.max.apply(null, Array.from(q.t.children).map(function (c) { return c.getComputedTextLength(); })) + 1; });
       labels.forEach(function (l) { l.w = Math.max.apply(null, Array.from(l.t.children).map(function (c) { return c.getComputedTextLength(); })) + 3; }); }

@@ -485,7 +485,7 @@ def red_streams(base):
     out = {k: base[k] for k in ('draft', 'base', 'flat', 'size', 'baseWidth', 'colors', 'inset', 'kmPerUnit', 'relief', 'borders', 'bordersDotted', 'credit')}
     out.update(id=RED_ID, title='The Red Streams', named=[], moves=[], land=poly_path(land), lakes=poly_path(lakes),
                rivers=''.join(path(q.coords, False) for q in rivers), areas=[], fills=[], stages={'reach': 1},
-               bigTitle=['De röda', 'strömmarna'], subTitle='The Red Streams',
+               bigTitle=['De röda', 'strömmarna'], subTitle='The Red Streams', serif=True,
                credits=[[{'t': 'Illustration: Johannes Enarson'}], [{'t': 'Baserat på '}, {'t': 'ett profetord till Gunnar Brudeli i 2006', 'href': 'https://www.norden714.com/4profetord'}]], qr=qr(RED_ID),
                places=[{'n': 'JERUSALEM', 'strong': 1, 'kinds': ['huvudstad'], 'color': '#17130f', 'at': [round(float(v), 1) for v in FRAMES['main'].xy(35.216, 31.769)], 'side': 'r'}])
 
@@ -562,6 +562,8 @@ def main():
             p['g'] = 2                                   # comes with the routes
     x, y = FRAMES['main'].xy(12.0, 61.95)
     out['bigTitle'] = ['Vikingarnas', 'vägar']
+    out['credits'] = [[{'t': t}] for t in ('Illustration av Johannes Enarson,', 'baserad på forskning av Illustrert historie, Kim Hjardar', 'och World History Encyclopedia.')]
+    next(p for p in out['places'] if p['kinds'] == ['huvudstad'])['bold'] = 'JERUSALEM'
     # the closer views that are stages 6 to 8: name, the middle of the view, and the width and height it must hold (canvas units)
     out['views'] = [{'n': n, 'at': at, 'w': w, 'h': h} for n, at, w, h in (
         ('Västra Medelhavet', (781, 1095), 1090, 620), ('Östra Medelhavet och Mellanöstern', (1757, 1180), 860, 484), ('Österled (Ryssland)', (1730, 680), 760, 600))]
