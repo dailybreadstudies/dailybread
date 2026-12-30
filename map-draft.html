@@ -46,11 +46,15 @@
     .flat-title { position: absolute; right: clamp(1rem, 3vw, 4rem); top: clamp(0.8rem, 2.6vw, 3rem); z-index: 8; border: 0; background: none; padding: 0; cursor: pointer; text-align: right; color: #2a231c;
       font: 400 clamp(2rem, 5vw, 6.8rem)/1.02 'Caesar Dressing', Merriweather, Georgia, serif; text-transform: uppercase; }
     @font-face { font-family: 'Caesar Dressing'; src: url('assets/fonts/caesar-dressing.woff2') format('woff2'); font-display: swap; }
-    /* red-streams: Merriweather capitals, a bold sans subtitle, and plain lines with a link below */
+    /* red-streams: Merriweather, the language globe under it, and plain lines with a link below */
     .flat-head { position: absolute; right: clamp(1rem, 3vw, 4rem); top: clamp(0.9rem, 2.6vw, 3rem); z-index: 8; text-align: right; color: #2a231c; pointer-events: none; }
     .flat-head button, .flat-head a { pointer-events: auto; } .flat-head[style*="pointer-events: none"] * { pointer-events: none; }
     .flat-head .flat-title { position: static; } .flat-head.serif .flat-title { font: 700 clamp(2rem, 4.3vw, 5.8rem)/1.1 Merriweather, Georgia, serif; font-style: italic; text-transform: none; letter-spacing: -0.01em; }
-    .flat-title em { display: block; text-transform: uppercase; font: 700 0.36em/1.2 Inter, system-ui, sans-serif; letter-spacing: 0.08em; margin-top: 0.55em; }
+    .flat-lang { margin: clamp(0.35rem, 0.7vw, 0.9rem) 0 0; justify-content: flex-end; font-size: clamp(0.9rem, 1.05vw, 1.4rem); } .flat-lang[hidden] { display: none; }
+    .flat-lang .tb-lang-btn { font: 600 0.82em/1 Inter, system-ui, sans-serif; color: #2a231c; gap: 0.4em; padding: 0.35em 0; } .flat-lang .tb-lang-btn:hover, .flat-lang .tb-lang-btn[aria-expanded="true"] { color: #ae3536; }
+    .flat-lang svg { width: 1.7em; height: 1.7em; } .flat-lang .tb-lang-code { display: inline; }
+    .flat-lang .tb-lang-menu { background: #fffdf8; border-color: rgba(42, 35, 28, .2); color: #2a231c; min-width: 8.5em; } .flat-lang .tb-lang-menu button { font: 500 1em/1.2 Inter, system-ui, sans-serif; }
+    .flat-lang .tb-lang-menu button:hover { background: rgba(42, 35, 28, .07); } .flat-lang .tb-lang-menu button[aria-checked="true"] { color: #ae3536; font-weight: 600; }
     .flat-credits { margin: clamp(0.6rem, 1.1vw, 1.4rem) 0 0; font: 400 clamp(0.72rem, 1vw, 1.35rem)/1.5 Inter, system-ui, sans-serif; cursor: default; }
     .flat-head:not(.serif) .flat-credits { font-size: clamp(0.72rem, 0.86vw, 1.2rem); line-height: 1.4; margin-top: clamp(0.5rem, 0.7vw, 1rem); }
     .flat-credits[hidden] { display: none; } .flat-credits span { display: block; } .flat-credits a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; } .flat-credits a:hover { color: #ae3536; }
@@ -121,8 +125,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=3e45d6d3"></script>
-<script src="assets/maps.js?v=9a8a71df"></script>
+<script src="assets/flatmap.js?v=112ff7b8"></script>
+<script src="assets/maps.js?v=e2f258d6"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');

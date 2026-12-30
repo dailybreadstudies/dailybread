@@ -453,9 +453,9 @@ def relief(scale=1.4):
     print('wrote %s (%d KB)' % (p, os.path.getsize(p) // 1024))
 
 
-def qr(mid):
+def qr(mid, more=''):
     """A click on the title shows this link as a QR code (segno; low redundancy, so the squares are large)."""
-    link = 'https://dailybread.study/map-draft.html?m=' + mid
+    link = 'https://dailybread.study/map-draft.html?m=' + mid + more
     grid = [list(row) for row in segno.make(link, error='m', micro=False).matrix]
     return {'link': link, 'n': len(grid), 'd': ''.join('M%d %dh1v1h-1z' % (x, y) for y, row in enumerate(grid) for x, on in enumerate(row) if on)}
 
@@ -480,13 +480,18 @@ TIMES = {'west': (0.2, 11.6), 'middle': (4.4, 11.6), 'balkan': (4.4, 11.6), 'eas
 NO_NAME = ('Palestine', 'Western Sahara', 'Northern Cyprus', 'Cyprus No Mans Area', 'Greenland', 'Faroe Islands', 'Aland', 'Gibraltar', 'Baykonur Cosmodrome', 'Isle of Man', 'Jersey', 'Guernsey',
            'Saint Pierre and Miquelon', 'Bermuda', 'Dhekelia Sovereign Base Area', 'Akrotiri Sovereign Base Area')
 
+ENGLISH = {'United States of America': 'USA', 'Czechia': 'Czechia', 'Republic of Serbia': 'Serbia'}
+
 
 def nations(world):
     """Each country's name where it has most room: up to three spots [x, y, 0, the widest name that may stand there]."""
     out = []
-    for admin, name, g in world:
+    for admin, name, english, g in world:
         if admin in NO_NAME:
             continue
+        english = ENGLISH.get(admin, english)
+        en = english.split(' and ')
+        en = [en[0], 'and ' + en[1]] if len(en) > 1 else [english]
         for fr in FRAMES.values():
             q = fr.geom(g)
             big = max(parts(q, 'Polygon'), key=lambda p: p.area, default=None) if not q.is_empty else None
@@ -498,7 +503,7 @@ def nations(world):
                 continue
             words = name.split(' och ')
             lines = [words[0], 'och ' + words[1]] if len(words) > 1 else [name]
-            tall = 1.7 * len(lines) / max(map(len, lines)) * 1.1
+            tall = 1.7 * len(lines) / max(map(len, lines + en)) * 1.1
             inside, (x0, y0, x1, y1) = prep(big), big.bounds
             step = max(math.sqrt(big.area) / 22, 0.7)
             spots = []
@@ -516,7 +521,7 @@ def nations(world):
             for s in spots:
                 if len(pick) < 3 and s[1] > 1 and all(math.hypot(s[2] - o[2], s[3] - o[3]) > 0.3 * math.sqrt(big.area) for o in pick):
                     pick.append(s)
-            out.append({'k': 'nation', 'n': lines[0], **({'n2': lines[1]} if len(lines) > 1 else {}), 'at': [pick[0][2], pick[0][3]], 'c': [[s[2], s[3], 0, round(s[1] * slack, 1)] for s in pick]})
+            out.append({'k': 'nation', 'en': en, 'n': lines[0], **({'n2': lines[1]} if len(lines) > 1 else {}), 'at': [pick[0][2], pick[0][3]], 'c': [[s[2], s[3], 0, round(s[1] * slack, 1)] for s in pick]})
     return out
 
 
@@ -524,13 +529,13 @@ def red_streams(base):
     """The Viking map's own land, sea and borders, with nothing on it but Jerusalem and the red."""
     land, lakes, rivers = build(modern=True)
     src = json.load(open(os.path.join(ROOT, 'tools', 'red-streams.json'), encoding='utf-8'))
-    states = [(f['properties']['ADMIN'], f['properties']['NAME_SV'], make_valid(shape(f['geometry']))) for f in feats('ne_10m_admin_0_countries.geojson')]
-    world = [(n, g) for n, _, g in states]
+    states = [(f['properties']['ADMIN'], f['properties']['NAME_SV'], f['properties']['NAME_EN'], make_valid(shape(f['geometry']))) for f in feats('ne_10m_admin_0_countries.geojson')]
+    world = [(n, g) for n, _, _, g in states]
     assert not set(NORDEN) - {n for n, _ in world}
     out = {k: base[k] for k in ('draft', 'base', 'flat', 'size', 'baseWidth', 'colors', 'inset', 'kmPerUnit', 'relief', 'borders', 'bordersDotted', 'credit')}
     out.update(id=RED_ID, title='The Red Streams', named=[], moves=[], land=poly_path(land), lakes=poly_path(lakes),
                rivers=''.join(path(q.coords, False) for q in rivers), areas=[], fills=[], stages={'reach': 1},
-               bigTitle=['De röda', 'strömmarna'], subTitle='The Red Streams', serif=True,
+               bigTitle=['De röda', 'strömmarna'], serif=True,
                credits=[[{'t': 'Illustration: Johannes Enarson'}], [{'t': 'Baserat på '}, {'t': 'ett profetord till Gunnar Brudeli i 2006', 'href': 'https://www.norden714.com/4profetord'}]], qr=qr(RED_ID),
                places=[{'n': 'JERUSALEM', 'strong': 1, 'kinds': ['huvudstad'], 'color': '#17130f', 'at': [round(float(v), 1) for v in FRAMES['main'].xy(35.216, 31.769)], 'side': 'r'}])
 
@@ -540,6 +545,8 @@ def red_streams(base):
     def flat(g):
         return unary_union([q for q in (fr.geom(g) for fr in FRAMES.values()) if not q.is_empty])
     out['labels'] = nations(states)
+    out['en'] = {'bigTitle': ['The Red', 'Streams'], 'names': ['The whole map', 'The Nordic countries', 'The four streams', 'The streams broaden', 'All the countries'], 'qr': qr(RED_ID, '&lang=en'),
+                 'credits': [[{'t': 'Illustration: John Enarson'}], [{'t': 'Based on '}, {'t': 'a prophetic word to Gunnar Brudeli in 2006', 'href': 'https://www.norden714.com/4profetord'}]]}
 
     def country(names, cut):                         # out to the drawn coast, but never over a neighbour's border
         shp = []

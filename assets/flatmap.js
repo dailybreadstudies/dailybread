@@ -200,7 +200,40 @@
     return 'url(#' + id + ')';
   }
 
+  // Swedish and English (spec.en: what changes in English). The site's own globe and menu (assets/i18n.js, looks in reader.css); the choice is
+  // this map's own, so that it never changes the reader. A link may ask for a language: &lang=en
+  var GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>';
+  function langMenu(lang, choose) {
+    var w = document.createElement('div'); w.className = 'tb-lang flat-lang';
+    w.innerHTML = '<button type="button" class="tb-lang-btn" aria-haspopup="menu" aria-expanded="false">' + GLOBE + '<span class="tb-lang-code"></span></button><div class="tb-lang-menu" role="menu" hidden>' +
+      '<button type="button" role="menuitemradio" data-lang="sv" lang="sv">Svenska</button><button type="button" role="menuitemradio" data-lang="en" lang="en">English</button></div>';
+    var btn = w.firstChild, menu = w.lastChild;
+    function show(l) {
+      btn.title = l === 'en' ? 'Language' : 'Språk'; btn.setAttribute('aria-label', btn.title); btn.lastChild.textContent = l.toUpperCase();
+      menu.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.lang === l)); });
+    }
+    function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
+    menu.addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('[data-lang]'); close(); if (b) { show(b.dataset.lang); choose(b.dataset.lang); btn.blur(); } });
+    document.addEventListener('click', close); document.addEventListener('pointerdown', function (e) { if (!w.contains(e.target)) close(); });
+    show(lang);
+    return w;
+  }
+
   function open(spec, host) {
+    var EN = spec.en, lang = 'sv', relabel = [];
+    if (EN) {
+      try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('dbs-map-lang') || 'sv'; } catch (e) { /* no storage */ }
+      if (lang !== 'en') lang = 'sv';
+    }
+    function tr(k) { return lang === 'en' && EN && EN[k] !== undefined ? EN[k] : spec[k]; }
+    function setLang(l) {
+      if (l === lang) return;
+      lang = l; try { localStorage.setItem('dbs-map-lang', l); } catch (e) { /* no storage */ }
+      try { var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', l); history.replaceState(null, '', u); } } catch (e) { /* the address stays */ }
+      relabel.forEach(function (f) { f(); }); measure(); draw(true);
+    }
     var W = spec.size[0], H = spec.size[1];
     host.innerHTML = '';
     var C = spec.colors || {}, vars = { water: '--dbm-water', land: '--dbm-paper', line: '--dbm-water-line', inset: '--flat-inset', border: '--flat-border' };
@@ -257,8 +290,13 @@
     var KIND = { sea: 15, big: 14, land: 12, region: 12.5, folk: 12.5, year: 11, nation: 13.5 }, seaG = el('g', { 'class': 'flat-seas' }, all), regG = el('g', { 'class': 'flat-regions' }, all), yearG = el('g', { 'class': 'flat-years' }, all);
     var labels = (spec.labels || []).concat((spec.years || []).map(function (y) { return { k: 'year', n: y.n, c: y.c, p: y.p }; })).map(function (d) {
       var g = el('g', {}, d.k === 'sea' ? seaG : d.k === 'year' ? yearG : regG), t = el('text', { 'class': 'fl fl-' + d.k + (d.home ? ' fl-home' : ''), 'font-size': KIND[d.k], 'text-anchor': d.start ? 'start' : 'middle' }, g), fs = KIND[d.k];
-      [d.n, d.n2].forEach(function (n, i) { if (n) el('tspan', { x: 0, y: (d.n2 ? (i ? 0.95 : -0.2) : 0.35) * fs }, t).textContent = n; });
-      return { d: d, g: g, t: t, fs: fs, lines: d.n2 ? 2 : 1 };
+      var l = { d: d, g: g, t: t, fs: fs };
+      function say() {
+        var two = lang === 'en' && d.en ? d.en : [d.n, d.n2]; t.textContent = ''; l.lines = two[1] ? 2 : 1;
+        two.forEach(function (n, i) { if (n) el('tspan', { x: 0, y: (two[1] ? (i ? 0.95 : -0.2) : 0.35) * fs }, t).textContent = n; });
+      }
+      say(); if (d.en) relabel.push(say);
+      return l;
     });
     labels.sort(function (a, b) { var o = { big: 0, nation: 0.5, sea: 1, year: 2, land: 3, folk: 4, region: 5 }; return o[a.d.k] - o[b.d.k]; });
     // the room a name takes, as small boxes along it, so that a slanting name does not claim its whole square
@@ -322,26 +360,34 @@
     if (spec.bigTitle) {                                       // a click swaps the title for a large QR code with the map's own link, and back
       title = document.createElement('button'); title.type = 'button'; title.className = 'flat-title';
       var words = document.createElement('div'); words.className = 'flat-words'; title.appendChild(words);
-      spec.bigTitle.forEach(function (l) { var x = document.createElement('span'); x.textContent = l; words.appendChild(x); });
-      if (spec.subTitle) { var sub = document.createElement('em'); sub.textContent = spec.subTitle; words.appendChild(sub); }
-      document.title = spec.bigTitle.join(' ');                  // the name a bookmark gets
+      var sayTitle = function () {
+        words.textContent = ''; tr('bigTitle').forEach(function (l) { var x = document.createElement('span'); x.textContent = l; words.appendChild(x); });
+        document.title = tr('bigTitle').join(' ');               // the name a bookmark gets
+        document.documentElement.lang = lang;
+      };
+      sayTitle(); relabel.push(sayTitle);
       if (spec.qr) {
         var qr = document.createElement('div'); qr.className = 'flat-qr'; qr.hidden = true; title.appendChild(qr);
-        var q = el('svg', { viewBox: '-2 -2 ' + (spec.qr.n + 4) + ' ' + (spec.qr.n + 4), role: 'img', 'aria-label': 'QR', 'shape-rendering': 'crispEdges' }, qr);
-        el('rect', { x: -2, y: -2, width: spec.qr.n + 4, height: spec.qr.n + 4, fill: '#fff' }, q); el('path', { d: spec.qr.d, fill: '#17130f' }, q);
-        var cap = document.createElement('small'); cap.textContent = 'Skanna för att öppna kartan'; qr.appendChild(cap);
+        var sayQr = function () {
+          var c = tr('qr'); qr.textContent = '';
+          var q = el('svg', { viewBox: '-2 -2 ' + (c.n + 4) + ' ' + (c.n + 4), role: 'img', 'aria-label': 'QR', 'shape-rendering': 'crispEdges' }, qr);
+          el('rect', { x: -2, y: -2, width: c.n + 4, height: c.n + 4, fill: '#fff' }, q); el('path', { d: c.d, fill: '#17130f' }, q);
+          var cap = document.createElement('small'); cap.textContent = lang === 'en' ? 'Scan to open the map' : 'Skanna för att öppna kartan'; qr.appendChild(cap);
+        };
+        sayQr(); relabel.push(sayQr);
         qrOpen = function (on) { qr.hidden = !on; words.hidden = on; };
         title.addEventListener('click', function (e) { qrOpen(qr.hidden); e.currentTarget.blur(); });
       }
       host.appendChild(title);
       if (spec.credits) {                                        // plain lines under the title, with a link: a block of its own, as a button cannot hold a link
         var head = document.createElement('div'), notes = document.createElement('p'), press = title; head.className = 'flat-head' + (spec.serif ? ' serif' : ''); notes.className = 'flat-credits';
-        spec.credits.forEach(function (l) {
+        var sayNotes = function () { notes.textContent = ''; tr('credits').forEach(function (l) {
           var x = document.createElement('span'); notes.appendChild(x);
           l.forEach(function (c) { if (c.href) { var a = document.createElement('a'); a.href = c.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.t; x.appendChild(a); } else x.appendChild(document.createTextNode(c.t)); });
-        });
-        host.replaceChild(head, press); head.appendChild(press); head.appendChild(notes);
-        var swap = qrOpen; qrOpen = function (on) { swap(on); notes.hidden = on; };
+        }); };
+        sayNotes(); relabel.push(sayNotes);
+        host.replaceChild(head, press); head.appendChild(press); var pick = EN ? langMenu(lang, setLang) : null; if (pick) head.appendChild(pick); head.appendChild(notes);
+        var swap = qrOpen; qrOpen = function (on) { swap(on); notes.hidden = on; if (pick) pick.hidden = on; };
         title = head;                                            // the whole block fades together
       }
     }
@@ -507,7 +553,8 @@
         RAID0 = END2 + 0.2, RAID1 = RAID0 + 4, END3 = RAID1 + 0.9, COL0 = END3 + 1.1, COL1 = COL0 + 3.2, END4 = COL1 + 0.9,
         WEST0 = END4 + 1.8, WEST1 = WEST0 + 3.4, END5 = WEST1 + 0.9;
       var ENDS = [0, END1, END2, END3, END4, END5, END5 + 0.2, END5 + 0.4, END5 + 0.6, END5 + 1], LAST = 9, T = 0, goal = 0, raf = 0, clock = 0;
-      if (F) { NAMES = ['Hela kartan'].concat(F.map(function (f) { return f.n; })); ENDS = [0]; F.forEach(function (f, i) { ENDS.push(ENDS[i] + f.s); }); LAST = F.length; }
+      var sayNames = function () { NAMES = lang === 'en' && EN ? EN.names : ['Hela kartan'].concat(F.map(function (f) { return f.n; })); };
+      if (F) { sayNames(); ENDS = [0]; F.forEach(function (f, i) { ENDS.push(ENDS[i] + f.s); }); LAST = F.length; }
       st.at = 0;
       var bar = document.createElement('div'); bar.className = 'flat-stage';
       bar.innerHTML = '<button type="button" aria-label="Back">&#8249;</button><span><b></b><i></i></span><button type="button" aria-label="Forward">&#8250;</button>';
@@ -518,6 +565,7 @@
         dotsEl.innerHTML = NAMES.map(function (n, i) { return '<button type="button" data-i="' + i + '" title="' + n + '" aria-label="' + n + '"' + (i === goal ? ' class="on" aria-current="step"' : '') + '></button>'; }).join('');
       }
       tell();
+      if (F) relabel.push(function () { sayNames(); tell(); });
 
       // where the homeland is, and the frame that gives it 60% of the screen
       var hp = svg.querySelector('.flat-area-' + (F ? F[0].id : 'homeland')).getBBox(), hb = { x: hp.x / 10, y: hp.y / 10, w: hp.width / 10, h: hp.height / 10 };
