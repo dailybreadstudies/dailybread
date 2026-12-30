@@ -158,9 +158,10 @@ ROUTE_COLOR = '#c8102e'
 SHIPS = [('n-south', 0.42), ('i-980', 0.5), ('s-844', 0.66), ('s-riviera', 0.45), ('s-jorsala', 0.86), ('k-860', 0.55)]
 
 # the map's own colours, in place of the site's: water, land, line (coast and rivers), inset (its border)
-# The sea is that of John's globe illustration, the land pure white to stand out from it (30 Dec 2026). Borders are grey: white does not show on this land.
-COLORS = {'water': '#c4d8dd', 'land': '#ffffff', 'line': '#7f9fa9', 'inset': '#7f9fa9', 'border': '#b4bdbf'}
-RED = {'raid': '#ffffff', 'stripe': '#efaea6', 'home': '#dc6a61', 'settled': '#8f1d27'}       # pink diagonal stripes on the white of the map: plunder and taxes (a plain light red was too close to the sea); medium: the homeland; dark: settled land
+# Parchment land and a pure white sea (John, 30 Dec 2026). Before that: white land, sea '#c4d8dd', line and inset '#7f9fa9', border '#b4bdbf',
+# homeland '#dc6a61', settled '#8f1d27', and the raided land striped: 'color' '#ffffff' with 'stripe' '#efaea6' (an area with a 'stripe' is drawn striped).
+COLORS = {'water': '#ffffff', 'land': '#ecdfc4', 'line': '#8c9a9c', 'inset': '#8c9a9c', 'border': '#c9b793'}
+RED = {'raid': '#eeaa9d', 'home': '#d6544c', 'settled': '#86161f'}       # light: plunder and taxes; medium: the homeland; dark: settled land
 
 
 def smooth(pts, steps=14):
@@ -344,8 +345,8 @@ def areas(land):
     empty = unary_union([Polygon(np.column_stack(FRAMES['main'].xy(*zip(*ring)))) for ring in COLONY['main'][:2]]).union(inset)
     west = inset.union(box(777, 100, 1000, 300))
     before = raid.union(colony.difference(empty)).buffer(0.6)
-    return [{'id': 'before', 'color': RED['raid'], 'stripe': RED['stripe'], 'd': cut(before.difference(home))},
-            {'id': 'raid', 'name': 'Raided', 'color': RED['raid'], 'stripe': RED['stripe'], 'd': cut(raid)},
+    return [{'id': 'before', 'color': RED['raid'], 'd': cut(before.difference(home))},
+            {'id': 'raid', 'name': 'Raided', 'color': RED['raid'], 'd': cut(raid)},
             {'id': 'colony', 'name': 'Settled', 'color': RED['settled'], 'd': cut(colony.difference(west))},
             {'id': 'colonywest', 'color': RED['settled'], 'd': cut(colony.intersection(west))},      # Iceland and Greenland: a stage of their own
             {'id': 'homeland', 'name': 'Homeland', 'color': RED['home'], 'd': cut(home)}]
