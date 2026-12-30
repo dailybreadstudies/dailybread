@@ -19,8 +19,9 @@
     }
     return null;
   }
-  function trim(c, gap) {
-    var a = cut(c, gap), b = a && cut(a.slice().reverse(), gap);
+  // shorten a line by g0 at its start and g1 at its end
+  function trim(c, g0, g1) {
+    var a = g0 ? cut(c, g0) : c, b = a && (g1 ? cut(a.slice().reverse(), g1) : a.slice().reverse());
     return b ? b.reverse() : null;
   }
 
@@ -101,12 +102,15 @@
     el('path', { d: spec.land, transform: 'scale(.1)', 'class': 'flat-coast' }, all);
     if (spec.inset) el('polygon', { points: spec.inset.map(function (p) { return p.join(','); }).join(' '), 'class': 'flat-inset' }, all);
     var routes = el('g', { 'class': 'flat-routes' }, all), dots = el('g', { 'class': 'flat-dots' }, all), scale = el('path', { 'class': 'flat-scale' }, all);
-    // a route is drawn town to town, so it stops short of every dot it passes through
+    // a route breaks around every place it passes (stops); its arrowhead, if it has one, sits at the very end
     var legs = [];
     spec.moves.forEach(function (m) {
-      for (var i = 1; i < m.stops.length; i++) {
-        legs.push({ c: m.line.slice(m.stops[i - 1], m.stops[i] + 1),
-          e: el('path', { 'class': 'flat-route', stroke: m.color || '#c8102e', 'stroke-width': m.bw || spec.baseWidth || 1.5, 'data-id': m.id }, routes) });
+      var n = m.line.length - 1, at = [0].concat(m.stops, n).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
+      for (var i = 1; i < at.length; i++) {
+        var col = m.color || '#c8102e', head = m.arrow && i === at.length - 1;
+        legs.push({ c: m.line.slice(at[i - 1], at[i] + 1), from: m.stops.indexOf(at[i - 1]) >= 0, to: m.stops.indexOf(at[i]) >= 0, dash: m.dash,
+          e: el('path', { 'class': 'flat-route', stroke: col, 'stroke-width': m.bw || spec.baseWidth || 1.5, 'data-id': m.id }, routes),
+          h: head ? el('path', { 'class': 'flat-arrow', fill: col }, routes) : null });
       }
     });
     var marks = (spec.named || []).map(function (p) {
@@ -156,9 +160,22 @@
       var grow = ramp(t, GROW_AT, GROWN_AT), phone = bw < 700 ? 0.6 : 1;
       var S = (1 + 0.5 * ramp(t, 0.05, NAMES_AT)) * (1 + grow), N = 2 * (1 + grow) * phone;       // symbols and dots; names
       var u = 1 / v.k, small = bw < 700 && v.k < 0.35 ? 0.6 : 1;    // on a phone the whole map is tiny: lighter marks until it is zoomed
+      var lw = small * (1 + (S - 1) * 0.5), gap = (places.length ? 10 : GAP) * small * S * u, len = 11 * lw * u, half = 3.7 * lw * u;
       legs.forEach(function (l) {
-        var c = trim(l.c, (places.length ? 11 : GAP) * small * S * u);
+        var g1 = l.to ? gap : 0, c = trim(l.c, l.from ? gap : 0, g1), tip = c && c[c.length - 1];
+        if (l.h) {
+          if (!c || !cut(c.slice().reverse(), len)) { c = l.c; tip = c[c.length - 1]; }      // too short to show both gaps: the head alone
+          var body = c && cut(c.slice().reverse(), len), d = '';
+          if (body) {                                            // the head points along the last stretch of the line
+            var b = body[0], dx = (tip[0] - b[0]), dy = (tip[1] - b[1]), n = Math.hypot(dx, dy) || 1, x = -dy / n * half, y = dx / n * half;
+            d = 'M' + tip[0].toFixed(2) + ' ' + tip[1].toFixed(2) + 'L' + (b[0] + x).toFixed(2) + ' ' + (b[1] + y).toFixed(2) +
+              'L' + (b[0] + dx * 0.16).toFixed(2) + ' ' + (b[1] + dy * 0.16).toFixed(2) + 'L' + (b[0] - x).toFixed(2) + ' ' + (b[1] - y).toFixed(2) + 'Z';
+            c = cut(c.slice().reverse(), len * 0.8).reverse();
+          }
+          l.h.setAttribute('d', d);
+        }
         l.e.setAttribute('d', c ? 'M' + c.map(function (p) { return p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join('L') : '');
+        if (l.dash) l.e.style.strokeDasharray = 6.5 * lw + ' ' + 4 * lw;
       });
       svg.style.setProperty('--flat-line', (small < 1 ? 0.35 : 1) * (1 + 0.6 * grow));
       marks.forEach(function (m) {
@@ -168,7 +185,7 @@
       });
       places.forEach(function (q) { q.e.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); q.z.setAttribute('transform', 'scale(' + S * (small < 1 ? 0.5 : phone < 1 ? 0.8 : 1) + ')'); if (q.g) q.g.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); });
       layout(places, v.k, S * (phone < 1 ? 0.8 : 1), N, t >= NAMES_AT - 0.001);
-      legs.forEach(function (l) { l.e.style.strokeWidth = l.e.getAttribute('stroke-width') * small * (1 + (S - 1) * 0.5) + 'px'; });
+      legs.forEach(function (l) { l.e.style.strokeWidth = l.e.getAttribute('stroke-width') * lw + 'px'; });
       // plain scale line, on the map itself: ticks above at 0, 250 and 500 km, one below at 250 miles
       var km = 1 / spec.kmPerUnit, L = 500 * km, x = 40, y = H - 40, t = 7 * u;
       scale.setAttribute('d', 'M' + x + ' ' + y + 'h' + L + 'M' + x + ' ' + y + 'v' + -t + 'M' + (x + L / 2) + ' ' + y + 'v' + -t * 0.7 + 'M' + (x + L) + ' ' + y + 'v' + -t + 'M' + (x + 402.336 * km) + ' ' + y + 'v' + t * 0.7);
