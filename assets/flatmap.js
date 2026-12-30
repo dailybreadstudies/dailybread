@@ -38,6 +38,7 @@
       el('path', { d: 'M-4.7 3.1H4.7', stroke: '#fff', 'stroke-width': 0.8, fill: 'none' }, g);
     }
     else if (kind === 'stad') el('circle', { r: 4.6, 'class': 'fp-open' }, g);
+    else if (kind === 'ort') el('circle', { r: 3, 'class': 'fp-ink fp-edge' }, g);
     else if (kind === 'huvudstad') el('rect', { x: -4.4, y: -4.4, width: 8.8, height: 8.8, 'class': 'fp-open' }, g);
     else if (kind === 'bosattning') {
       el('path', { d: 'M-8 0H8V4.6H-8Z', 'class': 'fp-wall' }, g);
@@ -139,7 +140,7 @@
     var places = (spec.places || []).map(function (p) {
       var jeru = p.kinds[0] === 'huvudstad', g = el('g', {}, jeru ? always : keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
       p.kinds.forEach(function (k, i) { symbol(k, i ? el('g', { transform: 'translate(-13.5 0.6)' }, s) : s); });
-      return { p: p, e: g, z: z, vis: 1, force: jeru, always: jeru, group: p.home ? 1 : !p.kinds.length || p.kinds[0] === 'bosattning' ? 4 : p.kinds[0] === 'stad' || jeru ? 2 : 3 };      // group: the stage it belongs to
+      return { p: p, e: g, z: z, vis: 1, force: jeru, always: jeru, group: p.g ? p.g : p.home ? 1 : !p.kinds.length || p.kinds[0] === 'bosattning' ? 4 : p.kinds[0] === 'stad' || jeru ? 2 : 3 };      // group: the stage it belongs to
     });
     var names = el('g', { 'class': 'flat-names' }, all);       // above every symbol
     places.forEach(function (q) {
@@ -183,7 +184,7 @@
       var grow = ramp(t, GROW_AT, GROWN_AT), phone = bw < 700 ? 0.6 : 1;
       var S = (1 + 0.5 * ramp(t, 0.05, NAMES_AT)) * (1 + grow), N = 2 * (1 + grow) * phone;       // symbols and dots; names
       var u = 1 / v.k, small = bw < 700 && v.k < 0.35 ? 0.6 : 1;    // on a phone the whole map is tiny: lighter marks until it is zoomed
-      var lw = small * (1 + (S - 1) * 0.5), gap = (places.length ? 10 : GAP) * small * S * u, len = 11 * lw * u, half = 3.7 * lw * u;
+      var lw = small * (1 + (S - 1) * 0.5), gap = (places.length ? 10 : GAP) * small * S * u, len = 13 * lw * u, half = 4.6 * lw * u;
       legs.forEach(function (l) {
         var g0 = l.from ? gap * (l.qa ? Math.min(l.qa.vis, 1) : 1) : 0, g1 = l.to ? gap * (l.qb ? Math.min(l.qb.vis, 1) : 1) : 0;      // no gap until the place is there
         var c = trim(l.c, g0, g1), part = false;

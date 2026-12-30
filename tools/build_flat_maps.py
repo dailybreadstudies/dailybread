@@ -142,6 +142,8 @@ KEY_PLACES = [
     ("L'Anse aux Meadows", '(Leifsbodarna)', ['bosattning'], 'inset', -55.533, 51.596, 'r', None),
     ('Shetland (Hjaltland)', '', ['bosattning'], 'main', -1.25, 60.3, 't', None),
     ('Färöarna', '', [], 'main', -6.95, 62.05, 'l', None),                       # a name alone, as on the example
+    ('Kanarieöarna', '', [], 'main', -15.7, 27.75, 'b', None),
+    ('New York', '', ['ort'], 'inset', -74.01, 40.71, 'l', None),                 # a modern town, for orientation, as on the example
     ('Man', '', ['bosattning'], 'main', -4.55, 54.22, 'b', None),
     ('', '', ['bosattning'], 'main', -6.3, 57.3, 'r', None),                    # Skye
     ('', '', ['bosattning'], 'main', -0.35, 49.15, 'r', None),                   # Normandy
@@ -399,7 +401,7 @@ def main():
     solid, dotted = borders()
     out = {
         'id': ID, 'title': 'The Viking world', 'draft': True, 'base': True, 'flat': True, 'size': SIZE,
-        'baseWidth': 2.2,
+        'baseWidth': 2.9,
         'colors': COLORS,
         'inset': INSET, 'kmPerUnit': round(1 / PX_KM, 4),
         'relief': 'data/maps/base/%s-relief.webp' % ID,
@@ -412,6 +414,9 @@ def main():
         'borders': ''.join(path(q.coords, False) for q in solid), 'bordersDotted': ''.join(path(q.coords, False) for q in dotted),
         'credit': 'Coastline, lakes, rivers and relief: Natural Earth (public domain).',
     }
+    for p in out['places']:
+        if p['n'] in ('Kanarieöarna', 'New York'):
+            p['g'] = 2                                   # comes with the routes
     out['stages'] = {'reach': spread(out['moves'], out['places'])}     # flatmap.js: homeland, then the routes growing out of it
     p = os.path.join(MAPS, ID + '.json')
     json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
