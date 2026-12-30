@@ -198,6 +198,13 @@ map-style and 3D tools), the named places as small black dots, and the routes as
 pixels short of the dots (`BASE_GAP` in maps.js). `act-18-draft` and `act-20-draft` are bases. A tiny Hide/Show button under
 3D (map-draft.html only) hides the route lines, the scale line and the other tools, leaving just the map and the dots.
 
+**Flat maps.** `viking-draft` (30 Dec 2026) is a draft MapLibre cannot draw: a conic Europe with a corner inset for Greenland and
+Newfoundland at a smaller scale. `tools/build_flat_maps.py` projects everything (Natural Earth coast, lakes, rivers, relief), smooths
+and checks the routes (sea legs on water, river legs near a river, portages listed), and writes `data/maps/viking-draft.json`
+(`"flat": true`) and `data/maps/base/viking-draft-relief.webp`. `map-draft.html` hands it to `assets/flatmap.js` (SVG; the ids are
+listed in `FLAT` there). Route colours (`WEST`, `RAID`, `EAST`) and `baseWidth` are set in the build script. Modern reservoirs are left out and the
+Aral Sea is drawn as it was before the 1960s.
+
 ## Archaeology finds
 
 A small button beside a verse opens a card about an archaeological find: a picture or two, key facts and a

@@ -34,17 +34,42 @@
       background: var(--surface-glass, rgba(255,255,255,.85)); border: 1px solid var(--accent-line, rgba(0,0,0,.15)); border-radius: 999px;
       padding: 0.25rem 0.5rem; cursor: pointer; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,.12)); }
     body.draft-clean .dbm-tools > :not(.draft-hs), body.draft-clean .dbm-basescale { display: none !important; }
+    /* flat maps ("flat": true, assets/flatmap.js) */
+    .flat-host { position: fixed; user-select: none; -webkit-user-select: none; inset: 0; background: var(--dbm-water); touch-action: none; cursor: grab; }
+    .flat-svg { display: block; width: 100%; height: 100%; }
+    .flat-sea, .flat-lake { fill: var(--dbm-water); } .flat-landfill { fill: var(--dbm-paper); }
+    .flat-coast, .flat-river, .flat-lake { stroke: var(--dbm-water-line); stroke-width: calc(0.9px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+    .flat-coast, .flat-river { fill: none; } .flat-lake { stroke-width: calc(0.6px * var(--flat-line, 1)); }
+    .flat-inset { fill: none; stroke: #fff; stroke-width: calc(1px + 1px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; }
+    .flat-route { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+    .flat-dots { fill: #111; } .flat-scale { fill: none; stroke: #333; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.8; }
+    .flat-tools { position: fixed; right: 0.6rem; top: calc(0.6rem + env(safe-area-inset-top, 0px)); z-index: 5; }
+    body.draft-clean .flat-routes, body.draft-clean .flat-scale { display: none; }
     .draft-err { padding: 2rem; font: 1rem/1.5 var(--sans, Inter, sans-serif); }
   </style>
 </head>
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/maps.js?v=20e5b60c"></script>
+<script src="assets/flatmap.js?v=62735b1d"></script>
+<script src="assets/maps.js?v=c0018cd9"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');
-  if (!window.DBMaps) document.body.innerHTML = '<p class="draft-err">The map tool could not load.</p>';
+  var FLAT = { 'viking-draft': 1 };                    // maps projected by tools/build_flat_maps.py, drawn without MapLibre
+  if (FLAT[id] && window.DBFlatMap) {
+    document.body.className = 'draft-base';
+    document.querySelector('.draft-tag').remove();
+    var host = document.createElement('div'); host.className = 'flat-host'; document.body.appendChild(host);
+    fetch('data/maps/' + id + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (spec) {
+      DBFlatMap.open(spec, host);
+      var box = document.createElement('div'); box.className = 'flat-tools';
+      var hs = document.createElement('button'); hs.type = 'button'; hs.className = 'draft-hs'; hs.textContent = 'Hide';
+      hs.addEventListener('click', function () { hs.textContent = document.body.classList.toggle('draft-clean') ? 'Show' : 'Hide'; });
+      box.appendChild(hs); document.body.appendChild(box);
+    }).catch(function (e) { host.innerHTML = '<p class="draft-err">The map could not load. (' + e.message + ')</p>'; });
+  }
+  else if (!window.DBMaps) document.body.innerHTML = '<p class="draft-err">The map tool could not load.</p>';
   else {
     DBMaps.open(id, function (ctx) {
       if (!ctx.spec.base) return;
