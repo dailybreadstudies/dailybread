@@ -39,8 +39,8 @@
     }
   }
   // Names for showing the map on a big screen. How far in the zoom is, from 0 (whole map) to 1 (closest):
-  // no names before NAMES_AT; then twice the plain size; over the last stretch, from GROW_AT, symbols and names double again.
-  var NAMES_AT = 0.3, GROW_AT = 0.7;
+  // no names before NAMES_AT; then twice the plain size; from GROW_AT to GROWN_AT symbols and names double again.
+  var NAMES_AT = 0.18, GROW_AT = 0.42, GROWN_AT = 0.75;
   function ramp(t, a, b) { t = Math.min(Math.max((t - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }
   var SIDES = ['r', 'l', 't', 'b', 'tr', 'br', 'tl', 'bl'];
   // where a name goes beside its symbol, in screen pixels from the place: s = symbol scale, n = name scale
@@ -153,8 +153,8 @@
       if (!force && Math.abs(v.k / last - 1) < 0.01) return;     // panning: nothing changes size
       last = v.k;
       var top = Math.max(min * 12, 6), t = Math.log(v.k / min) / Math.log(top / min);      // 0 = the whole map, 1 = closest
-      var grow = ramp(t, GROW_AT, 1), phone = bw < 700 ? 0.6 : 1;
-      var S = (1 + 0.5 * ramp(t, 0.1, NAMES_AT)) * (1 + grow), N = 2 * (1 + grow) * phone;       // symbols and dots; names
+      var grow = ramp(t, GROW_AT, GROWN_AT), phone = bw < 700 ? 0.6 : 1;
+      var S = (1 + 0.5 * ramp(t, 0.05, NAMES_AT)) * (1 + grow), N = 2 * (1 + grow) * phone;       // symbols and dots; names
       var u = 1 / v.k, small = bw < 700 && v.k < 0.35 ? 0.6 : 1;    // on a phone the whole map is tiny: lighter marks until it is zoomed
       legs.forEach(function (l) {
         var c = trim(l.c, (places.length ? 11 : GAP) * small * S * u);
