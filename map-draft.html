@@ -86,6 +86,9 @@
     .flat-key[hidden] { display: none; }
     .flat-key button { display: flex; align-items: center; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; color: #17130f; border-radius: calc(var(--u) * 0.4); }
     .flat-key button:hover { background: rgba(42, 35, 28, .07); }
+    .flat-keyall { display: flex; gap: calc(var(--u) * 0.4); padding: calc(var(--u) * 0.15) calc(var(--u) * 0.2) calc(var(--u) * 0.2); }
+    .flat-key .flat-keyall button { justify-content: center; border-radius: 999px; background: rgba(42, 35, 28, .08); font: 600 calc(var(--u) * 0.76)/1 var(--sans, Inter, sans-serif); padding: calc(var(--u) * 0.45) 0; }
+    .flat-key .flat-keyall button:hover { background: rgba(42, 35, 28, .16); }
     .flat-key .flat-keyhead { font: 700 calc(var(--u) * 0.66)/1 var(--sans, Inter, sans-serif); letter-spacing: 0.09em; text-transform: uppercase; color: #75695b; padding: calc(var(--u) * 0.42) calc(var(--u) * 0.4) calc(var(--u) * 0.28); }
     .flat-key .flat-keyrow { font: 500 calc(var(--u) * 0.79)/1.15 var(--sans, Inter, sans-serif); gap: calc(var(--u) * 0.45); padding: calc(var(--u) * 0.1) calc(var(--u) * 0.4) calc(var(--u) * 0.1) calc(var(--u) * 0.15); min-height: calc(var(--u) * 1.6); }
     .flat-keyrow svg { width: calc(var(--u) * 2.15); height: calc(var(--u) * 1.4); flex: none; overflow: visible; } .flat-keyaa { font: 700 15px/1 Inter, system-ui, sans-serif; fill: #17130f; }
@@ -100,7 +103,7 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=b274734f"></script>
+<script src="assets/flatmap.js?v=4dcebdbd"></script>
 <script src="assets/maps.js?v=21006c02"></script>
 <script>
 {

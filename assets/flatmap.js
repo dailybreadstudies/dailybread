@@ -148,6 +148,13 @@
       rows.forEach(function (o) { o.b.classList.toggle('off', !!off[o.id]); o.b.setAttribute('aria-pressed', String(!off[o.id])); });
       changed();
     }
+    var all = document.createElement('div'); all.className = 'flat-keyall';
+    [['Visa alla', false], ['Dölj alla', true]].forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = o[0];
+      b.addEventListener('click', function () { set(rows.map(function (r) { return r.id; }), o[1]); });
+      all.appendChild(b);
+    });
+    card.appendChild(all);
     KEY.forEach(function (gr) {
       var ids = gr[1].map(function (i) { return i.id; }), h = document.createElement('button'); h.type = 'button'; h.className = 'flat-keyhead'; h.textContent = gr[0];
       h.addEventListener('click', function () { set(ids, ids.some(function (i) { return !off[i]; })); });
