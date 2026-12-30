@@ -90,14 +90,14 @@
   function shift(b, x, y) { return [b[0] + x, b[1] + y, b[2] + x, b[3] + y]; }
   // place the names: the great centres first; each on its own side if that is free, else on another; a name with no room waits for more zoom
   function pop(x) { return x >= 1 ? 1 : x <= 0 ? 0.01 : 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2); }       // a small bounce as a symbol appears
-  function layout(places, k, s, n, show) {
-    var stay = places.filter(function (q) { return q.due !== false; });                 // symbols that are, or soon will be, on the map
-    places.forEach(function (q) { q.show = q.due !== false && (show || q.force); if (!q.show && q.t) { q.t.classList.remove('on'); q.side = null; } });
+  function layout(places, k, s, n, show, taken) {
+    var stay = places.filter(function (q) { return q.due !== false && !q.gone; });                 // symbols that are, or soon will be, on the map
+    places.forEach(function (q) { q.show = q.due !== false && !q.gone && (show || q.force); if (!q.show && q.t) { q.t.classList.remove('on'); q.side = null; } });
     places = stay;
     var sym = places.map(function (q) {
       var o = q.p.off || [0, 0], w = ({ bosattning: 9.5, skepp: 14 }[q.p.kinds[0]] || 5.5) * s * big(q), h = (q.p.kinds[0] === 'skepp' ? 13 : 5.5) * s * big(q), two = q.p.kinds.length > 1 ? 14 * s : 0;
       return shift([-w - two, -h, w, h], q.p.at[0] * k + o[0] * s, q.p.at[1] * k + o[1] * s);
-    }), done = [], left = 0;
+    }), done = (taken || []).slice(), left = 0;
     var rank = function (q) { return { centrum: 0, huvudstad: 0, stad: 1, handel: 1 }[q.p.kinds[0]]; };
     places.map(function (q, i) { return [q, i]; }).filter(function (e) { return e[0].t && e[0].show; })
       .sort(function (a, b) { var x = rank(a[0]), y = rank(b[0]); return (x === undefined ? 2 : x) - (y === undefined ? 2 : y) || a[1] - b[1]; })
@@ -109,12 +109,57 @@
           if (done.some(function (d) { return hits(b, d); }) || sym.some(function (d, j) { return j !== i && hits(b, d); })) return false;
           done.push(b); q.side = side; ok = c; return true;
         });
+        if (!ok && q.always) { q.side = null; ok = spot(q, 'tl', s, n); done.push(shift(ok.box, X, Y)); }      // Jerusalem's name shows whatever is in the way
         q.t.classList.toggle('on', !!ok && q.vis > 0.5);
-        if (!ok) { q.side = null; left++; return; }
+        if (!ok) { q.side = null; if (!(taken || []).some(function (d) { return hits([X, Y, X, Y], d); })) left++; return; }
         q.t.setAttribute('transform', 'translate(' + ok.x.toFixed(1) + ' ' + ok.y.toFixed(1) + ') scale(' + n.toFixed(3) + ')');
         q.t.setAttribute('text-anchor', ok.a);
       });
     return left;                                               // how many names found no room
+  }
+
+  // The key (Teckenförklaring): a card at the bottom right. A click on a row hides or shows it on the map, a click on a heading its whole group.
+  var AREAS = [['homeland', 'Vikingarnas hemland'], ['raid', 'Plundring och beskattning'], ['colony', 'Kolonisering']];
+  var KEY = [
+    ['Områden', AREAS.map(function (a) { return { id: a[0], n: a[1], area: a[0] }; })],
+    ['Leder', [{ id: 'known', n: 'Kända leder och farleder', line: 1 }, { id: 'likely', n: 'Troliga färdvägar', line: 2 }, { id: 'skepp', n: 'Vikingaskepp', kind: 'skepp' }]],
+    ['Orter', [['centrum', 'Fornnordiskt centrum'], ['handel', 'Fornnordiskt handelscentrum'], ['militar', 'Fornnordiskt militärt centrum'], ['kunglig', 'Kungligt centrum'],
+      ['stad', 'Stadscentrum'], ['bosattning', 'Fornnordisk bosättning'], ['strid', 'Slag']].map(function (k) { return { id: k[0], n: k[1], kind: k[0] }; })],
+    ['Karta', [{ id: 'names', n: 'Ortnamn', text: 'Aa' }, { id: 'borders', n: 'Dagens gränser', line: 3 }]]
+  ];
+  function keyCard(spec, host, changed) {
+    var wrap = document.createElement('div'); wrap.className = 'flat-keywrap';
+    wrap.innerHTML = '<div class="flat-key" hidden></div><button type="button" class="flat-keybtn" aria-expanded="false">Teckenförklaring</button>';
+    var card = wrap.firstChild, btn = wrap.lastChild, off = {}, rows = [];
+    function icon(it) {
+      var v = el('svg', { viewBox: '-17 -11 34 22', 'aria-hidden': 'true' });
+      if (it.area) el('rect', { x: -12, y: -7, width: 24, height: 14, rx: 2, fill: spec.areas.filter(function (a) { return a.id === it.area; })[0].color }, v);
+      else if (it.line === 3) el('path', { d: 'M-14 3L-7 -3L0 2L7 -4L14 1', fill: 'none', stroke: (spec.colors || {}).border || '#999', 'stroke-width': 2 }, v);
+      else if (it.line) { el('path', { d: 'M-15 0H8', stroke: '#c8102e', 'stroke-width': 2.8, 'stroke-dasharray': it.line === 2 ? '5 3' : 'none' }, v); el('path', { d: 'M15 0L4 -5L6 0L4 5Z', fill: '#c8102e' }, v); }
+      else if (it.text) { var t = el('text', { y: 5, 'text-anchor': 'middle', 'class': 'flat-keyaa' }, v); t.textContent = it.text; }
+      else symbol(it.kind, it.kind === 'skepp' ? el('g', { transform: 'translate(0 5)' }, v) : v);
+      return v;
+    }
+    function set(ids, hide) {
+      ids.forEach(function (id) { if (hide) off[id] = 1; else delete off[id]; document.body.classList.toggle('no-' + id, !!hide); });
+      rows.forEach(function (o) { o.b.classList.toggle('off', !!off[o.id]); o.b.setAttribute('aria-pressed', String(!off[o.id])); });
+      changed();
+    }
+    KEY.forEach(function (gr) {
+      var ids = gr[1].map(function (i) { return i.id; }), h = document.createElement('button'); h.type = 'button'; h.className = 'flat-keyhead'; h.textContent = gr[0];
+      h.addEventListener('click', function () { set(ids, ids.some(function (i) { return !off[i]; })); });
+      card.appendChild(h);
+      gr[1].forEach(function (it) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'flat-keyrow'; b.setAttribute('aria-pressed', 'true');
+        b.appendChild(icon(it)); var t = document.createElement('span'); t.textContent = it.n; b.appendChild(t);
+        b.addEventListener('click', function () { set([it.id], !off[it.id]); });
+        rows.push({ id: it.id, b: b }); card.appendChild(b);
+      });
+    });
+    btn.addEventListener('click', function () { card.hidden = !card.hidden; btn.setAttribute('aria-expanded', String(!card.hidden)); wrap.classList.toggle('open', !card.hidden); changed(); });
+    wrap.addEventListener('click', function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    host.parentNode.appendChild(wrap);
+    return { off: off, open: function () { return !card.hidden; }, rect: function () { return card.getBoundingClientRect(); } };
   }
 
   function open(spec, host) {
@@ -151,8 +196,8 @@
       for (var i = 1; i < at.length; i++) {
         var col = m.color || '#c8102e', head = m.arrow && i === at.length - 1;
         legs.push({ m: m, off: len_(m.line.slice(0, at[i - 1] + 1)), c: m.line.slice(at[i - 1], at[i] + 1), from: m.stops.indexOf(at[i - 1]) >= 0, to: m.stops.indexOf(at[i]) >= 0, dash: m.dash,
-          e: el('path', { 'class': 'flat-route', stroke: col, 'stroke-width': m.bw || spec.baseWidth || 1.5, 'data-id': m.id }, routes),
-          h: head ? el('path', { 'class': 'flat-arrow', fill: col }, routes) : null });
+          e: el('path', { 'class': 'flat-route' + (m.dash ? ' r-likely' : ' r-known'), stroke: col, 'stroke-width': m.bw || spec.baseWidth || 1.5, 'data-id': m.id }, routes),
+          h: head ? el('path', { 'class': 'flat-arrow' + (m.dash ? ' r-likely' : ' r-known'), fill: col }, routes) : null });
       }
     });
     var marks = (spec.named || []).map(function (p) {
@@ -172,7 +217,7 @@
     var places = (spec.places || []).map(function (p) {
       var jeru = p.kinds[0] === 'huvudstad', g = el('g', {}, jeru ? always : p.kinds[0] === 'skepp' ? ships : keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
       if (p.flip) s = el('g', { transform: 'scale(-1 1)' }, s);
-      p.kinds.forEach(function (k, i) { symbol(k, i ? el('g', { transform: 'translate(' + -(7 + 6.5 * (SIZE[p.kinds[0]] || 1)) + ' 0.6)' }, s) : s); });
+      p.kinds.forEach(function (k, i) { symbol(k, i ? el('g', { 'class': 'k-' + k, transform: 'translate(' + -(7 + 6.5 * (SIZE[p.kinds[0]] || 1)) + ' 0.6)' }, s) : el('g', { 'class': 'k-' + k }, s)); });
       return { p: p, e: g, z: z, vis: 1, force: jeru, always: jeru, group: p.g ? p.g : p.home ? 1 : p.at[0] < 1000 && p.at[1] < 470 && !jeru ? 5 : !p.kinds.length || p.kinds[0] === 'bosattning' ? 4 : p.kinds[0] === 'stad' || jeru ? 2 : 3 };      // group: the stage it belongs to
     });
     var names = el('g', { 'class': 'flat-names' }, all);       // above every symbol
@@ -192,6 +237,10 @@
       if (places.some(function (q) { return Math.hypot(q.p.at[0] - m.p.at[0], q.p.at[1] - m.p.at[1]) < 14; })) m.e.setAttribute('class', 'flat-dot-keyed');
     });
 
+    var key = null, card = null;
+    // a place is gone when everything that marks it is switched off in the key (New York goes with the towns)
+    function gone(q) { return !!key && !q.always && q.p.kinds.length > 0 && q.p.kinds.every(function (k) { return key.off[k === 'ort' ? 'stad' : k]; }); }
+    function seen(q) { return gone(q) ? 0 : Math.min(q.vis, 1); }
     // the view: k = screen pixels per map unit, (x, y) = the map point at the middle of the screen
     var v = {}, min = 1, bw, bh, last = 0, FILM = window.innerWidth >= 1000 && !matchMedia('(pointer: coarse)').matches ? 2.6 : 2, st = { moving: false };      // FILM: pixels per map unit in the picture
     function fit() { v = { k: min, x: W / 2, y: H / 2 }; }
@@ -220,7 +269,7 @@
       var u = 1 / v.k, small = bw < 700 && v.k < 0.35 ? 0.6 : 1;    // on a phone the whole map is tiny: lighter marks until it is zoomed
       var lw = small * (1 + (S - 1) * 0.5), gap = (places.length ? 10 : GAP) * small * S * u, len = 13 * lw * u, half = 4.6 * lw * u;
       legs.forEach(function (l) {
-        var g0 = l.from ? gap * (l.qa ? Math.min(l.qa.vis, 1) : 1) : 0, g1 = l.to ? gap * (l.qb ? Math.min(l.qb.vis, 1) : 1) : 0;      // no gap until the place is there
+        var g0 = l.from ? gap * (l.qa ? seen(l.qa) : 1) : 0, g1 = l.to ? gap * (l.qb ? seen(l.qb) : 1) : 0;      // no gap until the place is there
         var c = trim(l.c, g0, g1), part = false;
         if (l.m.R !== undefined) {                               // the stages: only the first R units of the route are out yet
           var out = l.m.R - l.off - g0, all_ = c ? len_(c) : 0;
@@ -249,12 +298,18 @@
         else m.e.setAttribute('r', r);
       });
       places.forEach(function (q) { q.e.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); q.e.style.opacity = Math.min(1, q.vis * 2.5); q.z.setAttribute('transform', 'scale(' + S * pop(q.vis) * (small < 1 ? 0.5 : phone < 1 ? 0.8 : 1) + ')'); if (q.g) q.g.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); });
-      var shown = t >= NAMES_AT - 0.001;
+      places.forEach(function (q) { q.gone = gone(q); });
+      card = null;
+      if (key && key.open() && v.k <= min * 1.02) {              // the open key, in the names' own measure: in the whole view they keep clear of it
+        var hr = host.getBoundingClientRect(), ox = v.x * v.k - hr.left - bw / 2, oy = v.y * v.k - hr.top - bh / 2;
+        card = [key.rect(), host.querySelector('.flat-stage')].map(function (b) { if (b && b.getBoundingClientRect) b = b.getBoundingClientRect(); return b && [b.left + ox - 6, b.top + oy - 6, b.right + ox + 20, b.bottom + oy + 40]; }).filter(Boolean);
+      }
+      var shown = t >= NAMES_AT - 0.001, sig = bw + 'x' + bh + (card ? 'k' : '') + (key ? Object.keys(key.off).join() : '');
       if (st.all && !shown && bw >= 700) {                       // every name in the whole view: the largest size at which all have room
-        if (st.fitFor !== bw + 'x' + bh) { st.fitFor = bw + 'x' + bh; for (st.fitN = 2; st.fitN > 0.75 && layout(places, min, 1, st.fitN, false); st.fitN -= 0.1); }
+        if (st.fitFor !== sig) { st.fitFor = sig; for (st.fitN = 2; st.fitN > 0.75 && layout(places, min, 1, st.fitN, false, card); st.fitN -= 0.1); }
         N = st.fitN + (2 - st.fitN) * ramp(t, 0, NAMES_AT);
       }
-      layout(places, v.k, S * (phone < 1 ? 0.8 : 1), N, shown);
+      layout(places, v.k, S * (phone < 1 ? 0.8 : 1), N, shown, card);
       legs.forEach(function (l) { l.e.style.strokeWidth = l.e.getAttribute('stroke-width') * lw + 'px'; });
       // plain scale line, on the map itself: ticks above at 0, 250 and 500 km, one below at 250 miles
       var km = 1 / spec.kmPerUnit, L = 500 * km, x = 40, y = 712, t = 7 * u;
@@ -284,6 +339,7 @@
     });
     ['pointerup', 'pointercancel'].forEach(function (t) { host.addEventListener(t, function (e) { pts.delete(e.pointerId); }); });
     if (window.ResizeObserver) new ResizeObserver(size).observe(host); else window.addEventListener('resize', size);
+    key = keyCard(spec, host, function () { places.forEach(function (q) { q.side = null; }); draw(true); if (st.remake) st.remake(); });
     size();
     if (spec.stages) stages();
 
@@ -294,7 +350,7 @@
       var NAMES = ['Hela kartan', 'Vikingarnas hemland', 'Färderna', 'Plundring och beskattning', 'Kolonisering i Europa', 'Kolonisering i väster', 'Vikingarnas värld'], INK0 = 1.2, INK1 = 4.0, END1 = 5.2, OUT0 = END1 + 0.4, OUT1 = OUT0 + 12, END2 = OUT1 + 0.8,
         RAID0 = END2 + 0.2, RAID1 = RAID0 + 4, END3 = RAID1 + 0.9, COL0 = END3 + 1.1, COL1 = COL0 + 3.2, END4 = COL1 + 0.9,
         WEST0 = END4 + 1.8, WEST1 = WEST0 + 3.4, END5 = WEST1 + 0.9;
-      var ENDS = [0, END1, END2, END3, END4, END5, END5 + 0.4], LAST = 6, T = 0, goal = 0, raf = 0, clock = 0, kept = [];
+      var ENDS = [0, END1, END2, END3, END4, END5, END5 + 0.4], LAST = 6, T = 0, goal = 0, raf = 0, clock = 0;
       st.at = 0;
       var bar = document.createElement('div'); bar.className = 'flat-stage';
       bar.innerHTML = '<button type="button" aria-label="Back">&#8249;</button><span><b></b><i></i></span><button type="button" aria-label="Forward">&#8250;</button>';
@@ -371,13 +427,16 @@
         k.lo = lo; k.hi = hi;
       }
       function make() {
-        var borders = !document.body.classList.contains('no-borders'), key = borders + getComputedStyle(host).getPropertyValue('--dbm-paper');
-        if (madeFor === key) return;
-        madeFor = key; film.innerHTML = '';
+        var cl = document.body.classList, borders = !cl.contains('no-borders'), no = ['homeland', 'raid', 'colony'].filter(function (a) { return cl.contains('no-' + a); });
+        var stamp = borders + no.join() + getComputedStyle(host).getPropertyValue('--dbm-paper');
+        if (madeFor === stamp) return;
+        madeFor = stamp; film.innerHTML = '';
         film.appendChild(paint({ x: 0, y: 0, w: W, h: H }, [], borders, FILM));
         INKS.forEach(function (k) {
           var res = k.id !== 'before' ? FILM : Math.min(FILM, Math.max(0.9, st.frame(3).k * (window.devicePixelRatio || 1)));      // the raided land is never seen closer than this
-          k.full = paint(k.b, k.show, borders, res); k.at = -1;
+          var show = k.show.map(function (a) { return a === 'raid' && no.indexOf('colony') >= 0 ? 'before' : a; })       // settled land switched off: the raided land closes over it
+            .filter(function (a) { return no.indexOf(a === 'before' ? 'raid' : a === 'colonywest' ? 'colony' : a) < 0; });
+          k.full = paint(k.b, show, borders, res); k.at = -1;
           k.c = document.createElement('canvas'); k.c.width = k.full.width; k.c.height = k.full.height;
           k.c.style.left = k.b.x * FILM + 'px'; k.c.style.top = k.b.y * FILM + 'px'; k.c.style.width = k.b.w * FILM + 'px'; k.c.style.height = k.b.h * FILM + 'px'; film.appendChild(k.c);
           if (!k.field) when(k);
@@ -423,10 +482,9 @@
       function rest() {                                          // the drawing itself takes over from its picture again
         st.moving = st.viewing = false; st.at = goal; raf = 0;
         set(); draw(true);
-        if (goal === LAST) { kept.forEach(function (c) { document.body.classList.add(c); }); kept = []; }
       }
       function tick(now) {
-        var dt = Math.min((now - clock) / 1000, st.viewing && !st.moving ? 0.4 : 0.06); clock = now;
+        var dt = Math.min((now - clock) / 1000, 0.06); clock = now;
         var end = ENDS[goal], cam = st.cam;
         if (T !== end) {
           var step = end > T ? dt : -dt * (T > END1 ? 3 : 1.8);
@@ -462,8 +520,7 @@
           st.mark(i === viewing ? -1 : i); st.touched = true;
           to = hold(to);
           st.cam = { a: Object.assign({}, v), b: to, t: 0, wait: 0, dur: 1.8, soft: true };
-          var hidden = ['no-homeland', 'no-colony', 'no-raid'].some(function (c) { return document.body.classList.contains(c); });
-          st.viewing = true; st.moving = !hidden;                // the picture has every layer: with one switched off, the drawing itself moves
+          st.viewing = st.moving = true;
           clock = performance.now(); raf = requestAnimationFrame(tick);
         });
       }
@@ -480,16 +537,11 @@
         st.wait = true;
         ready.then(function () {
           st.wait = false; make();
-          if (goal === LAST && i !== LAST) unlayer();
           goal = i; T = ENDS[i]; tell(); st.touched = false; st.mark(-1);
           st.cam = { a: Object.assign({}, v), b: hold(i === 0 || i === 2 || i === LAST ? whole() : st.frame(i)), t: 0, wait: 0, dur: 1.3, soft: true };
           if (Math.abs(st.cam.b.k / v.k - 1) < 1e-3 && Math.hypot(st.cam.b.x - v.x, st.cam.b.y - v.y) < 1) st.cam = null;
           st.moving = true; clock = performance.now(); raf = requestAnimationFrame(tick);
         });
-      }
-      function unlayer() {                                       // leaving the last stage: its layer buttons do not apply to the others
-        kept = ['no-places', 'no-homeland', 'no-colony', 'no-raid', 'draft-clean'].filter(function (c) { return document.body.classList.contains(c); });
-        kept.forEach(function (c) { document.body.classList.remove(c); });
       }
       dotsEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) jump(+b.dataset.i); });
       function go(dir) {
@@ -499,7 +551,6 @@
         st.wait = true;
         ready.then(function () {
           st.wait = false; make();
-          if (goal === LAST) unlayer();
           goal = to; tell(); st.touched = false; st.mark(-1);
           st.cam = { a: Object.assign({}, v), b: hold(to === 0 || to === 2 || to === LAST ? whole() : st.frame(to)), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : to === 3 ? 3.6 : to === 4 ? 2.6 : 3.2) : to === 1 ? 3 : 1.8, soft: to >= 2 };
           if (to === 2 && dir < 0) { st.cam.wait = 0; st.cam.dur = 1.6; }
@@ -520,6 +571,8 @@
       function wake() { host.classList.remove('still'); clearTimeout(still); still = setTimeout(function () { host.classList.add('still'); }, 2500); }
       ['pointermove', 'pointerdown', 'wheel'].forEach(function (t) { host.addEventListener(t, wake, { passive: true }); });
       set(); draw(true);                                         // open on the blank map
+      var again = 0;
+      st.remake = function () { clearTimeout(again); again = setTimeout(function () { if (!raf) make(); }, 250); };       // repaint the picture after a click in the key
       ready.then(function () { setTimeout(make, 600); });        // paint the picture before it is needed
     }
   }

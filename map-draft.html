@@ -40,7 +40,7 @@
     /* the stages: forward and back in time */
     .flat-film { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
     .flat-host { overflow: hidden; } .flat-film canvas { position: absolute; left: 0; top: 0; }
-    .flat-area-before { display: none; } .staged .flat-area-colony, .staged .flat-area-colonywest, .staged .flat-area-raid, .staged[data-stage="0"] .flat-area-homeland, body.staging .flat-tools { display: none; }
+    .flat-area-before { display: none; } .staged .flat-area-colony, .staged .flat-area-colonywest, .staged .flat-area-raid, .staged[data-stage="0"] .flat-area-homeland { display: none; }
     .staged[data-stage="3"] .flat-area-before, .staged[data-stage="4"] .flat-area-raid, .staged[data-stage="4"] .flat-area-colony,
     .staged[data-stage="5"] .flat-area-raid, .staged[data-stage="5"] .flat-area-colony, .staged[data-stage="5"] .flat-area-colonywest { display: inline; }
     .flat-title { position: absolute; right: clamp(1rem, 3vw, 4rem); top: clamp(0.8rem, 2.6vw, 3rem); z-index: 4; pointer-events: none; text-align: right; color: #2a231c;
@@ -61,7 +61,7 @@
     .flat-views button.on { background: #2a231c; color: #fff; }
     .still .flat-views { opacity: 0; }
     @media (max-width: 1000px) { .flat-views { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)); } .flat-views button { font-size: 0.72rem; padding: 0.42rem 0.7rem; } }
-    .flat-host.still { cursor: none; } .still .flat-stage, .flat-host.still ~ .flat-tools { opacity: 0; } .flat-tools { transition: opacity .4s; }
+    .flat-host.still { cursor: none; } .still .flat-stage { opacity: 0; }
     .flat-sea, .flat-lake { fill: var(--dbm-water); } .flat-landfill { fill: var(--dbm-paper); }
     .flat-coast, .flat-river, .flat-lake { stroke: var(--dbm-water-line); stroke-width: calc(0.9px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-coast, .flat-river { fill: none; } .flat-lake { stroke-width: calc(0.6px * var(--flat-line, 1)); }
@@ -72,12 +72,27 @@
     .fp-name { font: 500 11.5px/1 Inter, system-ui, sans-serif; fill: #17130f; paint-order: stroke; stroke: rgba(250, 250, 248, .86); stroke-width: 2.6px; stroke-linejoin: round; }
     .fp-major { font-weight: 700; } .fp-name { opacity: 0; transition: opacity .25s; pointer-events: none; } .fp-name.on { opacity: 1; }
     body:not(.no-places) .flat-dot-keyed, body.no-places .flat-places, body.no-places .flat-names { display: none; }
-    body.no-homeland .flat-area-homeland, body.no-colony .flat-area-colony, body.no-colony .flat-area-colonywest, body.no-raid .flat-area-raid, body.no-borders .flat-border { display: none; }
-    .flat-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+    body.no-homeland .flat-area-homeland, body.no-colony .flat-area-colony, body.no-colony .flat-area-colonywest, body.no-raid .flat-area-raid, body.no-raid .flat-area-before, body.no-borders .flat-border { display: none !important; }
+    body.no-colony:not(.no-raid) .flat-host:not(.staged) .flat-area-before, body.no-colony:not(.no-raid) .staged:is([data-stage="4"], [data-stage="5"]) .flat-area-before { display: inline; }
     .flat-inset { fill: none; stroke: var(--flat-inset, #fff); stroke-width: calc(1px + 1px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; }
     .flat-route { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
     .flat-dots { fill: #111; } .flat-scale { fill: none; stroke: #333; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.8; }
-    .flat-tools { position: fixed; right: 0.6rem; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); z-index: 5; }
+    /* the key: a click hides or shows */
+    .flat-keywrap { --u: clamp(11px, 1.78vh, 28px); position: fixed; right: 1rem; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); z-index: 7; display: flex; flex-direction: column; align-items: flex-end; gap: 0.45rem; transition: opacity .4s; }
+    .flat-host.still ~ .flat-keywrap:not(.open), .flat-host.still ~ .flat-keywrap .flat-keybtn { opacity: 0; }
+    .flat-keybtn { border: 0; border-radius: 999px; padding: 0.5rem 0.95rem; background: rgba(255, 253, 248, .94); color: #2a231c; font: 600 0.82rem/1 var(--sans, Inter, sans-serif); box-shadow: 0 1px 7px rgba(0, 0, 0, .2); cursor: pointer; transition: opacity .4s; }
+    .open .flat-keybtn { background: #2a231c; color: #fff; }
+    .flat-key { background: rgba(255, 254, 251, .97); border-radius: calc(var(--u) * 0.7); box-shadow: 0 3px 18px rgba(0, 0, 0, .24); padding: calc(var(--u) * 0.45) calc(var(--u) * 0.5) calc(var(--u) * 0.55); width: calc(var(--u) * 15.4); max-height: calc(100vh - 5.5rem); overflow-y: auto; box-sizing: border-box; }
+    .flat-key[hidden] { display: none; }
+    .flat-key button { display: flex; align-items: center; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; color: #17130f; border-radius: calc(var(--u) * 0.4); }
+    .flat-key button:hover { background: rgba(42, 35, 28, .07); }
+    .flat-key .flat-keyhead { font: 700 calc(var(--u) * 0.66)/1 var(--sans, Inter, sans-serif); letter-spacing: 0.09em; text-transform: uppercase; color: #75695b; padding: calc(var(--u) * 0.42) calc(var(--u) * 0.4) calc(var(--u) * 0.28); }
+    .flat-key .flat-keyrow { font: 500 calc(var(--u) * 0.79)/1.15 var(--sans, Inter, sans-serif); gap: calc(var(--u) * 0.45); padding: calc(var(--u) * 0.1) calc(var(--u) * 0.4) calc(var(--u) * 0.1) calc(var(--u) * 0.15); min-height: calc(var(--u) * 1.6); }
+    .flat-keyrow svg { width: calc(var(--u) * 2.15); height: calc(var(--u) * 1.4); flex: none; overflow: visible; } .flat-keyaa { font: 700 15px/1 Inter, system-ui, sans-serif; fill: #17130f; }
+    .flat-keyrow.off { color: #a59b8e; } .flat-keyrow.off span { text-decoration: line-through; } .flat-keyrow.off svg { opacity: 0.25; }
+    @media (max-width: 1000px) { .flat-keywrap { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)); } .flat-key { max-height: calc(100vh - 11rem); } }
+    body.no-names .flat-names, body.no-homeland .flat-hometitle, body.no-skepp .flat-ships, body.no-known .r-known, body.no-likely .r-likely, body.no-centrum .k-centrum, body.no-handel .k-handel, body.no-militar .k-militar,
+    body.no-kunglig .k-kunglig, body.no-stad .k-stad, body.no-stad .k-ort, body.no-bosattning .k-bosattning, body.no-strid .k-strid { display: none; }
     body.draft-clean .flat-routes, body.draft-clean .flat-ships, body.draft-clean .flat-scale { display: none; }
     .draft-err { padding: 2rem; font: 1rem/1.5 var(--sans, Inter, sans-serif); }
   </style>
@@ -85,8 +100,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=419432d4"></script>
-<script src="assets/maps.js?v=d882c22e"></script>
+<script src="assets/flatmap.js?v=855098d2"></script>
+<script src="assets/maps.js?v=5cddf813"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');
@@ -97,17 +112,6 @@
     var host = document.createElement('div'); host.className = 'flat-host'; document.body.appendChild(host);
     fetch('data/maps/' + id + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (spec) {
       DBFlatMap.open(spec, host);
-      var box = document.createElement('div'); box.className = 'flat-tools';
-      var hs = document.createElement('button'); hs.type = 'button'; hs.className = 'draft-hs'; hs.textContent = 'Hide';
-      hs.addEventListener('click', function () { hs.textContent = document.body.classList.toggle('draft-clean') ? 'Show' : 'Hide'; });
-      box.appendChild(hs);
-      [[(spec.places || []).length, 'Places', 'no-places'], [spec.borders, 'Borders', 'no-borders']].concat((spec.areas || []).filter(function (a) { return a.name; }).reverse().map(function (a) { return [1, a.name, 'no-' + a.id]; })).forEach(function (o) {
-        if (!o[0]) return;
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'draft-hs'; b.textContent = o[1] + ' off';
-        b.addEventListener('click', function () { b.textContent = o[1] + (document.body.classList.toggle(o[2]) ? ' on' : ' off'); });
-        box.appendChild(b);
-      });
-      document.body.appendChild(box);
     }).catch(function (e) { host.innerHTML = '<p class="draft-err">The map could not load. (' + e.message + ')</p>'; });
   }
   else if (!window.DBMaps) document.body.innerHTML = '<p class="draft-err">The map tool could not load.</p>';
