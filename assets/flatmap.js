@@ -285,9 +285,9 @@
       // and at stage 3 the raided land as large as the screen allows
       st.frame = function (at) {
         if (at === 3) { var b = INKS[1].b; return { k: Math.max(min, 0.99 * Math.min(bh / b.h, bw / b.w)), x: b.x + b.w / 2, y: b.y + b.h / 2 }; }
-        // the settled land in Europe, below Iceland; then Iceland, Greenland and L'Anse aux Meadows
+        // the settled land in Europe, below Iceland; then from Iceland across to New York
         if (at === 4) return { k: Math.max(min, Math.min(bh / 500, bw / 660)), x: 1232, y: 600 };
-        if (at === 5) return { k: Math.max(min, Math.min(bh / 415, bw / 640)), x: 690, y: 308 };
+        if (at === 5) return { k: Math.max(min, Math.min(bh / 640, bw / 1000)), x: 500, y: 408 };
         return { k: Math.max(min, 0.6 * Math.min(bh / hb.h, bw / hb.w)), x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
       };
       var hx = hb.x + hb.w / 2, hy = hb.y + hb.h / 2;
@@ -421,6 +421,11 @@
       // the view buttons: glide to one part of the map, whatever the stage; the same button again goes back to the whole map
       var viewBox = null, viewing = -1;
       st.mark = function (i) { viewing = i; if (viewBox) Array.from(viewBox.children).forEach(function (b, j) { b.classList.toggle('on', j === i); }); };
+      function hold(c) {                                         // where the edge of the map stops it, so that a glide ends without a jolt
+        var hw = bw / 2 / c.k, hh = bh / 2 / c.k;
+        c.x = hw * 2 >= W ? W / 2 : Math.min(Math.max(c.x, hw), W - hw); c.y = hh * 2 >= H ? H / 2 : Math.min(Math.max(c.y, hh), H - hh);
+        return c;
+      }
       function look(i) {
         if (st.wait) return;
         if (raf) finish();
@@ -429,8 +434,7 @@
           st.wait = false; make();
           var w = spec.views[i], to = i < 0 || i === viewing ? whole() : { k: Math.max(min, Math.min(bh / w.h, bw / w.w)), x: w.at[0], y: w.at[1] };
           st.mark(i === viewing ? -1 : i); st.touched = true;
-          var hw = bw / 2 / to.k, hh = bh / 2 / to.k;            // where the edge of the map stops it, so that the glide ends without a jolt
-          to.x = hw * 2 >= W ? W / 2 : Math.min(Math.max(to.x, hw), W - hw); to.y = hh * 2 >= H ? H / 2 : Math.min(Math.max(to.y, hh), H - hh);
+          to = hold(to);
           st.cam = { a: Object.assign({}, v), b: to, t: 0, wait: 0, dur: 1.8, soft: true };
           var hidden = ['no-homeland', 'no-colony', 'no-raid'].some(function (c) { return document.body.classList.contains(c); });
           st.viewing = true; st.moving = !hidden;                // the picture has every layer: with one switched off, the drawing itself moves
@@ -451,7 +455,7 @@
           st.wait = false; make();
           if (goal === LAST) { kept = ['no-places', 'no-homeland', 'no-colony', 'no-raid', 'draft-clean'].filter(function (c) { return document.body.classList.contains(c); }); kept.forEach(function (c) { document.body.classList.remove(c); }); }
           goal = to; tell(); st.touched = false; st.mark(-1);
-          st.cam = { a: Object.assign({}, v), b: to === 0 || to === 2 || to === LAST ? whole() : st.frame(to), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : to === 3 ? 3.6 : to === 4 ? 2.6 : 3.2) : to === 1 ? 3 : 1.8, soft: to >= 2 };
+          st.cam = { a: Object.assign({}, v), b: hold(to === 0 || to === 2 || to === LAST ? whole() : st.frame(to)), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : to === 3 ? 3.6 : to === 4 ? 2.6 : 3.2) : to === 1 ? 3 : 1.8, soft: to >= 2 };
           if (to === 2 && dir < 0) { st.cam.wait = 0; st.cam.dur = 1.6; }
           if (Math.abs(st.cam.b.k / v.k - 1) < 1e-3 && Math.hypot(st.cam.b.x - v.x, st.cam.b.y - v.y) < 1) st.cam = null;
           st.moving = true; clock = performance.now(); raf = requestAnimationFrame(tick);
