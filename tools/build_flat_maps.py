@@ -239,10 +239,12 @@ def build():
 
 
 # Modern borders. John's choice (30 Dec 2026): no lines for Judea, Samaria or Gaza, and the Golan inside Israel (Natural Earth's
-# Israel-Syria line is already the one east of it). Of the other lines Natural Earth marks as disputed, only ordinary borders with
-# a small open question are drawn, so they have no holes; Crimea, Western Sahara and the Cyprus line are not.
+# Israel-Syria line is already the one east of it). The other disputed lines are drawn like any border, Crimea,
+# Western Sahara and the line across Cyprus included. The British bases on Cyprus are left out.
 BORDER_KEEP = [{'Israel', 'Syria'}, {'Israel', 'Lebanon'}, {'Syria', 'Lebanon'}, {'Morocco', 'Algeria'}, {'Portugal', 'Spain'},
-               {'Croatia', 'Slovenia'}, {'Republic of Serbia', 'Croatia'}, {'Egypt', 'Sudan'}]
+               {'Croatia', 'Slovenia'}, {'Republic of Serbia', 'Croatia'}, {'Egypt', 'Sudan'},
+               {'Russia', 'Ukraine'}, {'Western Sahara', 'Morocco'}, {'Cyprus No Mans Area', 'Northern Cyprus'}]
+BORDER_DROP = ('Akrotiri', 'Dhekelia')
 
 
 def borders():
@@ -250,6 +252,8 @@ def borders():
     for f in feats('ne_10m_admin_0_boundary_lines_land.geojson'):
         pr = f['properties']
         pair = {pr['ADM0_LEFT'], pr['ADM0_RIGHT']}
+        if any(k in str(n) for n in pair for k in BORDER_DROP):
+            continue
         if pair == {'Israel', 'Palestine'} or not (pr['FEATURECLA'].startswith('International') or pair in BORDER_KEEP):
             continue
         if 'Palestine' in pair:                  # its outer edges are Israel's borders with Jordan and Egypt here
@@ -257,6 +261,21 @@ def borders():
         for fr in FRAMES.values():
             out += [q.simplify(0.12) for q in parts(fr.geom(shape(f['geometry'])), 'LineString')]
     return out
+
+
+# The Viking homeland, traced from John's example: Denmark down to Hedeby, Norway's coast up to Lofoten, and Sweden to just
+# past Umeå, with Bornholm, Öland, Gotland and Åland. EDGE is the inland limit (smoothed); SEA closes the shape over open water.
+HOMELAND_EDGE = [(21.6, 64.25), (20.2, 64.05), (18.7, 63.75), (17.5, 63.45), (16.2, 63.2), (14.6, 63.15), (13.4, 63.45), (12.95, 64.0),
+                 (13.1, 64.8), (13.5, 65.7), (14.4, 66.6), (15.5, 67.4), (16.35, 68.1), (16.2, 68.45), (15.3, 68.8), (14.2, 69.2)]
+HOMELAND_SEA = [(9.5, 68.8), (7.0, 65.0), (3.0, 62.5), (3.5, 57.5), (7.0, 55.5), (7.5, 54.3), (9.0, 54.3), (10.2, 54.38), (10.9, 54.58), (12.6, 54.52),
+                (13.2, 54.85), (15.6, 54.85), (17.5, 56.0), (19.9, 57.2), (20.0, 59.0), (20.7, 59.8), (20.75, 60.5), (19.5, 61.5), (20.3, 63.2), (21.1, 63.6)]
+
+
+def homeland(land):
+    fr = FRAMES['main']
+    ring = smooth([tuple(map(float, fr.xy(*p))) for p in HOMELAND_EDGE]) + [tuple(map(float, fr.xy(*p))) for p in HOMELAND_SEA]
+    shape_ = make_valid(Polygon(ring))
+    return [q for p in land for q in parts(p.intersection(shape_), 'Polygon') if q.area > 0.25]
 
 
 def points():
@@ -336,6 +355,7 @@ def main():
         'moves': [{'id': r[0], 'text': r[1], 'color': r[2], 'line': r[6],
                    'stops': [14 * k for k, q in enumerate(r[4]) if isinstance(q, str)]} for r in lines],
         'land': poly_path(land), 'lakes': poly_path(lakes), 'rivers': ''.join(path(q.coords, False) for q in rivers),
+        'areas': [{'id': 'homeland', 'name': 'Homeland', 'color': '#f28a2e', 'd': poly_path(homeland(land))}],
         'borders': ''.join(path(q.coords, False) for q in borders()),
         'credit': 'Coastline, lakes, rivers and relief: Natural Earth (public domain).',
     }

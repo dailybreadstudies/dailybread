@@ -36,6 +36,7 @@
     var all = el('g', { 'clip-path': 'url(#flat-edge)' }, svg);
     el('rect', { width: W, height: H, 'class': 'flat-sea' }, all);
     el('path', { d: spec.land, transform: 'scale(.1)', 'class': 'flat-landfill' }, all);
+    (spec.areas || []).forEach(function (a) { el('path', { d: a.d, transform: 'scale(.1)', fill: a.color, 'class': 'flat-area flat-area-' + a.id }, all); });    // coloured areas, under the hill shading
     el('image', { href: spec.relief, width: W, height: H, preserveAspectRatio: 'none', 'clip-path': 'url(#flat-land)', 'class': 'flat-relief' }, all);
     if (spec.borders) el('path', { d: spec.borders, transform: 'scale(.1)', 'class': 'flat-border' }, all);
     el('path', { d: spec.rivers, transform: 'scale(.1)', 'class': 'flat-river' }, all);
