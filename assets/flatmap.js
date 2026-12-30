@@ -364,7 +364,7 @@
         spec.moves.forEach(function (m) { m.R = free ? undefined : T >= OUT1 ? undefined : T <= OUT0 ? -1 : reach - m.t; });
         places.forEach(function (q) {
           if (q.always) return;
-          var d = Math.hypot(q.p.at[0] - hx, q.p.at[1] - hy), ring = function (k) { return Math.min(Math.max((d - k.lo) / (k.hi - k.lo), 0), 1); };
+          var d = Math.hypot(q.p.at[0] - hx, q.p.at[1] - hy), ring = function (k) { return k.hi === undefined ? 1 : Math.min(Math.max((d - k.lo) / (k.hi - k.lo), 0), 1); };
           var from = q.group === 1 ? Math.min(INK0 + 1.1 + 2.56 * Math.hypot((q.p.at[0] - hx) / hb.w, (q.p.at[1] - hy) / hb.h), END1 - 0.5)
             : q.group === 2 ? Math.min(OUT0 + (OUT1 - OUT0) * q.p.t / spec.stages.reach, OUT1)
             : q.group === 3 ? RAID0 + 0.3 + (RAID1 - RAID0) * ring(INKS[1]) : COL0 + 0.3 + (COL1 - COL0) * ring(INKS[2]);
