@@ -160,7 +160,7 @@ SHIPS = [('n-south', 0.42), ('i-980', 0.5), ('s-844', 0.66), ('s-riviera', 0.45)
 # the map's own colours, in place of the site's: water, land, line (coast and rivers), inset (its border)
 # The sea is that of John's globe illustration, the land pure white to stand out from it (30 Dec 2026). Borders are grey: white does not show on this land.
 COLORS = {'water': '#c4d8dd', 'land': '#ffffff', 'line': '#7f9fa9', 'inset': '#7f9fa9', 'border': '#b4bdbf'}
-RED = {'raid': '#fbdfda', 'stripe': '#e58378', 'home': '#dc6a61', 'settled': '#8f1d27'}       # pale with fat diagonal stripes: plunder and taxes (a plain light red was too close to the sea); medium: the homeland; dark: settled land
+RED = {'raid': '#ffffff', 'stripe': '#efaea6', 'home': '#dc6a61', 'settled': '#8f1d27'}       # pink diagonal stripes on the white of the map: plunder and taxes (a plain light red was too close to the sea); medium: the homeland; dark: settled land
 
 
 def smooth(pts, steps=14):
