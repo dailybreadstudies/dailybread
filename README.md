@@ -214,7 +214,9 @@ and only the Atlantic and Mediterranean in the whole view. On phones symbols, li
 come in steps (`FAR`, `KNOWN` in flatmap.js). The title is set in Caesar Dressing (`assets/fonts`, SIL Open Font Licence).
 A click on the title shows the map's link as a QR code. One clock drives everything, so back is forward in reverse; `spread()` in the build script works out when each route and place is reached.
 A second flat map, `red-streams` ("De röda strömmarna", `red_streams()` in the build script), uses the same land with nothing on it but Jerusalem:
-each push of the button fills one more group of countries with red. To add a stage, add a line to `FILLS` and run the build.
+four stages after Gunnar Brudeli's vision: the Nordic countries turn red, four streams go out to Israel (what the first one brushes past turns red),
+the streams broaden, all the land fills. The red areas and the streams were read off John's own illustrations into `tools/red-streams.json`;
+`LASTS` and `TIMES` in the build script set the pace, `spec.fills` in flatmap.js how each stage's red comes in.
 Modern reservoirs are left out and the
 Aral Sea is drawn as it was before the 1960s.
 

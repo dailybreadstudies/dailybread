@@ -10,7 +10,7 @@
        to look at. Nothing on the site links here. Open map-draft.html?m=act-18-draft (the default). -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/reader.css?v=713d33ee">
   <link rel="stylesheet" href="assets/maps.css?v=66ee98dd">
   <script>
@@ -49,9 +49,11 @@
     /* red-streams: Merriweather capitals, a bold sans subtitle, and plain lines with a link below */
     .flat-head { position: absolute; right: clamp(1rem, 3vw, 4rem); top: clamp(0.9rem, 2.6vw, 3rem); z-index: 8; text-align: right; color: #2a231c; pointer-events: none; }
     .flat-head button, .flat-head a { pointer-events: auto; } .flat-head[style*="pointer-events: none"] * { pointer-events: none; }
-    .flat-head .flat-title { position: static; font: 700 clamp(1.7rem, 3.7vw, 5rem)/1.12 Merriweather, Georgia, serif; }
-    .flat-title em { display: block; font: 700 0.4em/1.2 Inter, system-ui, sans-serif; letter-spacing: 0.08em; margin-top: 0.55em; }
+    .flat-head .flat-title { position: static; font: 700 clamp(2rem, 4.3vw, 5.8rem)/1.1 Merriweather, Georgia, serif; font-style: italic; text-transform: none; letter-spacing: -0.01em; }
+    .flat-title em { display: block; text-transform: uppercase; font: 700 0.36em/1.2 Inter, system-ui, sans-serif; letter-spacing: 0.08em; margin-top: 0.55em; }
     .flat-credits { margin: clamp(0.6rem, 1.1vw, 1.4rem) 0 0; font: 400 clamp(0.72rem, 1vw, 1.35rem)/1.5 Inter, system-ui, sans-serif; cursor: default; }
+    .flat-head .flat-words, .flat-credits { transition: text-shadow 1s; } .red-east .flat-words, .red-east .flat-credits { --g: rgba(247, 238, 220, .95); text-shadow: 0 0 2px var(--g), 0 0 5px var(--g), 0 0 10px var(--g), 0 0 18px var(--g), 0 0 28px var(--g), 0 0 28px var(--g); }
+    @media (orientation: portrait) and (max-width: 700px) { .red-east .flat-words, .red-east .flat-credits { text-shadow: none; } }
     .flat-credits[hidden] { display: none; } .flat-credits span { display: block; } .flat-credits a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; } .flat-credits a:hover { color: #ae3536; }
     .fp-name.fp-strong { font-weight: 700; }
     .flat-title span { display: block; } .flat-title [hidden] { display: none; }
@@ -119,8 +121,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=351904e2"></script>
-<script src="assets/maps.js?v=160c5c50"></script>
+<script src="assets/flatmap.js?v=82f8ad4d"></script>
+<script src="assets/maps.js?v=d2d61ae1"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');

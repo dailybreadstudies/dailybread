@@ -239,6 +239,15 @@
           h: head ? el('path', { 'class': 'flat-arrow' + (m.dash ? ' r-likely' : ' r-known'), fill: col }, routes) : null });
       }
     });
+    var flow = null, wet = [];                                   // the red streams: whole, and only where they run outside the area of stage 3, and of stage 4
+    if (spec.fills) {
+      flow = el('g', {}, all); all.insertBefore(flow, routes); flow.appendChild(routes); routes.id = 'flat-streams';
+      wet = spec.fills.slice(2).map(function (f, i) {
+        var d = spec.areas.filter(function (a) { return a.id === f.id; })[0].d;
+        el('path', { d: 'M0 0H' + W * 10 + 'V' + H * 10 + 'H0Z' + d, transform: 'scale(.1)', 'clip-rule': 'evenodd' }, el('clipPath', { id: 'flat-wet' + i }, el('defs', {}, over)));
+        var g = el('g', { 'clip-path': 'url(#flat-wet' + i + ')', style: 'display:none' }); all.insertBefore(g, flow); el('use', { href: '#flat-streams' }, g); return g;
+      });
+    }
     var marks = (spec.named || []).map(function (p) {
       return p.dot === 'capital' ? { p: p, sq: 1, e: el('rect', {}, dots) } : { p: p, e: el('circle', { cx: p.at[0], cy: p.at[1] }, dots) };
     });
@@ -396,7 +405,7 @@
       }
       var ph = phone(), grow = ph ? 0 : ramp(t, GROW_AT, GROWN_AT);
       var S = ph ? 0.6 : (1 + 0.5 * ramp(t, 0.05, NAMES_AT)) * (1 + grow), N = ph ? 1.08 + 0.12 * ramp(t, 0.24, 0.36) : 2 * (1 + grow);       // symbols and dots; names
-      var u = 1 / v.k, lw = ph ? 0.62 : 1 + (S - 1) * 0.5, gap = (places.length ? 10 : GAP) * S * u, len = 13 * lw * u, half = 4.6 * lw * u;
+      var u = 1 / v.k, lw = ph ? 0.62 : 1 + (S - 1) * 0.5, gap = (places.length ? 10 : GAP) * S * u, len = 13 * lw * u, half = 4.6 * lw * u, LEN = len, HALF = half;
       layout.pad = ph ? 1.5 : 0;
       places.forEach(function (q) {
         q.hush = ph && !q.always && t < FAR[step(q)]; q.tiny = ph && !q.always && t < 0.1 && step(q) === 2 && ['skepp', 'bosattning', 'strid'].indexOf(q.p.kinds[0]) < 0;
@@ -406,6 +415,7 @@
         if (crown) Array.from(crown.children).forEach(function (e) { e.style.transform = ph ? 'scale(' + PHONE.kunglig + ')' : ''; });
       });
       legs.forEach(function (l) {
+        len = LEN * (l.m.head || 1); half = HALF * (l.m.head || 1);
         var g0 = l.from ? gap * (l.qa ? seen(l.qa) : 1) : 0, g1 = l.to ? gap * (l.qb ? seen(l.qb) : 1) : 0;      // no gap until the place is there
         var c = trim(l.c, g0, g1), part = false;
         if (l.m.R !== undefined) {                               // the stages: only the first R units of the route are out yet
@@ -485,14 +495,15 @@
     /* The stages (spec.stages): forward and back in time. 0 = a blank map (but for Jerusalem), 1 = the homeland, 2 = the routes growing out
        of it, with the cities they reach, 3 = the raided land and the Viking centres, 4 = the land settled in Europe,
        5 = Iceland, Greenland and America, 6 to 8 = the same map seen closer (spec.views), 9 = everything, with every name, free to explore: here the layer buttons work. One clock, T, says how far the story has come, so that going back simply runs it the other way. */
-    /* A map with spec.fills (red-streams) has the plain sort of stages: 0 = the blank map, then one more group of countries filling with
-       red like ink at each step, in the whole view, from the point `o` outward. No key, routes or towns. */
+    /* A map with spec.fills (red-streams) has its own sort of stages, all in the whole view: 0 = the blank map, then one more area turning red at
+       each step, in `s` seconds. How the red comes: from the point `o` outward like ink, or how = 'touch' (as the streams, spec.moves, pass by;
+       they go out in this stage, each from second at[0] to at[1]), 'widen' (from the streams out to the edge) or 'spread' (from the area before). */
     function stages() {
       var F = spec.fills, NAMES = ['Hela kartan', 'Vikingarnas hemland', 'Färderna', 'Plundring och beskattning', 'Kolonisering i Europa', 'Kolonisering i väster'].concat((spec.views || []).map(function (w) { return w.n; }), 'Vikingarnas värld'), INK0 = 1.2, INK1 = 4.0, END1 = 5.2, OUT0 = END1 + 0.4, OUT1 = OUT0 + 12, END2 = OUT1 + 0.8,
         RAID0 = END2 + 0.2, RAID1 = RAID0 + 4, END3 = RAID1 + 0.9, COL0 = END3 + 1.1, COL1 = COL0 + 3.2, END4 = COL1 + 0.9,
         WEST0 = END4 + 1.8, WEST1 = WEST0 + 3.4, END5 = WEST1 + 0.9;
       var ENDS = [0, END1, END2, END3, END4, END5, END5 + 0.2, END5 + 0.4, END5 + 0.6, END5 + 1], LAST = 9, T = 0, goal = 0, raf = 0, clock = 0;
-      if (F) { NAMES = ['Hela kartan'].concat(F.map(function (f) { return f.n; })); ENDS = [0].concat(F.map(function (f, i) { return (i + 1) * 5; })); LAST = F.length; }
+      if (F) { NAMES = ['Hela kartan'].concat(F.map(function (f) { return f.n; })); ENDS = [0]; F.forEach(function (f, i) { ENDS.push(ENDS[i] + f.s); }); LAST = F.length; }
       st.at = 0;
       var bar = document.createElement('div'); bar.className = 'flat-stage';
       bar.innerHTML = '<button type="button" aria-label="Back">&#8249;</button><span><b></b><i></i></span><button type="button" aria-label="Forward">&#8250;</button>';
@@ -528,8 +539,8 @@
         { id: 'colony', show: ['raid', 'colony', 'homeland'], res: 0.5, soft: 0.04, from: COL0, to: COL1 },
         { id: 'colonywest', show: ['colonywest'], res: 0.7, soft: 0.05, from: WEST0, to: WEST1 }
       ];
-      if (F) INKS = F.map(function (f, i) { return { id: f.id, show: F.slice(0, i + 1).map(function (g) { return g.id; }), res: 0.7, soft: 0.05, o: f.o, from: i * 5 + 0.2, to: i * 5 + 4.6 }; });
-      INKS.forEach(function (k) { k.b = boxOf(k.id, 8); });
+      if (F) INKS = F.map(function (f, i) { return { id: f.id, show: F.slice(0, i + 1).map(function (g) { return g.id; }), res: i ? 0.5 : 0.7, soft: f.how === 'touch' ? 0.03 : 0.05, o: f.o, fill: f, from: ENDS[i] + (f.how ? 0 : 0.2), to: ENDS[i + 1] - (f.how === 'touch' ? 0 : 0.4) }; });
+      INKS.forEach(function (k) { k.b = k.fill && k.fill.m ? { x: 0, y: 0, w: W, h: H } : boxOf(k.id, 8); });
       var madeFor, pic = new Image(), ready = new Promise(function (ok) { pic.onload = ok; pic.onerror = ok; });
       pic.src = spec.relief;
       function areaPath(id) { return spec.areas.filter(function (a) { return a.id === id; })[0]; }
@@ -576,20 +587,63 @@
         for (n = 0; n < f.length; n++) f[n] = (f[n] - lo) / (hi - lo);
         k.lo = lo; k.hi = hi;
       }
+      // the same for the streams' areas (F): how far each point is from a shape, in steps of the grid
+      function far(mw, mh, on) {
+        var d = new Float32Array(mw * mh), i, j, n = 0, r2 = Math.SQRT2;
+        for (; n < d.length; n++) d[n] = on[n * 4 + 3] > 100 ? 0 : 1e6;
+        for (n = 0, j = 0; j < mh; j++) for (i = 0; i < mw; i++, n++) {
+          if (i) d[n] = Math.min(d[n], d[n - 1] + 1);
+          if (j) { d[n] = Math.min(d[n], d[n - mw] + 1); if (i) d[n] = Math.min(d[n], d[n - mw - 1] + r2); if (i < mw - 1) d[n] = Math.min(d[n], d[n - mw + 1] + r2); }
+        }
+        for (n = d.length - 1, j = mh - 1; j >= 0; j--) for (i = mw - 1; i >= 0; i--, n--) {
+          if (i < mw - 1) d[n] = Math.min(d[n], d[n + 1] + 1);
+          if (j < mh - 1) { d[n] = Math.min(d[n], d[n + mw] + 1); if (i) d[n] = Math.min(d[n], d[n + mw - 1] + r2); if (i < mw - 1) d[n] = Math.min(d[n], d[n + mw + 1] + r2); }
+        }
+        return d;
+      }
+      function whenStream(k) {
+        var mw = k.mw = Math.ceil(k.b.w * k.res), mh = k.mh = Math.ceil(k.b.h * k.res), f = k.field = new Float32Array(mw * mh), how = k.fill.how, n = 0, i, j;
+        k.mask = document.createElement('canvas'); k.mask.width = mw; k.mask.height = mh;
+        function shape(draw) { var c = document.createElement('canvas'); c.width = mw; c.height = mh; var g = c.getContext('2d', { willReadFrequently: true }); g.setTransform(k.res, 0, 0, k.res, -k.b.x * k.res, -k.b.y * k.res); draw(g); return g.getImageData(0, 0, mw, mh).data; }
+        function area(d, out) { return shape(function (g) { g.scale(0.1, 0.1); if (out) { g.fillRect(0, 0, W * 10, H * 10); g.globalCompositeOperation = 'destination-out'; } g.fill(new Path2D(d)); if (out === 0) { g.lineWidth = 60; g.stroke(new Path2D(d)); } }); }
+        if (how === 'touch') {                                   // the moment the nearest stretch of a stream has come by, and then at 55 units a second
+          var pts = [], on = area(areaPath(k.id).d, 0), s = k.fill.s;
+          spec.moves.forEach(function (m) { var L = len_(m.line), at = 0; m.line.forEach(function (p, q) { if (q) at += Math.hypot(p[0] - m.line[q - 1][0], p[1] - m.line[q - 1][1]); pts.push([p[0], p[1], m.at[0] + (m.at[1] - m.at[0]) * at / L]); }); });
+          for (j = 0; j < mh; j++) for (i = 0; i < mw; i++, n++) {
+            f[n] = 2; if (!on[n * 4 + 3]) continue;
+            var x = k.b.x + i / k.res, y = k.b.y + j / k.res, best = 1e9, t = 0;
+            for (var q = 0; q < pts.length; q++) { var d = (pts[q][0] - x) * (pts[q][0] - x) + (pts[q][1] - y) * (pts[q][1] - y); if (d < best) { best = d; t = pts[q][2]; } }
+            f[n] = Math.min((t + Math.sqrt(best) / 55 + 0.5 * (noise(x / 17, y / 17) - 0.5)) / s, 0.98);
+          }
+          return;
+        }
+        var a, b, hi = 0;
+        if (how === 'widen') {
+          a = far(mw, mh, shape(function (g) { g.lineWidth = 3; spec.moves.forEach(function (m) { g.beginPath(); m.line.forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); g.stroke(); }); }));
+          b = far(mw, mh, area(k.fill.m, true));
+        } else {
+          a = far(mw, mh, area(F[F.indexOf(k.fill) - 1].m)); b = area(k.fill.m);
+          for (n = 0; n < f.length; n++) if (b[n * 4 + 3] > 100 && a[n] > hi) hi = a[n];
+        }
+        for (n = 0, j = 0; j < mh; j++) for (i = 0; i < mw; i++, n++) {
+          var w = 0.1 * (noise(i / 23, j / 23) - 0.5) + 0.05 * (noise(i / 8, j / 8) - 0.5);
+          f[n] = how === 'widen' ? (b[n] ? Math.min(Math.max(a[n] / (a[n] + b[n]) + w, 0), 1) : 1) : Math.min(Math.max(a[n] / hi + w * Math.min(a[n] / 20, 1), 0), 1);
+        }
+      }
       function make() {
         var cl = document.body.classList, borders = !cl.contains('no-borders'), no = ['homeland', 'raid', 'colony'].filter(function (a) { return cl.contains('no-' + a); });
-        var stamp = borders + no.join() + getComputedStyle(host).getPropertyValue('--dbm-paper');
+        var stamp = borders + no.join() + getComputedStyle(host).getPropertyValue('--dbm-paper') + (F ? Math.round(min * 8) : '');
         if (madeFor === stamp) return;
         madeFor = stamp; film.innerHTML = '';
         film.appendChild(paint({ x: 0, y: 0, w: W, h: H }, [], borders, FILM));
         INKS.forEach(function (k) {
-          var res = k.id !== 'before' ? FILM : Math.min(FILM, Math.max(0.9, st.frame(3).k * (window.devicePixelRatio || 1)));      // the raided land is never seen closer than this
+          var res = F ? Math.min(FILM, Math.max(1, min * (window.devicePixelRatio || 1) * 1.3)) : k.id !== 'before' ? FILM : Math.min(FILM, Math.max(0.9, st.frame(3).k * (window.devicePixelRatio || 1)));      // the raided land is never seen closer than this
           var show = k.show.map(function (a) { return a === 'raid' && no.indexOf('colony') >= 0 ? 'before' : a; })       // settled land switched off: the raided land closes over it
             .filter(function (a) { return no.indexOf(a === 'before' ? 'raid' : a === 'colonywest' ? 'colony' : a) < 0; });
           k.full = paint(k.b, show, borders, res); k.at = -1;
           k.c = document.createElement('canvas'); k.c.width = k.full.width; k.c.height = k.full.height;
           k.c.style.left = k.b.x * FILM + 'px'; k.c.style.top = k.b.y * FILM + 'px'; k.c.style.width = k.b.w * FILM + 'px'; k.c.style.height = k.b.h * FILM + 'px'; film.appendChild(k.c);
-          if (!k.field) when(k);
+          if (!k.field) (k.fill && k.fill.how ? whenStream : when)(k);
         });
       }
       function soak(k, p) {                                      // p: 0 = no ink, 1 = the whole layer
@@ -615,7 +669,14 @@
         document.body.classList.toggle('staging', !free);
         host.classList.toggle('staged', !free);
         if (st.moving) INKS.forEach(function (k) { soak(k, Math.min(Math.max((T - k.from) / (k.to - k.from), 0), 1)); });
-        spec.moves.forEach(function (m) { m.R = free ? undefined : T >= OUT1 ? undefined : T <= OUT0 ? -1 : reach - m.t; });
+        if (F) {
+          var S2 = ENDS[1], w3 = LAST > 2 ? ramp(T, ENDS[2] + 0.45 * F[2].s, ENDS[3] - 0.3) : 0, w4 = LAST > 3 ? ramp(T, ENDS[3] + 0.6 * F[3].s, ENDS[4] - 0.3) : 0;
+          spec.moves.forEach(function (m) { var x = (T - S2 - m.at[0]) / (m.at[1] - m.at[0]); m.L = m.L || len_(m.line); m.R = x <= 0 ? -1 : x >= 1 ? undefined : x * m.L; });
+          // once the land around it is red, a stream shows only over the water
+          wet.forEach(function (g, i) { g.style.display = (i ? w4 > 0 : w3 > 0 && w4 < 1) ? '' : 'none'; g.style.opacity = i ? 1 : 1 - w4; });
+          host.classList.toggle('red-east', LAST > 3 && T > ENDS[3] + 0.3 * F[3].s);      // the red comes in under the title
+          flow.style.opacity = 1 - w3; flow.style.display = w3 < 1 ? '' : 'none';
+        } else spec.moves.forEach(function (m) { m.R = free ? undefined : T >= OUT1 ? undefined : T <= OUT0 ? -1 : reach - m.t; });
         places.forEach(function (q) {
           if (q.always) return;
           var d = Math.hypot(q.p.at[0] - hx, q.p.at[1] - hy), ring = function (k) { return k.hi === undefined ? 1 : Math.min(Math.max((d - k.lo) / (k.hi - k.lo), 0), 1); };

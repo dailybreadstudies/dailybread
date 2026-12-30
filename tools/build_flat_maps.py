@@ -460,40 +460,62 @@ def qr(mid):
     return {'link': link, 'n': len(grid), 'd': ''.join('M%d %dh1v1h-1z' % (x, y) for y, row in enumerate(grid) for x, on in enumerate(row) if on)}
 
 
-# The second flat map (John, 30 Dec 2026): "De röda strömmarna", modern countries filling with red, one group at each push of the button.
-# (id, the name in the bar, countries as Natural Earth calls them, colour, where the red starts: lon, lat). Its red is midway between the Viking
-# homeland and the settled land.
+# The second flat map (John, 30 Dec 2026): "De röda strömmarna", after Gunnar Brudeli's vision of November 2006. Four stages: the Nordic
+# countries turn red; four streams go out from them to Israel, and what the first one brushes past turns red with it; the streams broaden;
+# all the land is filled. tools/red-streams.json holds the red areas and the streams, read off John's own illustrations (a Robinson map,
+# matched to Natural Earth's coast): areas as rings of lon, lat that run on over the sea, streams in canvas units. The west one was
+# moved to touch Svalbard, and north to the coast at Libya, where this map ends. Its red is midway between the Viking homeland and the settled land.
 RED_ID = 'red-streams'
 STREAM = '#ae3536'
-FILLS = [
-    ('norden', 'Norden', ('Norway', 'Sweden', 'Finland', 'Aland', 'Denmark'), STREAM, (15.0, 60.5)),
-]
+NORDEN = ('Norway', 'Sweden', 'Finland', 'Aland', 'Denmark')
+# what turns red in stage 2: whole, or as much of it as the illustration has (True). lon, lat boxes
+TOUCH = [((-25.5, 62.8, -12.5, 67.4), False), ((-8.0, 61.2, -6.0, 62.6), False), ((-3.7, 58.71, -0.4, 61.0), False), ((23.3, 34.7, 26.5, 35.8), False),    # Iceland, Faroes, Orkney and Shetland, Crete
+         ((-8.0, 57.6, -1.5, 58.71), True), ((-62.0, 59.0, -40.0, 72.0), True)]                                                                 # the north of Scotland, Greenland's west coast
+LASTS = (5, 12.5, 6.5, 7)                 # seconds for each stage
+# when each stream sets out and arrives, in seconds of stage 2: the long way round starts first, and all arrive together
+TIMES = {'west': (0.2, 11.6), 'middle': (4.4, 11.6), 'balkan': (4.4, 11.6), 'east': (4.4, 11.6)}
 
 
 def red_streams(base):
     """The Viking map's own land, sea and borders, with nothing on it but Jerusalem and the red."""
     land, lakes, rivers = build(modern=True)
+    src = json.load(open(os.path.join(ROOT, 'tools', 'red-streams.json'), encoding='utf-8'))
     world = [(f['properties']['ADMIN'], make_valid(shape(f['geometry']))) for f in feats('ne_10m_admin_0_countries.geojson')]
+    assert not set(NORDEN) - {n for n, _ in world}
     out = {k: base[k] for k in ('draft', 'base', 'flat', 'size', 'baseWidth', 'colors', 'inset', 'kmPerUnit', 'relief', 'borders', 'bordersDotted', 'credit')}
     out.update(id=RED_ID, title='The Red Streams', named=[], moves=[], land=poly_path(land), lakes=poly_path(lakes),
                rivers=''.join(path(q.coords, False) for q in rivers), areas=[], fills=[], stages={'reach': 1},
                bigTitle=['De röda', 'strömmarna'], subTitle='The Red Streams',
                credits=[[{'t': 'Illustration: Johannes Enarson'}], [{'t': 'Baserat på '}, {'t': 'ett profetord till Gunnar Brudeli i 2006', 'href': 'https://www.norden714.com/4profetord'}]], qr=qr(RED_ID),
                places=[{'n': 'JERUSALEM', 'strong': 1, 'kinds': ['huvudstad'], 'color': '#17130f', 'at': [round(float(v), 1) for v in FRAMES['main'].xy(35.216, 31.769)], 'side': 'r'}])
-    for fid, name, who, color, start in FILLS:
-        missing = set(who) - {n for n, _ in world}
-        assert not missing, missing
-        shp = []
-        for fr in FRAMES.values():
-            inn = unary_union([fr.geom(g) for n, g in world if n in who])
-            if inn.is_empty:
-                continue
+
+    def rings(name):
+        return unary_union([make_valid(Polygon(r[0], r[1:])) for r in src[name]])
+
+    def flat(g):
+        return unary_union([q for q in (fr.geom(g) for fr in FRAMES.values()) if not q.is_empty])
+    shp = []
+    for fr in FRAMES.values():
+        inn = unary_union([fr.geom(g) for n, g in world if n in NORDEN])
+        if not inn.is_empty:
             near = inn.buffer(3)                     # out to the drawn coast, but never over a neighbour's border
-            other = unary_union([q for q in (fr.geom(g) for n, g in world if n not in who) if not q.is_empty and q.intersects(near)])
+            other = unary_union([q for q in (fr.geom(g) for n, g in world if n not in NORDEN) if not q.is_empty and q.intersects(near)])
             shp.append(inn.buffer(0.8).difference(other))
-        shp = unary_union(shp)
-        out['areas'].append({'id': fid, 'color': color, 'd': poly_path([q for p in land for q in parts(p.intersection(shp), 'Polygon') if q.area > 0.25])})
-        out['fills'].append({'id': fid, 'n': name, 'o': [round(float(v), 1) for v in FRAMES['main'].xy(*start)]})
+    norden = unary_union(shp)
+    seen = rings('touch')
+    touch = [flat(box(*b).intersection(seen) if part else box(*b)) for b, part in TOUCH]
+    touch[-1] = touch[-1].buffer(-9).buffer(9)       # without the thin line across the ice
+    broad = unary_union([flat(rings('broad')), norden] + touch)
+    full = unary_union([flat(rings('all')), broad])
+    x, y = FRAMES['main'].xy(15.0, 60.5)
+    for fid, name, g, more in (('norden', 'Norden', norden, {'o': [round(float(x), 1), round(float(y), 1)]}), ('touch', 'De fyra strömmarna', unary_union(touch), {'how': 'touch'}),
+                               ('broad', 'Strömmarna breddas', broad, {'how': 'widen'}), ('all', 'Alla länder', full, {'how': 'spread'})):
+        out['areas'].append({'id': fid, 'color': STREAM, 'd': poly_path([q for p in land for q in parts(p.intersection(g), 'Polygon') if q.area > 0.25])})
+        if fid in ('broad', 'all'):
+            more['m'] = poly_path([q for q in parts(g.simplify(0.8), 'Polygon') if q.area > 4])        # the shape before the coast cuts it: what the red spreads through
+        out['fills'].append(dict({'id': fid, 'n': name, 's': LASTS[len(out['fills'])]}, **more))
+    for rid, pts in src['routes'].items():
+        out['moves'].append({'id': rid, 'line': smooth(pts, 10), 'stops': [], 'arrow': True, 'color': STREAM, 'bw': 5.8, 'head': 1.55, 'at': TIMES[rid]})
     p = os.path.join(MAPS, RED_ID + '.json')
     json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('wrote %s (%d KB)' % (p, os.path.getsize(p) // 1024))
