@@ -112,7 +112,7 @@ PLACES = {
 WEST, RAID, EAST = '#1b4f9c', '#c8102e', '#0f6a43'      # one colour per kind of journey
 
 # the map's own colours, in place of the site's: water, land, line (coast and rivers), inset (its border)
-COLORS = {'water': '#ffffff', 'land': '#e6dac5', 'inset': '#4f7b85'}
+COLORS = {}        # the site's own (white water and '#e6dac5' land were tried on 30 Dec 2026)
 
 
 def m(*lls):
@@ -239,28 +239,29 @@ def build():
 
 
 # Modern borders. John's choice (30 Dec 2026): no lines for Judea, Samaria or Gaza, and the Golan inside Israel (Natural Earth's
-# Israel-Syria line is already the one east of it). The other disputed lines are drawn like any border, Crimea,
-# Western Sahara and the line across Cyprus included. The British bases on Cyprus are left out.
+# Israel-Syria line is already the one east of it). The other disputed lines, Crimea, Western Sahara
+# and the line across Cyprus, are dotted. The British bases on Cyprus are left out.
 BORDER_KEEP = [{'Israel', 'Syria'}, {'Israel', 'Lebanon'}, {'Syria', 'Lebanon'}, {'Morocco', 'Algeria'}, {'Portugal', 'Spain'},
-               {'Croatia', 'Slovenia'}, {'Republic of Serbia', 'Croatia'}, {'Egypt', 'Sudan'},
-               {'Russia', 'Ukraine'}, {'Western Sahara', 'Morocco'}, {'Cyprus No Mans Area', 'Northern Cyprus'}]
+               {'Croatia', 'Slovenia'}, {'Republic of Serbia', 'Croatia'}, {'Egypt', 'Sudan'}]
+BORDER_DOTTED = [{'Russia', 'Ukraine'}, {'Western Sahara', 'Morocco'}, {'Cyprus No Mans Area', 'Northern Cyprus'}]
 BORDER_DROP = ('Akrotiri', 'Dhekelia')
 
 
 def borders():
-    out = []
+    out, dotted = [], []
     for f in feats('ne_10m_admin_0_boundary_lines_land.geojson'):
         pr = f['properties']
         pair = {pr['ADM0_LEFT'], pr['ADM0_RIGHT']}
         if any(k in str(n) for n in pair for k in BORDER_DROP):
             continue
-        if pair == {'Israel', 'Palestine'} or not (pr['FEATURECLA'].startswith('International') or pair in BORDER_KEEP):
+        solid = pr['FEATURECLA'].startswith('International') or pair in BORDER_KEEP
+        if pair == {'Israel', 'Palestine'} or not (solid or pair in BORDER_DOTTED):
             continue
         if 'Palestine' in pair:                  # its outer edges are Israel's borders with Jordan and Egypt here
             print('border kept as Israel\'s: %s' % sorted(pair))
         for fr in FRAMES.values():
-            out += [q.simplify(0.12) for q in parts(fr.geom(shape(f['geometry'])), 'LineString')]
-    return out
+            (out if solid else dotted).extend(q.simplify(0.12) for q in parts(fr.geom(shape(f['geometry'])), 'LineString'))
+    return out, dotted
 
 
 # The Viking homeland, traced from John's example: Denmark down to Hedeby, Norway's coast up to Lofoten, and Sweden to just
@@ -271,11 +272,71 @@ HOMELAND_SEA = [(9.5, 68.8), (7.0, 65.0), (3.0, 62.5), (3.5, 57.5), (7.0, 55.5),
                 (13.2, 54.85), (15.6, 54.85), (17.5, 56.0), (19.9, 57.2), (20.0, 59.0), (20.7, 59.8), (20.75, 60.5), (19.5, 61.5), (20.3, 63.2), (21.1, 63.6)]
 
 
-def homeland(land):
+# Omfattande kolonisering (yellow), traced from the same example: closed rings of (lon, lat), cut to the coast by the build.
+COLONY = {
+    'main': [
+        [(-25.5, 62.8), (-12.5, 62.8), (-12.5, 67.4), (-25.5, 67.4)],                                                    # Iceland
+        [(-8.0, 61.2), (-6.0, 61.2), (-6.0, 62.6), (-8.0, 62.6)],                                                        # Faroes
+        [(-3.7, 58.71), (-2.2, 58.71), (-0.4, 59.7), (-0.4, 61.0), (-2.4, 61.0), (-3.7, 59.6)],                           # Orkney, Shetland
+        [(-9.0, 56.6), (-7.0, 55.45), (-5.85, 55.24), (-4.95, 55.35), (-4.95, 55.8), (-5.2, 56.2), (-5.35, 56.6), (-5.35, 57.1), (-5.75, 57.35),
+         (-5.85, 57.9), (-5.9, 58.7), (-9.0, 58.3)],                                                                     # Hebrides, Skye, Argyll
+        [(-5.4, 55.15), (-4.6, 55.15), (-3.7, 55.05), (-3.1, 54.98), (-3.35, 54.85), (-4.0, 54.6), (-5.4, 54.5)],         # Galloway
+        [(-4.95, 54.0), (-4.2, 54.0), (-4.2, 54.45), (-4.95, 54.45)],                                                    # Man
+        [(-1.6, 55.76), (-1.95, 55.45), (-2.2, 55.05), (-3.0, 54.99), (-3.4, 54.87), (-3.9, 54.4), (-3.4, 53.6), (-3.1, 53.36), (-2.7, 53.33), (-2.3, 53.0),
+         (-1.8, 52.65), (-1.2, 52.3), (-0.6, 51.95), (-0.12, 51.8), (0.05, 51.48), (1.2, 51.48), (2.3, 51.9), (2.3, 53.1), (0.7, 53.5), (0.4, 54.2), (-1.0, 55.3)],  # the Danelaw
+        [(-5.9, 53.42), (-6.4, 53.42), (-6.4, 53.0), (-6.65, 52.6), (-7.0, 52.35), (-7.15, 52.05), (-6.4, 51.9), (-5.7, 52.4)],                                   # Dublin to Waterford
+        [(-1.98, 49.9), (-1.98, 49.2), (-1.7, 48.6), (-1.4, 48.5), (0.0, 48.5), (0.9, 48.6), (1.4, 49.0), (1.45, 49.6), (1.4, 50.1), (0.3, 50.0), (-1.0, 49.9)],  # Normandy
+        [(20.95, 61.1), (21.7, 60.95), (22.4, 60.5), (23.3, 60.28), (24.5, 60.28), (24.9, 60.1), (24.9, 59.7), (22.5, 59.6), (21.1, 59.9)],                       # south-west Finland
+        [(21.5, 57.85), (22.3, 57.85), (23.0, 58.25), (23.45, 58.55), (23.25, 58.8), (23.15, 59.2), (21.8, 59.2)],                                              # Ösel, Dagö
+    ],
+    'inset': [
+        [(-53.0, 64.9), (-51.0, 64.9), (-49.9, 64.6), (-49.8, 64.0), (-50.3, 63.5), (-52.5, 63.4)],                       # Västerbygden
+        [(-50.6, 62.2), (-49.3, 62.2), (-48.5, 61.9), (-48.2, 61.4), (-49.6, 61.2)],                                     # Mellanbygden
+        [(-48.4, 61.0), (-46.6, 61.3), (-45.2, 61.3), (-44.9, 60.8), (-44.6, 60.3), (-45.3, 59.8), (-47.6, 60.3)],        # Österbygden
+    ],
+}
+# Regelbunden plundring och beskattning (grey-green): the inland limits were carried over from the example by a warp through 48 known
+# points, then closed over open water. Whatever is homeland or colony is cut out.
+RAID = {
+    'main': [
+        [(-11.0, 51.2), (-5.3, 51.2), (-5.3, 55.6), (-11.0, 55.6)],                                                      # Ireland
+        [(-6.8, 49.8), (-3.0, 49.9), (0.5, 50.55), (1.6, 51.0), (2.5, 51.5), (2.3, 53.5), (-0.8, 56.0), (-1.4, 58.2), (-2.6, 58.71), (-6.0, 58.9), (-8.8, 58.2),
+         (-7.5, 55.7), (-5.4, 55.2), (-5.35, 53.5), (-6.0, 52.0)],                                                       # Great Britain
+        [(-1.32, 43.78), (-0.05, 43.69), (1.13, 43.97), (2.34, 44.28), (3.46, 44.31), (4.37, 44.18), (4.83, 44.55), (5.03, 44.99), (5.84, 45.55), (6.61, 46.51),
+         (6.87, 48.01), (7.35, 49.26), (7.99, 50.16), (9.2, 51.34), (9.58, 52.42), (10.13, 53.16), (12.7, 53.5), (14.6, 53.45), (16.5, 53.85), (18.0, 54.15), (19.0, 54.0), (19.35, 54.2),
+         (19.35, 54.6), (18.5, 55.0), (14.0, 54.9), (11.0, 54.6), (10.2, 54.6), (8.0, 54.9), (5.0, 53.9), (3.0, 52.0), (1.7, 51.02), (0.0, 50.2), (-3.0, 49.6), (-6.0, 48.8), (-4.5, 46.5), (-2.5, 45.0)],  # the Franks, Frisians, Saxons, Baltic shore
+        [(31.15, 59.86), (32.39, 60.14), (33.32, 60.54), (35.17, 60.34), (37.19, 59.93), (38.24, 59.33), (39.15, 58.17), (40.37, 57.6), (43.13, 57.03), (45.66, 56.41),
+         (48.22, 55.93), (49.46, 55.37), (49.56, 54.47), (48.54, 53.5), (47.49, 53.28), (46.12, 53.85), (44.72, 54.65), (43.01, 55.63), (41.05, 56.21), (38.91, 56.2),
+         (35.98, 55.76), (33.14, 55.03), (31.89, 54.18), (31.62, 52.78), (32.3, 51.6), (32.38, 50.27), (32.23, 49.19), (32.73, 48.23), (32.97, 47.42), (32.5, 46.7),
+         (31.88, 46.23), (31.2, 46.4), (31.49, 46.83), (32.05, 47.66), (31.71, 48.42), (29.71, 49.15), (28.61, 50.02), (28.5, 50.69), (29.25, 51.5), (29.21, 52.82),
+         (29.53, 54.45), (29.6, 55.57), (29.15, 56.64), (28.12, 57.46), (27.04, 57.78), (25.88, 57.55), (25.19, 57.01), (23.88, 56.36), (22.16, 56.24), (21.66, 55.26),
+         (21.1, 55.0), (20.4, 55.6), (20.6, 57.2), (21.6, 57.82), (22.8, 57.85), (23.2, 58.4), (23.2, 59.2), (24.5, 59.8), (27.0, 59.85), (29.0, 59.98), (30.2, 59.9)],   # Virland, Gårdarike, the Dnieper, the upper Volga
+        [(32.2, 45.2), (33.3, 45.15), (34.0, 45.6), (33.8, 46.1), (32.9, 46.2), (32.2, 46.0)],                            # by Perekop
+        [(30.07, 60.03), (27.7, 60.6), (25.56, 60.75), (23.9, 61.0), (23.3, 61.7), (23.2, 62.4), (24.17, 62.81), (24.68, 63.32), (26.11, 64.06), (26.99, 64.64), (27.08, 65.36), (26.72, 66.0),
+         (25.11, 66.28), (23.1, 66.2), (21.78, 65.71), (20.82, 65.04), (19.55, 64.47), (18.08, 64.16), (16.76, 64.18), (16.08, 64.51), (15.89, 65.29), (16.36, 66.29),
+         (17.58, 67.08), (18.38, 67.71), (19.88, 68.52), (21.22, 69.24), (23.46, 69.81), (25.77, 70.01), (28.14, 69.86), (29.94, 69.75), (31.99, 69.5), (33.91, 69.34),
+         (35.78, 69.01), (37.46, 68.34), (38.58, 67.61), (38.82, 66.9), (38.47, 66.0), (42.0, 66.2), (42.5, 68.0), (37.0, 69.8), (32.0, 70.8), (26.0, 71.6), (20.0, 70.8),
+         (14.0, 69.4), (13.0, 67.0), (11.0, 64.5), (11.5, 63.0), (15.5, 62.5), (18.5, 62.9), (20.6, 63.2), (20.4, 62.4), (20.9, 61.2), (21.0, 60.3), (22.5, 59.6), (25.0, 59.95), (27.5, 60.1), (28.8, 60.1)],   # Finland, the Sami, the Kola coast
+    ],
+}
+
+
+def areas(land):
+    """The three coloured areas, cut to the coast. Homeland goes over colony, and colony over raided land."""
+    def union(rings):
+        return unary_union([make_valid(Polygon(np.column_stack(FRAMES[f].xy(*zip(*ring))))) for f, rs in rings.items() for ring in rs])
     fr = FRAMES['main']
-    ring = smooth([tuple(map(float, fr.xy(*p))) for p in HOMELAND_EDGE]) + [tuple(map(float, fr.xy(*p))) for p in HOMELAND_SEA]
-    shape_ = make_valid(Polygon(ring))
-    return [q for p in land for q in parts(p.intersection(shape_), 'Polygon') if q.area > 0.25]
+    edge = smooth([tuple(map(float, fr.xy(*p))) for p in HOMELAND_EDGE])
+    home = make_valid(Polygon(edge + [tuple(map(float, fr.xy(*p))) for p in HOMELAND_SEA]))
+    colony = union(COLONY).difference(home)
+    # round the corners of the raided area where it ends inland
+    raid = union(RAID).buffer(6).buffer(-12).buffer(6).difference(home).difference(colony)
+
+    def cut(g):
+        return poly_path([q for p in land for q in parts(p.intersection(g), 'Polygon') if q.area > 0.25])
+    return [{'id': 'raid', 'name': 'Raided', 'color': '#a9ae93', 'd': cut(raid)},
+            {'id': 'colony', 'name': 'Settled', 'color': '#ecd02c', 'd': cut(colony)},
+            {'id': 'homeland', 'name': 'Homeland', 'color': '#f28a2e', 'd': cut(home)}]
 
 
 def points():
@@ -345,6 +406,7 @@ def main():
             sys.exit('Routes leave the water; move the waypoints (or run with --force).')
     if '--relief' in sys.argv:
         relief()
+    solid, dotted = borders()
     out = {
         'id': ID, 'title': 'The Viking world', 'draft': True, 'base': True, 'flat': True, 'size': SIZE,
         'baseWidth': 2.6,
@@ -355,8 +417,8 @@ def main():
         'moves': [{'id': r[0], 'text': r[1], 'color': r[2], 'line': r[6],
                    'stops': [14 * k for k, q in enumerate(r[4]) if isinstance(q, str)]} for r in lines],
         'land': poly_path(land), 'lakes': poly_path(lakes), 'rivers': ''.join(path(q.coords, False) for q in rivers),
-        'areas': [{'id': 'homeland', 'name': 'Homeland', 'color': '#f28a2e', 'd': poly_path(homeland(land))}],
-        'borders': ''.join(path(q.coords, False) for q in borders()),
+        'areas': areas(land),
+        'borders': ''.join(path(q.coords, False) for q in solid), 'bordersDotted': ''.join(path(q.coords, False) for q in dotted),
         'credit': 'Coastline, lakes, rivers and relief: Natural Earth (public domain).',
     }
     p = os.path.join(MAPS, ID + '.json')

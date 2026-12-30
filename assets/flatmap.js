@@ -39,6 +39,7 @@
     (spec.areas || []).forEach(function (a) { el('path', { d: a.d, transform: 'scale(.1)', fill: a.color, 'class': 'flat-area flat-area-' + a.id }, all); });    // coloured areas, under the hill shading
     el('image', { href: spec.relief, width: W, height: H, preserveAspectRatio: 'none', 'clip-path': 'url(#flat-land)', 'class': 'flat-relief' }, all);
     if (spec.borders) el('path', { d: spec.borders, transform: 'scale(.1)', 'class': 'flat-border' }, all);
+    if (spec.bordersDotted) el('path', { d: spec.bordersDotted, transform: 'scale(.1)', 'class': 'flat-border flat-border-dotted' }, all);
     el('path', { d: spec.rivers, transform: 'scale(.1)', 'class': 'flat-river' }, all);
     el('path', { d: spec.lakes, transform: 'scale(.1)', 'class': 'flat-lake' }, all);
     el('path', { d: spec.land, transform: 'scale(.1)', 'class': 'flat-coast' }, all);
