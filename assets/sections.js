@@ -11,7 +11,7 @@
   if (!reader || !window.MutationObserver || body.getAttribute('data-edition') === 'kids' || (body.getAttribute('data-page') || 'today') !== 'today') return;
   var JOHN = '301fb8e297be6804fe1d29bf3fc1c0cbc65e92409cb1a8578fc8f880398b1a80';   // SHA-256 of the account email, as in tracks.js
   var READERS = [JOHN, '1b4429e97297a7aa7497ff8617fe03191fb9af2fe95b4180cdaa9371bf23609f'];   // John, Sofia: the same list as in pastel.js
-  var V = 7;             // raise when data/section-icons.json changes
+  var V = 8;             // raise when data/section-icons.json changes
   var WIDE = { history: '-12 0 144 120' };   // Jerusalem is a little wider than the rest (sections.css)
   var on = false, icons = null, watcher = null;
   var TORAH = ['GEN', 'EXO', 'LEV', 'NUM', 'DEU'];

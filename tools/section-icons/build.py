@@ -232,7 +232,7 @@ i.s(Point(60,95.800).buffer(6,64),1.1)     # plain sound hole
 bar=box(26,20.500,94,25).buffer(.8,8); i.s(bar)
 for k in range(7): i.l([(45+k*5,18),(45+k*5,27.500)],1.5)
 N['writings']=i
-# APOSTLES — boat
+# SPARE — the first boat (Apostles until 30 Dec 2026; kept in spare.json)
 i=F()
 i.l([(60,24),(60,78)],1.6)
 sail=poly("M30 24H88C99 37 99 51 91 63C74 58.500 48 58.500 33 63C42 51 41 37 30 24z"); i.s(sail)
@@ -244,6 +244,25 @@ i.t([(60,92),(60,92.100)])
 i.cut(poly("M0 90H8C18 87.500 24 92 34 90S50 87.500 60 90 76 92 86 90 102 88 112 90.500V120H0z"))
 i.l("M8 90C18 87.500 24 92 34 90S50 87.500 60 90 76 92 86 90 102 88 112 90.500",1.5)
 i.t("M22 97C32 94.800 40 99 50 97S68 95 78 97 92 98.500 98 97");i.t("M42 103.500C50 102 56 105 64 103.500S76 102.500 82 103.500")
+N['boat-first']=i
+# APOSTLES — a Galilee fishing boat from the side, after the picture John showed (30 Dec 2026): a long low hull, a flared
+# bow, a square sail swept by the wind. Never seen from above, and the mast stops at the yard, so that it is not a cross.
+i=F()
+bez=lambda p,n=60:[tuple(sum(c*q[j] for c,q in zip(((1-t)**3,3*t*(1-t)**2,3*t*t*(1-t),t**3),p)) for j in (0,1)) for t in [k/n for k in range(n+1)]]
+i.s(box(56.7,20,59.3,80),1.1)                                                        # mast
+SL,SR=[(27,20),(33,38),(32,55),(23,70)],[(85,20),(97,38),(94,56),(72,69)]          # the sail's two edges
+def seam(u): return [(x,y-24*u*(1-u)*(j/60)**2) for j,(x,y) in enumerate(bez([(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u) for a,b in zip(SL,SR)]))]
+i.s(Polygon(seam(0)+[seam(k/40)[-1] for k in range(41)]+seam(1)[::-1]),1.5,gap=1)
+for u in (.25,.5,.75): i.t(seam(u),1)
+i.l([(22,20),(90,20)],2.1)                                                           # yard
+rim=bez([(11,65),(33,78),(78,80),(104,68)])
+hull=Polygon(rim+P("M104 68L105.200 63.800L108.600 64.300C107.500 75 109.500 83 115.500 92L112 100")+P("M11 65L11.800 60.500L7.600 59.500C8 74 15 88 28 100")[::-1])
+i.s(hull.buffer(-.5).buffer(1).buffer(-.5),1.6,gap=1)                                # corners just softened
+i.t([(x,y+.42*(12+5*math.sin(math.pi*k/60))) for k,(x,y) in enumerate(rim) if 3<=k<=57],1)
+sea="M2 90C12 87.500 18 92 28 90S44 87.500 54 90 70 92 80 90 96 89.500 119 90.500"
+i.cut(poly(sea+"H140V130H-20V90z")); i.l(sea,1.5)
+i.t("M22 97C32 94.800 40 99 50 97S68 95 78 97 92 98.500 98 97");i.t("M42 103.500C50 102 56 105 64 103.500S76 102.500 82 103.500")
+x0,y0,x1,y1=i.k.bounds; f=108/(x1-x0); i.k=affinity.translate(affinity.scale(i.k,f,f,origin=((x0+x1)/2,(y0+y1)/2)),60-(x0+x1)/2,60-(y0+y1)/2)
 N['apostles']=i
 # COMMENTARY — oil lamp
 i=F()
@@ -285,6 +304,6 @@ N['journal']=i
 N['blessings'],N['commentary']=N['commentary'],N['blessings']
 if __name__=='__main__':
     D={k:v.path() for k,v in N.items()}
-    json.dump({k:D.pop(k) for k in ('temple','scroll-upright','shofar-plain')},open(os.path.join(os.path.dirname(__file__),'spare.json'),'w'))   # not used on the site
+    json.dump({k:D.pop(k) for k in ('temple','scroll-upright','shofar-plain','boat-first')},open(os.path.join(os.path.dirname(__file__),'spare.json'),'w'))   # not used on the site
     json.dump(D,open(os.path.join(ROOT,'data/section-icons.json'),'w'),separators=(',',':'))
     print({k:len(v) for k,v in D.items()})
