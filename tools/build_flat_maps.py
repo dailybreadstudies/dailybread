@@ -29,6 +29,7 @@ from pyproj import Proj
 from shapely import make_valid, transform
 from shapely.geometry import Point, Polygon, box, shape
 from shapely.ops import unary_union
+from shapely.prepared import prep
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MAPS = os.path.join(ROOT, 'data', 'maps')
@@ -353,6 +354,53 @@ def areas(land):
             {'id': 'homeland', 'name': 'Homeland', 'color': RED['home'], 'd': cut(home)}]
 
 
+# where to look for room for each sea's name: (name, second line, also in the whole view, slants to try, area). An area is
+# (frame, west, south, east, north), or (None, x0, y0, x1, y1) on the canvas itself. A sea may have several names, one for each view.
+SEAS = [
+    ('Atlanten', '', 1, (0,), (None, 60, 730, 760, 1290)), ('Atlanten', '', 0, (0,), (None, 560, 380, 1010, 725)), ('Atlanten', '', 0, (0,), (None, 800, 470, 985, 840)),
+    ('Medelhavet', '', 1, (0,), ('main', 14, 30.5, 34, 37.5)), ('Medelhavet', '', 0, (0,), ('main', -1, 36, 9.7, 43.5)),
+    ('Nordsjön', '', 0, (0,), ('main', -2, 53.5, 8, 61)), ('Östersjön', '', 0, (0, -55, -65, -75), ('main', 13.5, 54.3, 22, 59.3)), ('Östersjön', '', 0, (-60, -70, 0), ('main', 17, 60.3, 23, 65.7)),
+    ('Svarta havet', '', 0, (0,), ('main', 28, 41, 41.5, 46)), ('Kaspiska', 'havet', 0, (0,), ('main', 47, 36.8, 54, 47)),
+    ('Barents hav', '', 0, (0,), (None, 1300, 40, 1800, 200)), ('Aralsjön', '', 0, (0,), ('main', 58, 43.3, 62, 47)),
+]
+
+
+def seas(land, routes, places):
+    """Each sea's name in the most open water there is: clear of coasts, routes and symbols. 'c' = up to three spots
+    [x, y, slant, the widest name that fits there]; flatmap.js shows a name only where it fits at the zoom of the moment."""
+    from shapely import affinity
+    from shapely.geometry import LineString
+    block = unary_union([p for p in land if p.area > 5] + [LineString(m['line']).buffer(2.5) for m in routes] + [Point(p['at']).buffer(9) for p in places]
+                        + [LineString(INSET[1:4]).buffer(2)])
+    out = []
+    for n, n2, full, slants, (f, a, b, c, d) in SEAS:
+        area = box(a, b, c, d) if f is None else Polygon(np.column_stack(FRAMES[f].xy([a, c, c, a], [b, b, d, d])))
+        near = prep(block.intersection(area.buffer(260)))
+        tall = (2.5 if n2 else 1.35) * 1.28 / max(len(n), len(n2))
+        spots = []
+        x0, y0, x1, y1 = area.bounds
+        step = 7 if x1 - x0 > 150 else 3
+        for x in np.arange(x0, x1, step):
+            for y in np.arange(y0, y1, step):
+                if not area.contains(Point(x, y)) or near.contains(Point(x, y)):
+                    continue
+                for s in slants:
+                    lo, hi = 0.0, 420.0
+                    while hi - lo > 4:
+                        w = (lo + hi) / 2
+                        ok = near.disjoint(affinity.rotate(box(x - w / 2, y - w * tall / 2, x + w / 2, y + w * tall / 2), s, origin=(x, y)))
+                        lo, hi = (w, hi) if ok else (lo, w)
+                    spots.append((min(lo, 280) * (1.0 if s == 0 else 0.85) - 0.3 * math.hypot(x - (x0 + x1) / 2, y - (y0 + y1) / 2), lo, round(float(x), 1), round(float(y), 1), s))
+        spots.sort(reverse=True)
+        pick = []
+        for q in spots:
+            if len(pick) < 3 and q[1] > (12 if not pick else 30) and all(math.hypot(q[2] - o[2], q[3] - o[3]) > 45 for o in pick):
+                pick.append(q)
+        out.append({'k': 'sea', 'n': n, **({'n2': n2} if n2 else {}), **({'full': 1} if full else {}), 'at': [pick[0][2], pick[0][3]], 'c': [[q[2], q[3], q[4], round(q[1])] for q in pick]})
+        print('  %s: %s' % (n, out[-1]['c']))
+    return out
+
+
 def spread(routes, places):
     """For the stages: when each route starts and each place is reached, as distance (canvas units) from the homeland along the
     routes. A route starts where another one passes its first point; a gap between two lines counts three times its width."""
@@ -436,7 +484,7 @@ def main():
         out['places'].append({'n': n, 'kinds': ['kyrka'], 'at': [round(float(v), 1) for v in FRAMES['main'].xy(lon, lat)], 'side': 'r', 'g': 2})
     # names of regions, peoples and seas, years, and trade routes, read off the example: tools/viking-names.json, in canvas units
     more = json.load(open(os.path.join(ROOT, 'tools', 'viking-names.json'), encoding='utf-8'))
-    out['labels'] = [dict(q, **({'home': 1} if areas.home.contains(Point(q['at'])) else {})) for q in more['names']]
+    out['labels'] = [dict(q, **({'home': 1} if areas.home.contains(Point(q['at'])) else {})) for q in more['names'] if q['k'] != 'sea'] + seas([p.difference(unary_union([q for q in lakes if q.area > 400]).buffer(0)) for p in land], out['moves'], out['places'])
     out['years'] = more['years']
     out['trade'] = ''.join('M' + 'L'.join('%s %s' % tuple(q) for q in line) for line in more['trade'])
     for p in out['places']:

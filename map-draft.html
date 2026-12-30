@@ -10,7 +10,7 @@
        to look at. Nothing on the site links here. Open map-draft.html?m=act-18-draft (the default). -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/reader.css?v=713d33ee">
   <link rel="stylesheet" href="assets/maps.css?v=66ee98dd">
   <script>
@@ -44,10 +44,11 @@
     .staged[data-stage="3"] .flat-area-before, .staged[data-stage="4"] .flat-area-raid, .staged[data-stage="4"] .flat-area-colony,
     .staged[data-stage="5"] .flat-area-raid, .staged[data-stage="5"] .flat-area-colony, .staged[data-stage="5"] .flat-area-colonywest { display: inline; }
     .flat-title { position: absolute; right: clamp(1rem, 3vw, 4rem); top: clamp(0.8rem, 2.6vw, 3rem); z-index: 8; border: 0; background: none; padding: 0; cursor: pointer; text-align: right; color: #2a231c;
-      font: italic 700 clamp(1.9rem, 4.5vw, 6.2rem)/1.08 Merriweather, Georgia, serif; letter-spacing: -0.01em; }
+      font: 400 clamp(2rem, 5vw, 6.8rem)/1.02 'Caesar Dressing', Merriweather, Georgia, serif; text-transform: uppercase; }
+    @font-face { font-family: 'Caesar Dressing'; src: url('assets/fonts/caesar-dressing.woff2') format('woff2'); font-display: swap; }
     .flat-title span { display: block; } .flat-title [hidden] { display: none; }
     .flat-qr { background: #fff; border-radius: 1rem; box-shadow: 0 4px 26px rgba(0, 0, 0, .28); padding: 0.7rem 0.7rem 0.9rem; text-align: center; }
-    .flat-qr svg { display: block; width: min(52vh, 78vw); height: min(52vh, 78vw); } .flat-qr small { display: block; font: 600 clamp(0.85rem, 2vh, 1.6rem)/1.2 var(--sans, Inter, sans-serif); letter-spacing: 0; margin-top: 0.3rem; }
+    .flat-qr svg { display: block; width: min(52vh, 78vw); height: min(52vh, 78vw); } .flat-qr small { display: block; font: 600 clamp(0.85rem, 2vh, 1.6rem)/1.2 var(--sans, Inter, sans-serif); letter-spacing: 0; text-transform: none; margin-top: 0.3rem; }
     .flat-hometitle { font: 800 20px/1 Inter, system-ui, sans-serif; letter-spacing: 0.06em; fill: #17130f; paint-order: stroke; stroke: rgba(255, 225, 220, .6); stroke-width: 1.4px; stroke-linejoin: round; text-anchor: middle; pointer-events: none; }
     .flat-stage { position: absolute; left: 50%; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 0.35rem;
       padding: 0.35rem; border-radius: 999px; background: rgba(255, 253, 248, .94); color: #2a231c; box-shadow: 0 2px 14px rgba(0, 0, 0, .22); transition: opacity .4s; cursor: default; }
@@ -110,8 +111,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=3722040d"></script>
-<script src="assets/maps.js?v=1a93df2a"></script>
+<script src="assets/flatmap.js?v=23d0408e"></script>
+<script src="assets/maps.js?v=bd9338b9"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');
