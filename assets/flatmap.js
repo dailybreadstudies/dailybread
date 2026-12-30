@@ -231,7 +231,7 @@
       layout(places, v.k, S * (phone < 1 ? 0.8 : 1), N, shown);
       legs.forEach(function (l) { l.e.style.strokeWidth = l.e.getAttribute('stroke-width') * lw + 'px'; });
       // plain scale line, on the map itself: ticks above at 0, 250 and 500 km, one below at 250 miles
-      var km = 1 / spec.kmPerUnit, L = 500 * km, x = 40, y = H - 40, t = 7 * u;
+      var km = 1 / spec.kmPerUnit, L = 500 * km, x = 40, y = 712, t = 7 * u;
       scale.setAttribute('d', 'M' + x + ' ' + y + 'h' + L + 'M' + x + ' ' + y + 'v' + -t + 'M' + (x + L / 2) + ' ' + y + 'v' + -t * 0.7 + 'M' + (x + L) + ' ' + y + 'v' + -t + 'M' + (x + 402.336 * km) + ' ' + y + 'v' + t * 0.7);
     }
     function zoomAt(px, py, f) {
@@ -240,14 +240,14 @@
       v.x += dx / k - dx / v.k; v.y += dy / k - dy / v.k;
       draw();
     }
-    host.addEventListener('wheel', function (e) { e.preventDefault(); if (st.cam) st.cam = null; st.touched = true; zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018) * (e.ctrlKey ? 4 : 1))); }, { passive: false });
-    host.addEventListener('dblclick', function (e) { if (e.target.closest('button') || st.moving) return; fit(); draw(true); });
+    host.addEventListener('wheel', function (e) { e.preventDefault(); if (st.cam) st.cam = null; st.touched = true; if (st.mark) st.mark(-1); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018) * (e.ctrlKey ? 4 : 1))); }, { passive: false });
+    host.addEventListener('dblclick', function (e) { if (e.target.closest('button') || st.moving) return; if (st.mark) st.mark(-1); fit(); draw(true); });
     var pts = new Map();
     host.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); host.setPointerCapture(e.pointerId); });
     host.addEventListener('pointermove', function (e) {
       if (!pts.has(e.pointerId)) return;
       var o = Array.from(pts.values()), was = pts.get(e.pointerId);
-      if (st.cam) st.cam = null; st.touched = true;
+      if (st.cam) st.cam = null; st.touched = true; if (st.mark && Math.hypot(e.clientX - was[0], e.clientY - was[1]) > 0) st.mark(-1);
       if (o.length === 1) { v.x -= (e.clientX - was[0]) / v.k; v.y -= (e.clientY - was[1]) / v.k; pts.set(e.pointerId, [e.clientX, e.clientY]); draw(); return; }
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       var n = Array.from(pts.values());
@@ -372,7 +372,7 @@
       }
 
       function set() {                                           // everything the clock decides
-        var free = T >= ENDS[LAST] && !st.moving, reach = Math.min(Math.max((T - OUT0) / (OUT1 - OUT0), 0), 1) * spec.stages.reach * 1.001;
+        var free = T >= ENDS[LAST] && (!st.moving || st.viewing), reach = Math.min(Math.max((T - OUT0) / (OUT1 - OUT0), 0), 1) * spec.stages.reach * 1.001;
         host.dataset.stage = st.moving ? 0 : st.at;
         svg.style.visibility = st.moving ? 'hidden' : '';        // only its picture is up to date while the camera moves
         film.style.opacity = st.moving ? 1 : 0;
@@ -395,12 +395,12 @@
         marks.forEach(function (m) { m.e.style.display = free ? '' : 'none'; });
       }
       function rest() {                                          // the drawing itself takes over from its picture again
-        st.moving = false; st.at = goal; raf = 0;
+        st.moving = st.viewing = false; st.at = goal; raf = 0;
         set(); draw(true);
         if (goal === LAST) { kept.forEach(function (c) { document.body.classList.add(c); }); kept = []; }
       }
       function tick(now) {
-        var dt = Math.min((now - clock) / 1000, 0.06); clock = now;
+        var dt = Math.min((now - clock) / 1000, st.viewing && !st.moving ? 0.4 : 0.06); clock = now;
         var end = ENDS[goal], cam = st.cam;
         if (T !== end) {
           var step = end > T ? dt : -dt * (T > END1 ? 3 : 1.8);
@@ -417,17 +417,40 @@
         set(); draw(true);
         if (T === end && !st.cam) rest(); else raf = requestAnimationFrame(tick);
       }
+      function finish() { cancelAnimationFrame(raf); T = ENDS[goal]; if (st.cam) v = Object.assign({}, st.cam.b); st.cam = null; rest(); }
+      // the view buttons: glide to one part of the map, whatever the stage; the same button again goes back to the whole map
+      var viewBox = null, viewing = -1;
+      st.mark = function (i) { viewing = i; if (viewBox) Array.from(viewBox.children).forEach(function (b, j) { b.classList.toggle('on', j === i); }); };
+      function look(i) {
+        if (st.wait) return;
+        if (raf) finish();
+        st.wait = true;
+        ready.then(function () {
+          st.wait = false; make();
+          var w = spec.views[i], to = i < 0 || i === viewing ? whole() : { k: Math.max(min, Math.min(bh / w.h, bw / w.w)), x: w.at[0], y: w.at[1] };
+          st.mark(i === viewing ? -1 : i); st.touched = true;
+          var hw = bw / 2 / to.k, hh = bh / 2 / to.k;            // where the edge of the map stops it, so that the glide ends without a jolt
+          to.x = hw * 2 >= W ? W / 2 : Math.min(Math.max(to.x, hw), W - hw); to.y = hh * 2 >= H ? H / 2 : Math.min(Math.max(to.y, hh), H - hh);
+          st.cam = { a: Object.assign({}, v), b: to, t: 0, wait: 0, dur: 1.8, soft: true };
+          var hidden = ['no-homeland', 'no-colony', 'no-raid'].some(function (c) { return document.body.classList.contains(c); });
+          st.viewing = true; st.moving = !hidden;                // the picture has every layer: with one switched off, the drawing itself moves
+          clock = performance.now(); raf = requestAnimationFrame(tick);
+        });
+      }
+      if (spec.views) {
+        viewBox = document.createElement('div'); viewBox.className = 'flat-views';
+        spec.views.forEach(function (w, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = w.n; b.addEventListener('click', function () { b.blur(); look(i); }); viewBox.appendChild(b); });
+        host.appendChild(viewBox);
+      }
       function go(dir) {
-        if (raf) {                                               // pressed while playing: jump to the end of this stage
-          cancelAnimationFrame(raf); T = ENDS[goal]; if (st.cam) v = Object.assign({}, st.cam.b); st.cam = null; rest(); return;
-        }
+        if (raf) { var glide = st.viewing; finish(); if (!glide) return; }      // pressed while playing: jump to the end of this stage
         var to = goal + dir;
         if (to < 0 || to > LAST || st.wait) return;
         st.wait = true;
         ready.then(function () {
           st.wait = false; make();
           if (goal === LAST) { kept = ['no-places', 'no-homeland', 'no-colony', 'no-raid', 'draft-clean'].filter(function (c) { return document.body.classList.contains(c); }); kept.forEach(function (c) { document.body.classList.remove(c); }); }
-          goal = to; tell(); st.touched = false;
+          goal = to; tell(); st.touched = false; st.mark(-1);
           st.cam = { a: Object.assign({}, v), b: to === 0 || to === 2 || to === LAST ? whole() : st.frame(to), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : to === 3 ? 3.6 : to === 4 ? 2.6 : 3.2) : to === 1 ? 3 : 1.8, soft: to >= 2 };
           if (to === 2 && dir < 0) { st.cam.wait = 0; st.cam.dur = 1.6; }
           if (Math.abs(st.cam.b.k / v.k - 1) < 1e-3 && Math.hypot(st.cam.b.x - v.x, st.cam.b.y - v.y) < 1) st.cam = null;
@@ -439,6 +462,7 @@
       document.addEventListener('keydown', function (e) {        // the arrow keys, and the keys a presentation clicker sends
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         var d = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+        if (spec.views && /^[0-9]$/.test(e.key) && +e.key <= spec.views.length) { if (+e.key || viewing >= 0) look(+e.key ? +e.key - 1 : -1); return; }      // 1 to 5: the views, 0: the whole map
         if (d) { e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); go(d); }
       });
       // while presenting, the bar and the pointer go away when the mouse is still

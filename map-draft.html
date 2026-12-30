@@ -46,7 +46,7 @@
     .flat-title { position: absolute; right: clamp(1rem, 3vw, 4rem); top: clamp(0.8rem, 2.6vw, 3rem); z-index: 4; pointer-events: none; text-align: right; color: #2a231c;
       font: italic 700 clamp(1.9rem, 4.5vw, 6.2rem)/1.08 Merriweather, Georgia, serif; letter-spacing: -0.01em; }
     .flat-title span { display: block; }
-    .flat-hometitle { font: 800 20px/1 Inter, system-ui, sans-serif; letter-spacing: 0.06em; fill: #fff; paint-order: stroke; stroke: rgba(150, 66, 8, .55); stroke-width: 1.6px; stroke-linejoin: round; text-anchor: middle; pointer-events: none; }
+    .flat-hometitle { font: 800 20px/1 Inter, system-ui, sans-serif; letter-spacing: 0.06em; fill: #17130f; paint-order: stroke; stroke: rgba(255, 214, 170, .6); stroke-width: 1.4px; stroke-linejoin: round; text-anchor: middle; pointer-events: none; }
     .flat-stage { position: absolute; left: 50%; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 0.35rem;
       padding: 0.35rem; border-radius: 999px; background: rgba(255, 253, 248, .94); color: #2a231c; box-shadow: 0 2px 14px rgba(0, 0, 0, .22); transition: opacity .4s; cursor: default; }
     .flat-stage button { width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: #2a231c; color: #fff; font: 400 1.7rem/1 var(--sans, Inter, sans-serif); padding: 0 0 0.2rem; cursor: pointer; }
@@ -54,6 +54,11 @@
     .flat-stage span { min-width: 12.5rem; text-align: center; font: 600 1rem/1.2 var(--sans, Inter, sans-serif); }
     .flat-stage b { font-weight: 600; display: block; } .flat-stage i { display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.35rem; }
     .flat-stage u { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #cfc5b6; } .flat-stage u.on { background: #c8102e; }
+    .flat-views { position: absolute; left: 1rem; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; transition: opacity .4s; }
+    .flat-views button { border: 0; border-radius: 999px; padding: 0.5rem 0.85rem; background: rgba(255, 253, 248, .94); color: #2a231c; font: 600 0.82rem/1 var(--sans, Inter, sans-serif); box-shadow: 0 1px 7px rgba(0, 0, 0, .2); cursor: pointer; }
+    .flat-views button.on { background: #2a231c; color: #fff; }
+    .still .flat-views { opacity: 0; }
+    @media (max-width: 1000px) { .flat-views { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)); } .flat-views button { font-size: 0.72rem; padding: 0.42rem 0.7rem; } }
     .flat-host.still { cursor: none; } .still .flat-stage, .flat-host.still ~ .flat-tools { opacity: 0; } .flat-tools { transition: opacity .4s; }
     .flat-sea, .flat-lake { fill: var(--dbm-water); } .flat-landfill { fill: var(--dbm-paper); }
     .flat-coast, .flat-river, .flat-lake { stroke: var(--dbm-water-line); stroke-width: calc(0.9px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
@@ -78,8 +83,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=950cb3fa"></script>
-<script src="assets/maps.js?v=7e208c04"></script>
+<script src="assets/flatmap.js?v=64d16747"></script>
+<script src="assets/maps.js?v=ee803f80"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');

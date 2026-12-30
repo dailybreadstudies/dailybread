@@ -207,7 +207,8 @@ names, label sides) are `KEY_PLACES`, drawn at a constant size on screen; each l
 seven stages (`stages()` in flatmap.js; arrow keys and presentation clickers work too): a blank map with Jerusalem, the homeland filling in, the routes
 growing out of it, the raided land with the Viking centres, the land settled in Europe, Iceland with
 Greenland and America, and everything with all names (where the layer buttons are).
-One clock drives everything, so back is forward in reverse; `spread()` in the build script works out when each route and place is reached.
+Five view buttons (`out['views']` in the build script; keys 1-5,
+0 = whole map) move only the camera, in any stage. One clock drives everything, so back is forward in reverse; `spread()` in the build script works out when each route and place is reached.
 Modern reservoirs are left out and the
 Aral Sea is drawn as it was before the 1960s.
 
