@@ -135,12 +135,19 @@
     });
 
     // the places of the map key: symbols and names keep their size on screen
+    var homeName = null;
+    if (spec.homeTitle) {                                      // written across the homeland at stage 1, clear of the towns' names
+      homeName = el('text', { 'class': 'flat-hometitle', style: 'font-size:' + spec.homeTitle.size + 'px', opacity: 0 }, all);
+      spec.homeTitle.lines.forEach(function (l, i) { el('tspan', { x: spec.homeTitle.at[0], y: spec.homeTitle.at[1] + i * spec.homeTitle.size * 1.08 }, homeName).textContent = l; });
+    }
+    var title = null;
+    if (spec.bigTitle) { title = document.createElement('div'); title.className = 'flat-title'; spec.bigTitle.forEach(function (l) { var x = document.createElement('span'); x.textContent = l; title.appendChild(x); }); host.appendChild(title); }
     var keyed = el('g', { 'class': 'flat-places' }, all);
     var always = el('g', { 'class': 'flat-always' }, all);       // Jerusalem: its square and name show in every view
     var places = (spec.places || []).map(function (p) {
       var jeru = p.kinds[0] === 'huvudstad', g = el('g', {}, jeru ? always : keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
       p.kinds.forEach(function (k, i) { symbol(k, i ? el('g', { transform: 'translate(-13.5 0.6)' }, s) : s); });
-      return { p: p, e: g, z: z, vis: 1, force: jeru, always: jeru, group: p.g ? p.g : p.home ? 1 : !p.kinds.length || p.kinds[0] === 'bosattning' ? 4 : p.kinds[0] === 'stad' || jeru ? 2 : 3 };      // group: the stage it belongs to
+      return { p: p, e: g, z: z, vis: 1, force: jeru, always: jeru, group: p.g ? p.g : p.home ? 1 : p.at[0] < 1000 && p.at[1] < 470 && !jeru ? 5 : !p.kinds.length || p.kinds[0] === 'bosattning' ? 4 : p.kinds[0] === 'stad' || jeru ? 2 : 3 };      // group: the stage it belongs to
     });
     var names = el('g', { 'class': 'flat-names' }, all);       // above every symbol
     places.forEach(function (q) {
@@ -160,13 +167,13 @@
     });
 
     // the view: k = screen pixels per map unit, (x, y) = the map point at the middle of the screen
-    var v = {}, min = 1, bw, bh, last = 0, FILM = 2, st = { moving: false };      // FILM: pixels per map unit in the picture
+    var v = {}, min = 1, bw, bh, last = 0, FILM = window.innerWidth >= 1000 && !matchMedia('(pointer: coarse)').matches ? 2.6 : 2, st = { moving: false };      // FILM: pixels per map unit in the picture
     function fit() { v = { k: min, x: W / 2, y: H / 2 }; }
     function size() {
       var whole = !v.k || v.k <= min * 1.001;
       bw = host.clientWidth; bh = host.clientHeight; min = Math.min(bw / W, bh / H);
       if (whole) fit();
-      if (st.frame && !st.moving && (st.at === 1 || st.at === 3) && !st.touched) v = st.frame(st.at);
+      if (st.frame && !st.moving && st.at !== 2 && st.at > 0 && st.at < 6 && !st.touched) v = st.frame(st.at);
       draw(true);
     }
     function draw(force) {
@@ -181,6 +188,7 @@
       if (!force && Math.abs(v.k / last - 1) < 0.01) return;     // panning: nothing changes size
       last = v.k;
       var top = Math.max(min * 12, 6), t = Math.log(v.k / min) / Math.log(top / min);      // 0 = the whole map, 1 = closest
+      if (title) title.style.opacity = 1 - ramp(t, 0.015, 0.07);            // the big title belongs to the whole view
       var grow = ramp(t, GROW_AT, GROWN_AT), phone = bw < 700 ? 0.6 : 1;
       var S = (1 + 0.5 * ramp(t, 0.05, NAMES_AT)) * (1 + grow), N = 2 * (1 + grow) * phone;       // symbols and dots; names
       var u = 1 / v.k, small = bw < 700 && v.k < 0.35 ? 0.6 : 1;    // on a phone the whole map is tiny: lighter marks until it is zoomed
@@ -254,12 +262,13 @@
     if (spec.stages) stages();
 
     /* The stages (spec.stages): forward and back in time. 0 = a blank map (but for Jerusalem), 1 = the homeland, 2 = the routes growing out
-       of it, with the cities they reach, 3 = the raided land and the Viking centres, 4 = the settled land and the settlements,
-       5 = everything, with every name, free to explore: here the layer buttons work. One clock, T, says how far the story has come, so that going back simply runs it the other way. */
+       of it, with the cities they reach, 3 = the raided land and the Viking centres, 4 = the land settled in Europe,
+       5 = Iceland, Greenland and America, 6 = everything, with every name, free to explore: here the layer buttons work. One clock, T, says how far the story has come, so that going back simply runs it the other way. */
     function stages() {
-      var NAMES = ['Hela kartan', 'Vikingarnas hemland', 'Färderna', 'Plundring och beskattning', 'Kolonisering', 'Vikingarnas värld'], INK0 = 1.2, INK1 = 4.0, END1 = 5.2, OUT0 = END1 + 0.4, OUT1 = OUT0 + 12, END2 = OUT1 + 0.8,
-        RAID0 = END2 + 0.2, RAID1 = RAID0 + 4, END3 = RAID1 + 0.9, COL0 = END3 + 0.2, COL1 = COL0 + 3.6, END4 = COL1 + 0.9;
-      var ENDS = [0, END1, END2, END3, END4, END4 + 0.4], LAST = 5, T = 0, goal = 0, raf = 0, clock = 0, kept = [];
+      var NAMES = ['Hela kartan', 'Vikingarnas hemland', 'Färderna', 'Plundring och beskattning', 'Kolonisering i Europa', 'Kolonisering i väster', 'Vikingarnas värld'], INK0 = 1.2, INK1 = 4.0, END1 = 5.2, OUT0 = END1 + 0.4, OUT1 = OUT0 + 12, END2 = OUT1 + 0.8,
+        RAID0 = END2 + 0.2, RAID1 = RAID0 + 4, END3 = RAID1 + 0.9, COL0 = END3 + 1.1, COL1 = COL0 + 3.2, END4 = COL1 + 0.9,
+        WEST0 = END4 + 1.8, WEST1 = WEST0 + 3.4, END5 = WEST1 + 0.9;
+      var ENDS = [0, END1, END2, END3, END4, END5, END5 + 0.4], LAST = 6, T = 0, goal = 0, raf = 0, clock = 0, kept = [];
       st.at = 0;
       var bar = document.createElement('div'); bar.className = 'flat-stage';
       bar.innerHTML = '<button type="button" aria-label="Back">&#8249;</button><span><b></b><i></i></span><button type="button" aria-label="Forward">&#8250;</button>';
@@ -276,6 +285,9 @@
       // and at stage 3 the raided land as large as the screen allows
       st.frame = function (at) {
         if (at === 3) { var b = INKS[1].b; return { k: Math.max(min, 0.99 * Math.min(bh / b.h, bw / b.w)), x: b.x + b.w / 2, y: b.y + b.h / 2 }; }
+        // the settled land in Europe, below Iceland; then Iceland, Greenland and L'Anse aux Meadows
+        if (at === 4) return { k: Math.max(min, Math.min(bh / 500, bw / 660)), x: 1232, y: 600 };
+        if (at === 5) return { k: Math.max(min, Math.min(bh / 415, bw / 640)), x: 690, y: 308 };
         return { k: Math.max(min, 0.6 * Math.min(bh / hb.h, bw / hb.w)), x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
       };
       var hx = hb.x + hb.w / 2, hy = hb.y + hb.h / 2;
@@ -287,7 +299,8 @@
       var INKS = [
         { id: 'homeland', show: ['homeland'], res: 1, soft: 0.05, from: INK0, to: INK1 },
         { id: 'before', show: ['before', 'homeland'], res: 0.5, soft: 0.04, from: RAID0, to: RAID1 },
-        { id: 'colony', show: ['raid', 'colony', 'homeland'], res: 0.5, soft: 0.04, from: COL0, to: COL1 }
+        { id: 'colony', show: ['raid', 'colony', 'homeland'], res: 0.5, soft: 0.04, from: COL0, to: COL1 },
+        { id: 'colonywest', show: ['colonywest'], res: 0.7, soft: 0.05, from: WEST0, to: WEST1 }
       ];
       INKS.forEach(function (k) { k.b = boxOf(k.id, 8); });
       var madeFor, pic = new Image(), ready = new Promise(function (ok) { pic.onload = ok; pic.onerror = ok; });
@@ -297,7 +310,7 @@
         var c = document.createElement('canvas'); c.width = Math.round(b.w * res); c.height = Math.round(b.h * res);
         var g = c.getContext('2d'), cs = getComputedStyle(host), col = function (n) { return cs.getPropertyValue(n).trim(); };
         g.setTransform(res, 0, 0, res, -b.x * res, -b.y * res);
-        var land = new Path2D(spec.land), px = 10 / FILM, line = col('--dbm-water-line');
+        var land = new Path2D(spec.land), px = 4, line = col('--dbm-water-line');
         function tenth(f) { g.save(); g.scale(0.1, 0.1); f(); g.restore(); }
         g.fillStyle = col('--dbm-water'); g.fillRect(0, 0, W, H); g.lineJoin = 'round';
         tenth(function () { g.fillStyle = col('--dbm-paper'); g.fill(land); show.forEach(function (id) { var a = areaPath(id); g.fillStyle = a.color; g.fill(new Path2D(a.d)); }); });
@@ -337,7 +350,7 @@
         madeFor = key; film.innerHTML = '';
         film.appendChild(paint({ x: 0, y: 0, w: W, h: H }, [], borders, FILM));
         INKS.forEach(function (k) {
-          var res = k.id === 'homeland' ? FILM : Math.min(FILM, Math.max(0.9, st.frame(3).k * (window.devicePixelRatio || 1)));      // the later layers are never seen closer than this
+          var res = k.id !== 'before' ? FILM : Math.min(FILM, Math.max(0.9, st.frame(3).k * (window.devicePixelRatio || 1)));      // the raided land is never seen closer than this
           k.full = paint(k.b, k.show, borders, res); k.at = -1;
           k.c = document.createElement('canvas'); k.c.width = k.full.width; k.c.height = k.full.height;
           k.c.style.left = k.b.x * FILM + 'px'; k.c.style.top = k.b.y * FILM + 'px'; k.c.style.width = k.b.w * FILM + 'px'; k.c.style.height = k.b.h * FILM + 'px'; film.appendChild(k.c);
@@ -372,12 +385,13 @@
           var d = Math.hypot(q.p.at[0] - hx, q.p.at[1] - hy), ring = function (k) { return k.hi === undefined ? 1 : Math.min(Math.max((d - k.lo) / (k.hi - k.lo), 0), 1); };
           var from = q.group === 1 ? Math.min(INK0 + 1.1 + 2.56 * Math.hypot((q.p.at[0] - hx) / hb.w, (q.p.at[1] - hy) / hb.h), END1 - 0.5)
             : q.group === 2 ? Math.min(OUT0 + (OUT1 - OUT0) * q.p.t / spec.stages.reach, OUT1)
-            : q.group === 3 ? RAID0 + 0.3 + (RAID1 - RAID0) * ring(INKS[1]) : COL0 + 0.3 + (COL1 - COL0) * ring(INKS[2]);
+            : q.group === 3 ? RAID0 + 0.3 + (RAID1 - RAID0) * ring(INKS[1]) : q.group === 4 ? COL0 + 0.3 + (COL1 - COL0) * ring(INKS[2]) : WEST0 + 0.3 + (WEST1 - WEST0) * ring(INKS[3]);
           q.vis = free ? 1 : Math.min(Math.max((T - from) / 0.45, 0), 1);
-          q.due = free || T > [0, 0, OUT0, RAID0, COL0][q.group];
-          q.force = free || q.group === 4;                      // the settlements' names show in the whole view too
+          q.due = free || T > [0, 0, OUT0, RAID0, COL0, WEST0][q.group];
+          q.force = free || q.group >= 4;                      // the settlements' names show in the whole view too
         });
         st.all = free;
+        if (homeName) homeName.setAttribute('opacity', ramp(T, INK1 - 0.9, INK1 + 0.5) * (1 - ramp(T, END1 + 0.05, OUT0 + 0.5)));
         marks.forEach(function (m) { m.e.style.display = free ? '' : 'none'; });
       }
       function rest() {                                          // the drawing itself takes over from its picture again
@@ -414,7 +428,7 @@
           st.wait = false; make();
           if (goal === LAST) { kept = ['no-places', 'no-homeland', 'no-colony', 'no-raid', 'draft-clean'].filter(function (c) { return document.body.classList.contains(c); }); kept.forEach(function (c) { document.body.classList.remove(c); }); }
           goal = to; tell(); st.touched = false;
-          st.cam = { a: Object.assign({}, v), b: to === 1 || to === 3 ? st.frame(to) : whole(), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : to === 3 ? 3.6 : 3) : to === 1 ? 3 : 1.8, soft: to >= 2 };
+          st.cam = { a: Object.assign({}, v), b: to === 0 || to === 2 || to === LAST ? whole() : st.frame(to), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : to === 3 ? 3.6 : to === 4 ? 2.6 : 3.2) : to === 1 ? 3 : 1.8, soft: to >= 2 };
           if (to === 2 && dir < 0) { st.cam.wait = 0; st.cam.dur = 1.6; }
           if (Math.abs(st.cam.b.k / v.k - 1) < 1e-3 && Math.hypot(st.cam.b.x - v.x, st.cam.b.y - v.y) < 1) st.cam = null;
           st.moving = true; clock = performance.now(); raf = requestAnimationFrame(tick);

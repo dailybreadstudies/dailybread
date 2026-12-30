@@ -336,10 +336,12 @@ def areas(land):
     # stage 3 of the story shows the raided land before any of it was settled: with the colonies in it, but not the islands that
     # were settled empty (Iceland, the Faroes) or Greenland
     empty = unary_union([Polygon(np.column_stack(FRAMES['main'].xy(*zip(*ring)))) for ring in COLONY['main'][:2]]).union(inset)
+    west = inset.union(box(777, 100, 1000, 300))
     before = raid.union(colony.difference(empty)).buffer(0.6)
     return [{'id': 'before', 'color': '#a9ae93', 'd': cut(before.difference(home))},
             {'id': 'raid', 'name': 'Raided', 'color': '#a9ae93', 'd': cut(raid)},
-            {'id': 'colony', 'name': 'Settled', 'color': '#ecd02c', 'd': cut(colony)},
+            {'id': 'colony', 'name': 'Settled', 'color': '#ecd02c', 'd': cut(colony.difference(west))},
+            {'id': 'colonywest', 'color': '#ecd02c', 'd': cut(colony.intersection(west))},      # Iceland and Greenland: a stage of their own
             {'id': 'homeland', 'name': 'Homeland', 'color': '#f28a2e', 'd': cut(home)}]
 
 
@@ -417,6 +419,9 @@ def main():
     for p in out['places']:
         if p['n'] in ('Kanarieöarna', 'New York'):
             p['g'] = 2                                   # comes with the routes
+    x, y = FRAMES['main'].xy(12.4, 61.85)
+    out['bigTitle'] = ['Vikingarnas', 'vägar']
+    out['homeTitle'] = {'lines': ['VIKINGARNAS', 'HEMLAND'], 'at': [round(float(x), 1), round(float(y), 1)], 'size': 20}
     out['stages'] = {'reach': spread(out['moves'], out['places'])}     # flatmap.js: homeland, then the routes growing out of it
     p = os.path.join(MAPS, ID + '.json')
     json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

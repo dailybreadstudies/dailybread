@@ -204,8 +204,9 @@ the routes from `tools/viking-routes.json` (the red lines and arrows traced from
 (`"flat": true`) and `data/maps/base/viking-draft-relief.webp`. `map-draft.html` hands it to `assets/flatmap.js` (SVG; the ids are
 listed in `FLAT` there). The route colour (`ROUTE_COLOR`) and `baseWidth` are set in the build script. The places on John's example key (symbols, Swedish
 names, label sides) are `KEY_PLACES`, drawn at a constant size on screen; each layer has its own on/off button. The bar at the bottom steps through
-six stages (`stages()` in flatmap.js; arrow keys and presentation clickers work too): a blank map with Jerusalem, the homeland filling in, the routes
-growing out of it, the raided land with the Viking centres, the settled land with the settlements, and everything with all names (where the layer buttons are).
+seven stages (`stages()` in flatmap.js; arrow keys and presentation clickers work too): a blank map with Jerusalem, the homeland filling in, the routes
+growing out of it, the raided land with the Viking centres, the land settled in Europe, Iceland with
+Greenland and America, and everything with all names (where the layer buttons are).
 One clock drives everything, so back is forward in reverse; `spread()` in the build script works out when each route and place is reached.
 Modern reservoirs are left out and the
 Aral Sea is drawn as it was before the 1960s.
