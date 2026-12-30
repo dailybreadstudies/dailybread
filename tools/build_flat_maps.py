@@ -433,10 +433,9 @@ def main():
             p['g'] = 2                                   # comes with the routes
     x, y = FRAMES['main'].xy(12.0, 61.95)
     out['bigTitle'] = ['Vikingarnas', 'vägar']
-    # the view buttons: name, the middle of the view, and the width and height it must hold (canvas units)
+    # the closer views that are stages 6 to 8: name, the middle of the view, and the width and height it must hold (canvas units)
     out['views'] = [{'n': n, 'at': at, 'w': w, 'h': h} for n, at, w, h in (
-        ('Nordvästeuropa', (1130, 690), 760, 520), ('Över Atlanten', (560, 380), 1000, 760), ('Österled (Ryssland)', (1730, 680), 760, 600),
-        ('Västra Medelhavet', (781, 1095), 1090, 620), ('Östra Medelhavet och Mellanöstern', (1757, 1180), 860, 484))]
+        ('Västra Medelhavet', (781, 1095), 1090, 620), ('Östra Medelhavet och Mellanöstern', (1757, 1180), 860, 484), ('Österled (Ryssland)', (1730, 680), 760, 600))]
     out['homeTitle'] = {'lines': ['VIKINGARNAS', 'HEMLAND'], 'at': [round(float(x), 1), round(float(y), 1)], 'size': 19}
     out['stages'] = {'reach': spread(out['moves'], out['places'])}     # flatmap.js: homeland, then the routes growing out of it
     p = os.path.join(MAPS, ID + '.json')

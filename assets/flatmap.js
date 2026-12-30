@@ -266,7 +266,7 @@
       var whole = !v.k || v.k <= min * 1.001;
       bw = host.clientWidth; bh = host.clientHeight; min = Math.min(bw / W, bh / H);
       if (whole) fit();
-      if (st.frame && !st.moving && st.at !== 2 && st.at > 0 && st.at < 6 && !st.touched) v = st.frame(st.at);
+      if (st.frame && !st.moving && st.at !== 2 && st.at > 0 && st.at < 9 && !st.touched) v = st.frame(st.at);
       draw(true);
     }
     function draw(force) {
@@ -339,14 +339,14 @@
       v.x += dx / k - dx / v.k; v.y += dy / k - dy / v.k;
       draw();
     }
-    host.addEventListener('wheel', function (e) { e.preventDefault(); if (st.cam) st.cam = null; st.touched = true; if (st.mark) st.mark(-1); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018) * (e.ctrlKey ? 4 : 1))); }, { passive: false });
-    host.addEventListener('dblclick', function (e) { if (e.target.closest('button') || st.moving) return; if (st.mark) st.mark(-1); fit(); draw(true); });
+    host.addEventListener('wheel', function (e) { e.preventDefault(); if (st.cam) st.cam = null; st.touched = true; zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018) * (e.ctrlKey ? 4 : 1))); }, { passive: false });
+    host.addEventListener('dblclick', function (e) { if (e.target.closest('button') || st.moving) return; fit(); draw(true); });
     var pts = new Map();
     host.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); host.setPointerCapture(e.pointerId); });
     host.addEventListener('pointermove', function (e) {
       if (!pts.has(e.pointerId)) return;
       var o = Array.from(pts.values()), was = pts.get(e.pointerId);
-      if (st.cam) st.cam = null; st.touched = true; if (st.mark && Math.hypot(e.clientX - was[0], e.clientY - was[1]) > 0) st.mark(-1);
+      if (st.cam) st.cam = null; st.touched = true;
       if (o.length === 1) { v.x -= (e.clientX - was[0]) / v.k; v.y -= (e.clientY - was[1]) / v.k; pts.set(e.pointerId, [e.clientX, e.clientY]); draw(); return; }
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       var n = Array.from(pts.values());
@@ -363,12 +363,12 @@
 
     /* The stages (spec.stages): forward and back in time. 0 = a blank map (but for Jerusalem), 1 = the homeland, 2 = the routes growing out
        of it, with the cities they reach, 3 = the raided land and the Viking centres, 4 = the land settled in Europe,
-       5 = Iceland, Greenland and America, 6 = everything, with every name, free to explore: here the layer buttons work. One clock, T, says how far the story has come, so that going back simply runs it the other way. */
+       5 = Iceland, Greenland and America, 6 to 8 = the same map seen closer (spec.views), 9 = everything, with every name, free to explore: here the layer buttons work. One clock, T, says how far the story has come, so that going back simply runs it the other way. */
     function stages() {
-      var NAMES = ['Hela kartan', 'Vikingarnas hemland', 'Färderna', 'Plundring och beskattning', 'Kolonisering i Europa', 'Kolonisering i väster', 'Vikingarnas värld'], INK0 = 1.2, INK1 = 4.0, END1 = 5.2, OUT0 = END1 + 0.4, OUT1 = OUT0 + 12, END2 = OUT1 + 0.8,
+      var NAMES = ['Hela kartan', 'Vikingarnas hemland', 'Färderna', 'Plundring och beskattning', 'Kolonisering i Europa', 'Kolonisering i väster'].concat(spec.views.map(function (w) { return w.n; }), 'Vikingarnas värld'), INK0 = 1.2, INK1 = 4.0, END1 = 5.2, OUT0 = END1 + 0.4, OUT1 = OUT0 + 12, END2 = OUT1 + 0.8,
         RAID0 = END2 + 0.2, RAID1 = RAID0 + 4, END3 = RAID1 + 0.9, COL0 = END3 + 1.1, COL1 = COL0 + 3.2, END4 = COL1 + 0.9,
         WEST0 = END4 + 1.8, WEST1 = WEST0 + 3.4, END5 = WEST1 + 0.9;
-      var ENDS = [0, END1, END2, END3, END4, END5, END5 + 0.4], LAST = 6, T = 0, goal = 0, raf = 0, clock = 0;
+      var ENDS = [0, END1, END2, END3, END4, END5, END5 + 0.2, END5 + 0.4, END5 + 0.6, END5 + 1], LAST = 9, T = 0, goal = 0, raf = 0, clock = 0;
       st.at = 0;
       var bar = document.createElement('div'); bar.className = 'flat-stage';
       bar.innerHTML = '<button type="button" aria-label="Back">&#8249;</button><span><b></b><i></i></span><button type="button" aria-label="Forward">&#8250;</button>';
@@ -386,6 +386,7 @@
       st.frame = function (at) {
         if (at === 3) { var b = INKS[1].b; return { k: Math.max(min, 0.99 * Math.min(bh / b.h, bw / b.w)), x: b.x + b.w / 2, y: b.y + b.h / 2 }; }
         // the settled land in Europe, below Iceland; then from Iceland across to New York
+        if (at > 5) { var w = spec.views[at - 6]; return { k: Math.max(min, Math.min(bh / w.h, bw / w.w)), x: w.at[0], y: w.at[1] }; }
         if (at === 4) return { k: Math.max(min, Math.min(bh / 500, bw / 660)), x: 1232, y: 600 };
         if (at === 5) return { k: Math.max(min, Math.min(bh / 640, bw / 1000)), x: 500, y: 408 };
         return { k: Math.max(min, 0.6 * Math.min(bh / hb.h, bw / hb.w)), x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
@@ -480,8 +481,8 @@
       }
 
       function set() {                                           // everything the clock decides
-        var free = T >= ENDS[LAST] && (!st.moving || st.viewing), reach = Math.min(Math.max((T - OUT0) / (OUT1 - OUT0), 0), 1) * spec.stages.reach * 1.001;
-        host.dataset.stage = st.moving ? 0 : st.at;
+        var free = T >= ENDS[LAST] && !st.moving, reach = Math.min(Math.max((T - OUT0) / (OUT1 - OUT0), 0), 1) * spec.stages.reach * 1.001;
+        host.dataset.stage = st.moving ? 0 : Math.min(st.at, 5);      // from 5 on every layer is there
         svg.style.visibility = st.moving ? 'hidden' : '';        // only its picture is up to date while the camera moves
         film.style.opacity = st.moving ? 1 : 0;
         document.body.classList.toggle('staging', !free);
@@ -503,7 +504,7 @@
         marks.forEach(function (m) { m.e.style.display = free ? '' : 'none'; });
       }
       function rest() {                                          // the drawing itself takes over from its picture again
-        st.moving = st.viewing = false; st.at = goal; raf = 0;
+        st.moving = false; st.at = goal; raf = 0;
         set(); draw(true);
       }
       function tick(now) {
@@ -525,32 +526,10 @@
         if (T === end && !st.cam) rest(); else raf = requestAnimationFrame(tick);
       }
       function finish() { cancelAnimationFrame(raf); T = ENDS[goal]; if (st.cam) v = Object.assign({}, st.cam.b); st.cam = null; rest(); }
-      // the view buttons: glide to one part of the map, whatever the stage; the same button again goes back to the whole map
-      var viewBox = null, viewing = -1;
-      st.mark = function (i) { viewing = i; if (viewBox) Array.from(viewBox.children).forEach(function (b, j) { b.classList.toggle('on', j === i); }); };
       function hold(c) {                                         // where the edge of the map stops it, so that a glide ends without a jolt
         var hw = bw / 2 / c.k, hh = bh / 2 / c.k;
         c.x = hw * 2 >= W ? W / 2 : Math.min(Math.max(c.x, hw), W - hw); c.y = hh * 2 >= H ? H / 2 : Math.min(Math.max(c.y, hh), H - hh);
         return c;
-      }
-      function look(i) {
-        if (st.wait) return;
-        if (raf) finish();
-        st.wait = true;
-        ready.then(function () {
-          st.wait = false; make();
-          var w = spec.views[i], to = i < 0 || i === viewing ? whole() : { k: Math.max(min, Math.min(bh / w.h, bw / w.w)), x: w.at[0], y: w.at[1] };
-          st.mark(i === viewing ? -1 : i); st.touched = true;
-          to = hold(to);
-          st.cam = { a: Object.assign({}, v), b: to, t: 0, wait: 0, dur: 1.8, soft: true };
-          st.viewing = st.moving = true;
-          clock = performance.now(); raf = requestAnimationFrame(tick);
-        });
-      }
-      if (spec.views) {
-        viewBox = document.createElement('div'); viewBox.className = 'flat-views';
-        spec.views.forEach(function (w, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = w.n; b.addEventListener('click', function () { b.blur(); look(i); }); viewBox.appendChild(b); });
-        host.appendChild(viewBox);
       }
       // a dot: straight to that stage, finished, without playing what lies between
       function jump(i) {
@@ -560,7 +539,7 @@
         st.wait = true;
         ready.then(function () {
           st.wait = false; make();
-          goal = i; T = ENDS[i]; tell(); st.touched = false; st.mark(-1);
+          goal = i; T = ENDS[i]; tell(); st.touched = false;
           st.cam = { a: Object.assign({}, v), b: hold(i === 0 || i === 2 || i === LAST ? whole() : st.frame(i)), t: 0, wait: 0, dur: 1.3, soft: true };
           if (Math.abs(st.cam.b.k / v.k - 1) < 1e-3 && Math.hypot(st.cam.b.x - v.x, st.cam.b.y - v.y) < 1) st.cam = null;
           st.moving = true; clock = performance.now(); raf = requestAnimationFrame(tick);
@@ -568,13 +547,13 @@
       }
       dotsEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) jump(+b.dataset.i); });
       function go(dir) {
-        if (raf) { var glide = st.viewing; finish(); if (!glide) return; }      // pressed while playing: jump to the end of this stage
+        if (raf) { finish(); return; }      // pressed while playing: jump to the end of this stage
         var to = goal + dir;
         if (to < 0 || to > LAST || st.wait) return;
         st.wait = true;
         ready.then(function () {
           st.wait = false; make();
-          goal = to; tell(); st.touched = false; st.mark(-1);
+          goal = to; tell(); st.touched = false;
           st.cam = { a: Object.assign({}, v), b: hold(to === 0 || to === 2 || to === LAST ? whole() : st.frame(to)), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : to === 3 ? 3.6 : to === 4 ? 2.6 : 3.2) : to === 1 ? 3 : 1.8, soft: to >= 2 };
           if (to === 2 && dir < 0) { st.cam.wait = 0; st.cam.dur = 1.6; }
           if (Math.abs(st.cam.b.k / v.k - 1) < 1e-3 && Math.hypot(st.cam.b.x - v.x, st.cam.b.y - v.y) < 1) st.cam = null;
@@ -586,7 +565,7 @@
       document.addEventListener('keydown', function (e) {        // the arrow keys, and the keys a presentation clicker sends
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         var d = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 }[e.key];
-        if (spec.views && /^[0-9]$/.test(e.key) && +e.key <= spec.views.length) { if (+e.key || viewing >= 0) look(+e.key ? +e.key - 1 : -1); return; }      // 1 to 5: the views, 0: the whole map
+        if (/^[0-9]$/.test(e.key)) { jump(+e.key ? +e.key - 1 : LAST); return; }      // 1 to 9 and 0: straight to a stage, like the dots
         if (d) { e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); go(d); }
       });
       // while presenting, the bar and the pointer go away when the mouse is still
