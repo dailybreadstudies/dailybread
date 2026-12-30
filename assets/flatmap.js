@@ -27,12 +27,16 @@
   }
 
   // the symbols of the map key, about 12px wide, centred on 0,0
-  var SIZE = { militar: 1.4, bosattning: 1.6, strid: 1.6, huvudstad: 1.9, skepp: 1 };         // forts, longhouses and battles are drawn larger than the rest
+  var SIZE = { centrum: 1.35, handel: 1.25, militar: 1.4, bosattning: 1.6, strid: 1.6, huvudstad: 1.9, skepp: 1 };         // how much larger than the plain town circle each kind is drawn
   function big(q) { return SIZE[q.p.kinds[0]] || 1; }
   function symbol(kind, g) {
     if (SIZE[kind]) g = el('g', { transform: 'scale(' + SIZE[kind] + ')' }, g);
     if (kind === 'centrum') { el('circle', { r: 6, 'class': 'fp-open' }, g); el('path', { d: 'M0 -4.2L4.2 0L0 4.2L-4.2 0Z', 'class': 'fp-ink' }, g); }
-    else if (kind === 'handel') el('path', { d: 'M0 -6L6 0L0 6L-6 0Z', 'class': 'fp-open' }, g);
+    else if (kind === 'handel') {                               // a money bag
+      el('path', { d: 'M-2.3 -2.7C-7 0.2 -8.2 6.6 -3.8 6.6H3.8C8.2 6.6 7 0.2 2.3 -2.7ZM-3.9 -7.4Q-1.9 -6.2 0 -7.4Q1.9 -6.2 3.9 -7.4L2.1 -3.6H-2.1Z', 'class': 'fp-ink fp-edge' }, g);
+      el('path', { d: 'M-2.6 -3.1H2.6', stroke: '#fff', 'stroke-width': 0.9 }, g);
+      el('circle', { cy: 2.2, r: 1.9, fill: 'none', stroke: '#fff', 'stroke-width': 1 }, g);
+    }
     else if (kind === 'militar') {                               // a square fort: battlements and a gate
       el('path', { d: 'M-5.8 5.4V-5.6H-3.3V-3.2H-1.25V-5.6H1.25V-3.2H3.3V-5.6H5.8V5.4Z', 'class': 'fp-ink fp-edge' }, g);
       el('path', { d: 'M-1.4 5.4V2.4A1.4 1.4 0 0 1 1.4 2.4V5.4Z', 'class': 'fp-gate' }, g);
@@ -74,7 +78,7 @@
   var SIDES = ['r', 'l', 't', 'b', 'tr', 'br', 'tl', 'bl'];
   // where a name goes beside its symbol, in screen pixels from the place: s = symbol scale, n = name scale
   function spot(q, side, s, n) {
-    var p = q.p, off = p.off || [0, 0], house = p.kinds[0] === 'bosattning', w = (house ? 10 : 6.5) * s * big(q), h = 6.5 * s * big(q), two = p.kinds.length > 1 ? 13.5 * s : 0;
+    var p = q.p, off = p.off || [0, 0], house = p.kinds[0] === 'bosattning', w = (house ? 10 : 6.5) * s * big(q), h = 6.5 * s * big(q), two = p.kinds.length > 1 ? 14 * s : 0;
     var gap = 2.2 * n, line = p.n2 ? 12.5 * n : 0, slant = /[tb]/.test(side), left = /l/.test(side), right = /r/.test(side), W = q.w * n;
     var x = left ? (slant ? w * 0.4 : -w - two - gap) : right ? (slant ? -w * 0.4 : w + gap) : 0;
     var y = /t/.test(side) ? -h - gap - line : /b/.test(side) ? h + gap + 8.6 * n : 4.1 * n - line / 2;
@@ -91,7 +95,7 @@
     places.forEach(function (q) { q.show = q.due !== false && (show || q.force); if (!q.show && q.t) { q.t.classList.remove('on'); q.side = null; } });
     places = stay;
     var sym = places.map(function (q) {
-      var o = q.p.off || [0, 0], w = ({ bosattning: 9.5, skepp: 14 }[q.p.kinds[0]] || 5.5) * s * big(q), h = (q.p.kinds[0] === 'skepp' ? 13 : 5.5) * s * big(q), two = q.p.kinds.length > 1 ? 13.5 * s : 0;
+      var o = q.p.off || [0, 0], w = ({ bosattning: 9.5, skepp: 14 }[q.p.kinds[0]] || 5.5) * s * big(q), h = (q.p.kinds[0] === 'skepp' ? 13 : 5.5) * s * big(q), two = q.p.kinds.length > 1 ? 14 * s : 0;
       return shift([-w - two, -h, w, h], q.p.at[0] * k + o[0] * s, q.p.at[1] * k + o[1] * s);
     }), done = [], left = 0;
     var rank = function (q) { return { centrum: 0, huvudstad: 0, stad: 1, handel: 1 }[q.p.kinds[0]]; };
@@ -168,7 +172,7 @@
     var places = (spec.places || []).map(function (p) {
       var jeru = p.kinds[0] === 'huvudstad', g = el('g', {}, jeru ? always : p.kinds[0] === 'skepp' ? ships : keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
       if (p.flip) s = el('g', { transform: 'scale(-1 1)' }, s);
-      p.kinds.forEach(function (k, i) { symbol(k, i ? el('g', { transform: 'translate(-13.5 0.6)' }, s) : s); });
+      p.kinds.forEach(function (k, i) { symbol(k, i ? el('g', { transform: 'translate(' + -(7 + 6.5 * (SIZE[p.kinds[0]] || 1)) + ' 0.6)' }, s) : s); });
       return { p: p, e: g, z: z, vis: 1, force: jeru, always: jeru, group: p.g ? p.g : p.home ? 1 : p.at[0] < 1000 && p.at[1] < 470 && !jeru ? 5 : !p.kinds.length || p.kinds[0] === 'bosattning' ? 4 : p.kinds[0] === 'stad' || jeru ? 2 : 3 };      // group: the stage it belongs to
     });
     var names = el('g', { 'class': 'flat-names' }, all);       // above every symbol
