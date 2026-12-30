@@ -302,7 +302,7 @@
       var btn = bar.querySelectorAll('button'), name = bar.querySelector('b'), dotsEl = bar.querySelector('i');
       function tell() {
         name.textContent = NAMES[goal]; btn[0].disabled = goal === 0; btn[1].disabled = goal === LAST;
-        dotsEl.innerHTML = NAMES.map(function (_, i) { return '<u' + (i === goal ? ' class="on"' : '') + '></u>'; }).join('');
+        dotsEl.innerHTML = NAMES.map(function (n, i) { return '<button type="button" data-i="' + i + '" title="' + n + '" aria-label="' + n + '"' + (i === goal ? ' class="on" aria-current="step"' : '') + '></button>'; }).join('');
       }
       tell();
 
@@ -472,6 +472,26 @@
         spec.views.forEach(function (w, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = w.n; b.addEventListener('click', function () { b.blur(); look(i); }); viewBox.appendChild(b); });
         host.appendChild(viewBox);
       }
+      // a dot: straight to that stage, finished, without playing what lies between
+      function jump(i) {
+        if (st.wait) return;
+        if (raf) finish();
+        if (i === goal && !st.touched) return;
+        st.wait = true;
+        ready.then(function () {
+          st.wait = false; make();
+          if (goal === LAST && i !== LAST) unlayer();
+          goal = i; T = ENDS[i]; tell(); st.touched = false; st.mark(-1);
+          st.cam = { a: Object.assign({}, v), b: hold(i === 0 || i === 2 || i === LAST ? whole() : st.frame(i)), t: 0, wait: 0, dur: 1.3, soft: true };
+          if (Math.abs(st.cam.b.k / v.k - 1) < 1e-3 && Math.hypot(st.cam.b.x - v.x, st.cam.b.y - v.y) < 1) st.cam = null;
+          st.moving = true; clock = performance.now(); raf = requestAnimationFrame(tick);
+        });
+      }
+      function unlayer() {                                       // leaving the last stage: its layer buttons do not apply to the others
+        kept = ['no-places', 'no-homeland', 'no-colony', 'no-raid', 'draft-clean'].filter(function (c) { return document.body.classList.contains(c); });
+        kept.forEach(function (c) { document.body.classList.remove(c); });
+      }
+      dotsEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) jump(+b.dataset.i); });
       function go(dir) {
         if (raf) { var glide = st.viewing; finish(); if (!glide) return; }      // pressed while playing: jump to the end of this stage
         var to = goal + dir;
@@ -479,7 +499,7 @@
         st.wait = true;
         ready.then(function () {
           st.wait = false; make();
-          if (goal === LAST) { kept = ['no-places', 'no-homeland', 'no-colony', 'no-raid', 'draft-clean'].filter(function (c) { return document.body.classList.contains(c); }); kept.forEach(function (c) { document.body.classList.remove(c); }); }
+          if (goal === LAST) unlayer();
           goal = to; tell(); st.touched = false; st.mark(-1);
           st.cam = { a: Object.assign({}, v), b: hold(to === 0 || to === 2 || to === LAST ? whole() : st.frame(to)), t: 0, wait: to === 2 ? 1.2 : 0, dur: to === 2 ? 9.5 : dir > 0 ? (to === 1 ? 2.6 : to === 3 ? 3.6 : to === 4 ? 2.6 : 3.2) : to === 1 ? 3 : 1.8, soft: to >= 2 };
           if (to === 2 && dir < 0) { st.cam.wait = 0; st.cam.dur = 1.6; }
