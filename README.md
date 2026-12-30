@@ -207,7 +207,9 @@ names, label sides) are `KEY_PLACES`, drawn at a constant size on screen; the ke
 ten stages (`stages()` in flatmap.js; arrow keys and presentation clickers work too): a blank map with Jerusalem, the homeland filling in, the routes
 growing out of it, the raided land with the Viking centres, the land settled in Europe, Iceland with
 Greenland and America, three closer views (western Mediterranean, eastern Mediterranean, the Russian side: `out['views']` in the build script),
-and everything with all names. The dots, or keys 1-9 and 0, jump to a stage. One clock drives everything, so back is forward in reverse; `spread()` in the build script works out when each route and place is reached.
+and everything with all names. The dots, or keys 1-9 and 0, jump to a stage. Names of regions, peoples and seas, the
+years and the trade routes come from `tools/viking-names.json` (canvas units); trade routes, years and churches are off until "Fler detaljer" in the key.
+A click on the title shows the map's link as a QR code. One clock drives everything, so back is forward in reverse; `spread()` in the build script works out when each route and place is reached.
 Modern reservoirs are left out and the
 Aral Sea is drawn as it was before the 1960s.
 

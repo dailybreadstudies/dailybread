@@ -7,7 +7,7 @@
         /geojson/ne_10m_admin_0_boundary_lines_land.geojson /geojson/ne_10m_rivers_lake_centerlines.geojson
     git clone --depth 1 --filter=blob:none --no-checkout https://github.com/nvkelso/natural-earth-raster /tmp/ne/r
     git -C /tmp/ne/r checkout HEAD -- 10m_rasters/GRAY_HR_SR/GRAY_HR_SR.tif
-    pip install shapely pyproj numpy pillow
+    pip install shapely pyproj numpy pillow segno
     python3 tools/build_flat_maps.py [--relief]          (--relief also redraws the hill shading, which needs the raster)
 
 Everything is projected here, into one canvas of SIZE units, and written ready to draw: data/maps/<id>.json
@@ -24,6 +24,7 @@ import os
 import sys
 
 import numpy as np
+import segno
 from pyproj import Proj
 from shapely import make_valid, transform
 from shapely.geometry import Point, Polygon, box, shape
@@ -428,6 +429,16 @@ def main():
         d = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]
         x, y = (np.interp([f * d[-1], min(f + 0.05, 1) * d[-1]], d, c[:, k]) for k in (0, 1))
         out['places'].append({'n': '', 'kinds': ['skepp'], 'at': [round(float(x[0]), 1), round(float(y[0]), 1)], 'side': 'r', 'g': 2, **({'flip': 1} if x[1] < x[0] else {})})
+    # churches and monasteries (off until asked for in the key): the example's crosses. (name of the town it stands by, offset in px)
+    for n, off in (('York', (-29, 0)), ('Ribe', (0, -17)), ('Lade', (-29, 0)), ('Hamburg', (0, 14)), ('Nantes', (5, -19)), ('Kiev (Könugård)', (-29, 0)), ('La Coruña', (-13, 0))):
+        out['places'].append({'n': '', 'kinds': ['kyrka'], 'at': next(p for p in out['places'] if p['n'] == n)['at'], 'side': 'r', 'off': off, 'g': 2})
+    for n, lon, lat in (('Iona', -6.40, 56.33), ('Lindisfarne', -1.80, 55.68)):
+        out['places'].append({'n': n, 'kinds': ['kyrka'], 'at': [round(float(v), 1) for v in FRAMES['main'].xy(lon, lat)], 'side': 'r', 'g': 2})
+    # names of regions, peoples and seas, years, and trade routes, read off the example: tools/viking-names.json, in canvas units
+    more = json.load(open(os.path.join(ROOT, 'tools', 'viking-names.json'), encoding='utf-8'))
+    out['labels'] = [dict(q, **({'home': 1} if areas.home.contains(Point(q['at'])) else {})) for q in more['names']]
+    out['years'] = more['years']
+    out['trade'] = ''.join('M' + 'L'.join('%s %s' % tuple(q) for q in line) for line in more['trade'])
     for p in out['places']:
         if p['n'] in ('Kanarieöarna', 'New York', 'Aleppo'):
             p['g'] = 2                                   # comes with the routes
@@ -436,6 +447,10 @@ def main():
     # the closer views that are stages 6 to 8: name, the middle of the view, and the width and height it must hold (canvas units)
     out['views'] = [{'n': n, 'at': at, 'w': w, 'h': h} for n, at, w, h in (
         ('Västra Medelhavet', (781, 1095), 1090, 620), ('Östra Medelhavet och Mellanöstern', (1757, 1180), 860, 484), ('Österled (Ryssland)', (1730, 680), 760, 600))]
+    # a click on the title shows this link as a QR code (segno; low redundancy, so the squares are large)
+    link = 'https://dailybread.study/map-draft.html?m=' + ID
+    grid = [list(row) for row in segno.make(link, error='m', micro=False).matrix]
+    out['qr'] = {'link': link, 'n': len(grid), 'd': ''.join('M%d %dh1v1h-1z' % (x, y) for y, row in enumerate(grid) for x, on in enumerate(row) if on)}
     out['homeTitle'] = {'lines': ['VIKINGARNAS', 'HEMLAND'], 'at': [round(float(x), 1), round(float(y), 1)], 'size': 19}
     out['stages'] = {'reach': spread(out['moves'], out['places'])}     # flatmap.js: homeland, then the routes growing out of it
     p = os.path.join(MAPS, ID + '.json')
