@@ -319,9 +319,19 @@
         el('rect', { x: -2, y: -2, width: spec.qr.n + 4, height: spec.qr.n + 4, fill: '#fff' }, q); el('path', { d: spec.qr.d, fill: '#17130f' }, q);
         var cap = document.createElement('small'); cap.textContent = 'Skanna för att öppna kartan'; qr.appendChild(cap);
         qrOpen = function (on) { qr.hidden = !on; words.hidden = on; };
-        title.addEventListener('click', function () { qrOpen(qr.hidden); title.blur(); });
+        title.addEventListener('click', function (e) { qrOpen(qr.hidden); e.currentTarget.blur(); });
       }
       host.appendChild(title);
+      if (spec.credits) {                                        // plain lines under the title, with a link: a block of its own, as a button cannot hold a link
+        var head = document.createElement('div'), notes = document.createElement('p'), press = title; head.className = 'flat-head'; notes.className = 'flat-credits';
+        spec.credits.forEach(function (l) {
+          var x = document.createElement('span'); notes.appendChild(x);
+          l.forEach(function (c) { if (c.href) { var a = document.createElement('a'); a.href = c.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.t; x.appendChild(a); } else x.appendChild(document.createTextNode(c.t)); });
+        });
+        host.replaceChild(head, press); head.appendChild(press); head.appendChild(notes);
+        var swap = qrOpen; qrOpen = function (on) { swap(on); notes.hidden = on; };
+        title = head;                                            // the whole block fades together
+      }
     }
     var ships = el('g', { 'class': 'flat-ships' }, all), keyed = el('g', { 'class': 'flat-places' }, all);
     var always = el('g', { 'class': 'flat-always' }, over);       // Jerusalem: its square and name show in every view
@@ -336,7 +346,7 @@
     places.forEach(function (q) {
       if (!q.p.n) return;
       q.g = el('g', {}, q.always ? always : names);
-      q.t = el('text', { 'class': 'fp-name' + (q.p.kinds[0] === 'centrum' ? ' fp-major' : '') }, q.g);
+      q.t = el('text', { 'class': 'fp-name' + (q.p.kinds[0] === 'centrum' ? ' fp-major' : '') + (q.p.strong ? ' fp-strong' : '') }, q.g);
       [q.p.n, q.p.n2].forEach(function (n, i) { if (n) el('tspan', i ? { x: 0, dy: 12.5 } : { x: 0 }, q.t).textContent = n; });
     });
     function measure() { places.forEach(function (q) { if (q.t) q.w = Math.max.apply(null, Array.from(q.t.children).map(function (c) { return c.getComputedTextLength(); })) + 1; });
@@ -453,7 +463,7 @@
     host.addEventListener('wheel', function (e) { e.preventDefault(); if (st.cam) st.cam = null; st.touched = true; zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018) * (e.ctrlKey ? 4 : 1))); }, { passive: false });
     host.addEventListener('dblclick', function (e) { if (e.target.closest('button') || st.moving) return; fit(); draw(true); });
     var pts = new Map();
-    host.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); host.setPointerCapture(e.pointerId); });
+    host.addEventListener('pointerdown', function (e) { if (e.target.closest('button, a')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); host.setPointerCapture(e.pointerId); });
     host.addEventListener('pointermove', function (e) {
       if (!pts.has(e.pointerId)) return;
       var o = Array.from(pts.values()), was = pts.get(e.pointerId);

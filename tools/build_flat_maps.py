@@ -477,8 +477,9 @@ def red_streams(base):
     out = {k: base[k] for k in ('draft', 'base', 'flat', 'size', 'baseWidth', 'colors', 'inset', 'kmPerUnit', 'relief', 'borders', 'bordersDotted', 'credit')}
     out.update(id=RED_ID, title='The Red Streams', named=[], moves=[], land=poly_path(land), lakes=poly_path(lakes),
                rivers=''.join(path(q.coords, False) for q in rivers), areas=[], fills=[], stages={'reach': 1},
-               bigTitle=['De röda', 'strömmarna'], subTitle='The Red Streams', qr=qr(RED_ID),
-               places=[{'n': 'Jerusalem', 'kinds': ['huvudstad'], 'color': '#17130f', 'at': [round(float(v), 1) for v in FRAMES['main'].xy(35.216, 31.769)], 'side': 'r'}])
+               bigTitle=['De röda', 'strömmarna'], subTitle='The Red Streams',
+               credits=[[{'t': 'Illustration: Johannes Enarson'}], [{'t': 'Baserat på '}, {'t': 'ett profetord till Gunnar Brudeli i 2006', 'href': 'https://www.norden714.com/4profetord'}]], qr=qr(RED_ID),
+               places=[{'n': 'JERUSALEM', 'strong': 1, 'kinds': ['huvudstad'], 'color': '#17130f', 'at': [round(float(v), 1) for v in FRAMES['main'].xy(35.216, 31.769)], 'side': 'r'}])
     for fid, name, who, color, start in FILLS:
         missing = set(who) - {n for n, _ in world}
         assert not missing, missing

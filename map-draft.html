@@ -46,7 +46,14 @@
     .flat-title { position: absolute; right: clamp(1rem, 3vw, 4rem); top: clamp(0.8rem, 2.6vw, 3rem); z-index: 8; border: 0; background: none; padding: 0; cursor: pointer; text-align: right; color: #2a231c;
       font: 400 clamp(2rem, 5vw, 6.8rem)/1.02 'Caesar Dressing', Merriweather, Georgia, serif; text-transform: uppercase; }
     @font-face { font-family: 'Caesar Dressing'; src: url('assets/fonts/caesar-dressing.woff2') format('woff2'); font-display: swap; }
-    .flat-title em { display: block; font: italic 400 0.42em/1.2 Merriweather, Georgia, serif; text-transform: none; margin-top: 0.35em; }
+    /* red-streams: Merriweather capitals, a bold sans subtitle, and plain lines with a link below */
+    .flat-head { position: absolute; right: clamp(1rem, 3vw, 4rem); top: clamp(0.9rem, 2.6vw, 3rem); z-index: 8; text-align: right; color: #2a231c; pointer-events: none; }
+    .flat-head button, .flat-head a { pointer-events: auto; } .flat-head[style*="pointer-events: none"] * { pointer-events: none; }
+    .flat-head .flat-title { position: static; font: 700 clamp(1.7rem, 3.7vw, 5rem)/1.12 Merriweather, Georgia, serif; }
+    .flat-title em { display: block; font: 700 0.4em/1.2 Inter, system-ui, sans-serif; letter-spacing: 0.08em; margin-top: 0.55em; }
+    .flat-credits { margin: clamp(0.6rem, 1.1vw, 1.4rem) 0 0; font: 400 clamp(0.72rem, 1vw, 1.35rem)/1.5 Inter, system-ui, sans-serif; cursor: default; }
+    .flat-credits[hidden] { display: none; } .flat-credits span { display: block; } .flat-credits a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; } .flat-credits a:hover { color: #ae3536; }
+    .fp-name.fp-strong { font-weight: 700; }
     .flat-title span { display: block; } .flat-title [hidden] { display: none; }
     .flat-qr { background: #fff; border-radius: 1rem; box-shadow: 0 4px 26px rgba(0, 0, 0, .28); padding: 0.7rem 0.7rem 0.9rem; text-align: center; }
     .flat-qr svg { display: block; width: min(52vh, 78vw); height: min(52vh, 78vw); } .flat-qr small { display: block; font: 600 clamp(0.85rem, 2vh, 1.6rem)/1.2 var(--sans, Inter, sans-serif); letter-spacing: 0; text-transform: none; margin-top: 0.3rem; }
@@ -112,8 +119,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=bc7160b7"></script>
-<script src="assets/maps.js?v=03d6d35f"></script>
+<script src="assets/flatmap.js?v=351904e2"></script>
+<script src="assets/maps.js?v=160c5c50"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');
