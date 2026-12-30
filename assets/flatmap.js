@@ -346,7 +346,7 @@
     function size() {
       var whole = !v.k || v.k <= min * 1.001;
       bw = host.clientWidth; bh = host.clientHeight; min = Math.min(bw / W, bh / H);
-      places.forEach(function (q) { if (q.always) q.p.side = bw < 700 ? 'tl' : 'r'; });      // on a phone Jerusalem's name would run off the edge
+      places.forEach(function (q) { if (q.always) q.p.side = bw < 700 ? 'bl' : 'r'; });      // on a phone Jerusalem's name would run off the edge
       if (whole) fit();
       if (st.frame && !st.moving && st.at !== 2 && st.at > 0 && st.at < 9 && !st.touched) v = st.frame(st.at);
       draw(true);
