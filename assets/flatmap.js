@@ -133,7 +133,10 @@
     var card = wrap.firstChild, btn = wrap.lastChild, off = {}, rows = [];
     function icon(it) {
       var v = el('svg', { viewBox: '-17 -11 34 22', 'aria-hidden': 'true' });
-      if (it.area) el('rect', { x: -12, y: -7, width: 24, height: 14, rx: 2, fill: spec.areas.filter(function (a) { return a.id === it.area; })[0].color }, v);
+      if (it.area) {
+        var ar = spec.areas.filter(function (a) { return a.id === it.area; })[0];
+        el('rect', { x: -12, y: -7, width: 24, height: 14, rx: 2, fill: ar.stripe ? stripes(el('defs', {}, v), 'stripe-key', ar, 0.62) : ar.color }, v);
+      }
       else if (it.line === 3) el('path', { d: 'M-14 3L-7 -3L0 2L7 -4L14 1', fill: 'none', stroke: (spec.colors || {}).border || '#999', 'stroke-width': 2 }, v);
       else if (it.line) { el('path', { d: 'M-15 0H8', stroke: '#c8102e', 'stroke-width': 2.8, 'stroke-dasharray': it.line === 2 ? '5 3' : 'none' }, v); el('path', { d: 'M15 0L4 -5L6 0L4 5Z', fill: '#c8102e' }, v); }
       else if (it.text) { var t = el('text', { y: 5, 'text-anchor': 'middle', 'class': 'flat-keyaa' }, v); t.textContent = it.text; }
@@ -162,6 +165,14 @@
     return { off: off, open: function () { return !card.hidden; }, rect: function () { return card.getBoundingClientRect(); } };
   }
 
+  // striped areas: diagonal bands, STRIPE[0] map units from one to the next, STRIPE[1] wide; the same in the drawing (a pattern) and in its picture (canvas)
+  var STRIPE = [12, 6];
+  function stripes(defs, id, a, unit) {                          // unit: how many of the shape's own units go to a map unit
+    var p = el('pattern', { id: id, patternUnits: 'userSpaceOnUse', width: STRIPE[0], height: STRIPE[0], patternTransform: 'scale(' + unit + ') rotate(45)' }, defs);
+    el('rect', { width: STRIPE[0], height: STRIPE[0], fill: a.color }, p); el('rect', { width: STRIPE[1], height: STRIPE[0], fill: a.stripe }, p);
+    return 'url(#' + id + ')';
+  }
+
   function open(spec, host) {
     var W = spec.size[0], H = spec.size[1];
     host.innerHTML = '';
@@ -178,7 +189,7 @@
     var all = el('g', { 'clip-path': 'url(#flat-edge)' }, svg);
     el('rect', { width: W, height: H, 'class': 'flat-sea' }, all);
     el('path', { d: spec.land, transform: 'scale(.1)', 'class': 'flat-landfill' }, all);
-    (spec.areas || []).forEach(function (a) { el('path', { d: a.d, transform: 'scale(.1)', fill: a.color, 'class': 'flat-area flat-area-' + a.id }, all); });    // coloured areas, under the hill shading
+    (spec.areas || []).forEach(function (a) { el('path', { d: a.d, transform: 'scale(.1)', fill: a.stripe ? stripes(defs, 'stripe-' + a.id, a, 10) : a.color, 'class': 'flat-area flat-area-' + a.id }, all); });    // coloured areas, under the hill shading
     el('image', { href: spec.relief, width: W, height: H, preserveAspectRatio: 'none', 'clip-path': 'url(#flat-land)', 'class': 'flat-relief' }, all);
     if (spec.borders) el('path', { d: spec.borders, transform: 'scale(.1)', 'class': 'flat-border' }, all);
     if (spec.bordersDotted) el('path', { d: spec.bordersDotted, transform: 'scale(.1)', 'class': 'flat-border flat-border-dotted' }, all);
@@ -395,7 +406,12 @@
         var land = new Path2D(spec.land), px = 4, line = col('--dbm-water-line');
         function tenth(f) { g.save(); g.scale(0.1, 0.1); f(); g.restore(); }
         g.fillStyle = col('--dbm-water'); g.fillRect(0, 0, W, H); g.lineJoin = 'round';
-        tenth(function () { g.fillStyle = col('--dbm-paper'); g.fill(land); show.forEach(function (id) { var a = areaPath(id); g.fillStyle = a.color; g.fill(new Path2D(a.d)); }); });
+        tenth(function () { g.fillStyle = col('--dbm-paper'); g.fill(land); show.forEach(function (id) { var a = areaPath(id); var shape = new Path2D(a.d); g.fillStyle = a.color; g.fill(shape);
+          if (!a.stripe) return;
+          g.save(); g.clip(shape); g.scale(10, 10); g.rotate(Math.PI / 4); g.fillStyle = a.stripe;
+          for (var x = -Math.ceil(H / STRIPE[0]) * STRIPE[0]; x < W + H; x += STRIPE[0]) g.fillRect(x, -(W + H), STRIPE[1], 2 * (W + H));
+          g.restore();
+        }); });
         if (pic.naturalWidth) { g.save(); g.scale(0.1, 0.1); g.clip(land); g.scale(10, 10); g.drawImage(pic, 0, 0, W, H); g.restore(); }
         tenth(function () {
           if (borders) {

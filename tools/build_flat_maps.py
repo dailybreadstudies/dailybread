@@ -160,7 +160,7 @@ SHIPS = [('n-south', 0.42), ('i-980', 0.5), ('s-844', 0.66), ('s-riviera', 0.45)
 # the map's own colours, in place of the site's: water, land, line (coast and rivers), inset (its border)
 # The sea is that of John's globe illustration, the land pure white to stand out from it (30 Dec 2026). Borders are grey: white does not show on this land.
 COLORS = {'water': '#c4d8dd', 'land': '#ffffff', 'line': '#7f9fa9', 'inset': '#7f9fa9', 'border': '#b4bdbf'}
-RED = {'raid': '#efb7b0', 'home': '#dc6a61', 'settled': '#8f1d27'}       # light: plunder and taxes; medium: the homeland; dark: settled land
+RED = {'raid': '#fbdfda', 'stripe': '#e58378', 'home': '#dc6a61', 'settled': '#8f1d27'}       # pale with fat diagonal stripes: plunder and taxes (a plain light red was too close to the sea); medium: the homeland; dark: settled land
 
 
 def smooth(pts, steps=14):
@@ -344,8 +344,8 @@ def areas(land):
     empty = unary_union([Polygon(np.column_stack(FRAMES['main'].xy(*zip(*ring)))) for ring in COLONY['main'][:2]]).union(inset)
     west = inset.union(box(777, 100, 1000, 300))
     before = raid.union(colony.difference(empty)).buffer(0.6)
-    return [{'id': 'before', 'color': RED['raid'], 'd': cut(before.difference(home))},
-            {'id': 'raid', 'name': 'Raided', 'color': RED['raid'], 'd': cut(raid)},
+    return [{'id': 'before', 'color': RED['raid'], 'stripe': RED['stripe'], 'd': cut(before.difference(home))},
+            {'id': 'raid', 'name': 'Raided', 'color': RED['raid'], 'stripe': RED['stripe'], 'd': cut(raid)},
             {'id': 'colony', 'name': 'Settled', 'color': RED['settled'], 'd': cut(colony.difference(west))},
             {'id': 'colonywest', 'color': RED['settled'], 'd': cut(colony.intersection(west))},      # Iceland and Greenland: a stage of their own
             {'id': 'homeland', 'name': 'Homeland', 'color': RED['home'], 'd': cut(home)}]
