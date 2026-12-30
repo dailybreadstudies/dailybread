@@ -53,8 +53,6 @@
     .flat-title em { display: block; text-transform: uppercase; font: 700 0.36em/1.2 Inter, system-ui, sans-serif; letter-spacing: 0.08em; margin-top: 0.55em; }
     .flat-credits { margin: clamp(0.6rem, 1.1vw, 1.4rem) 0 0; font: 400 clamp(0.72rem, 1vw, 1.35rem)/1.5 Inter, system-ui, sans-serif; cursor: default; }
     .flat-head:not(.serif) .flat-credits { font-size: clamp(0.72rem, 0.86vw, 1.2rem); line-height: 1.4; margin-top: clamp(0.5rem, 0.7vw, 1rem); }
-    .flat-head .flat-words, .flat-credits { transition: text-shadow 1s; } .red-east .flat-words, .red-east .flat-credits { --g: rgba(247, 238, 220, .95); text-shadow: 0 0 2px var(--g), 0 0 5px var(--g), 0 0 10px var(--g), 0 0 18px var(--g), 0 0 28px var(--g), 0 0 28px var(--g); }
-    @media (orientation: portrait) and (max-width: 700px) { .red-east .flat-words, .red-east .flat-credits { text-shadow: none; } }
     .flat-credits[hidden] { display: none; } .flat-credits span { display: block; } .flat-credits a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; } .flat-credits a:hover { color: #ae3536; }
     .fp-name.fp-strong { font-weight: 700; }
     .flat-title span { display: block; } .flat-title [hidden] { display: none; }
@@ -88,6 +86,7 @@
     .flat-dots { fill: #111; } .flat-scale { fill: none; stroke: #333; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.8; }
     .fl { font-family: Inter, system-ui, sans-serif; opacity: 0; transition: opacity .3s; pointer-events: none; paint-order: stroke; stroke-linejoin: round; stroke: rgba(247, 240, 226, .62); stroke-width: 2.2px; fill: #6a5640; }
     .fl-home { fill: #330d0b; stroke: rgba(255, 214, 205, .5); }
+    .fl-nation { font-weight: 600; letter-spacing: 0.03em; fill: #17130f; stroke: rgba(250, 246, 236, .8); stroke-width: 2.8px; }
     .fl.on { opacity: 1; } .fl-land { font-weight: 600; letter-spacing: 0.07em; } .fl-region { font-style: italic; font-weight: 500; } .fl-folk { font-style: italic; font-weight: 700; }
     .fl-big { font-weight: 800; letter-spacing: 0.09em; fill: #3d3022; stroke: rgba(255, 255, 255, .8); stroke-width: 2.6px; }
     .fl-sea { font-style: italic; font-weight: 500; letter-spacing: 0.2em; fill: #6d94a6; stroke: rgba(255, 255, 255, .85); } .fl-year { font-style: italic; font-weight: 700; fill: #a0142a; stroke: rgba(255, 255, 255, .88); stroke-width: 2.8px; }
@@ -122,8 +121,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=e865fbdc"></script>
-<script src="assets/maps.js?v=a7d8fa51"></script>
+<script src="assets/flatmap.js?v=3e45d6d3"></script>
+<script src="assets/maps.js?v=9a8a71df"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');

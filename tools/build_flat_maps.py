@@ -461,7 +461,7 @@ def qr(mid):
 
 
 # The second flat map (John, 30 Dec 2026): "De röda strömmarna", after Gunnar Brudeli's vision of November 2006. Four stages: the Nordic
-# countries turn red; four streams go out from them to Israel, and what the first one brushes past turns red with it; the streams broaden;
+# countries turn red (Svalbard only as the stream passes it); four streams go out from them to Israel, and what the first one brushes past turns red with it; the streams broaden;
 # all the land is filled. tools/red-streams.json holds the red areas and the streams, read off John's own illustrations (a Robinson map,
 # matched to Natural Earth's coast): areas as rings of lon, lat that run on over the sea, streams in canvas units. The west one was
 # moved to touch Svalbard, and north to the coast at Libya, where this map ends. Its red is midway between the Viking homeland and the settled land.
@@ -476,11 +476,56 @@ LASTS = (5, 12.5, 6.5, 7)                 # seconds for each stage
 TIMES = {'west': (0.2, 11.6), 'middle': (4.4, 11.6), 'balkan': (4.4, 11.6), 'east': (4.4, 11.6)}
 
 
+# the countries' names, in Swedish (Natural Earth's NAME_SV): these are left out, as no states of their own or disputed
+NO_NAME = ('Palestine', 'Western Sahara', 'Northern Cyprus', 'Cyprus No Mans Area', 'Greenland', 'Faroe Islands', 'Aland', 'Gibraltar', 'Baykonur Cosmodrome', 'Isle of Man', 'Jersey', 'Guernsey',
+           'Saint Pierre and Miquelon', 'Bermuda', 'Dhekelia Sovereign Base Area', 'Akrotiri Sovereign Base Area')
+
+
+def nations(world):
+    """Each country's name where it has most room: up to three spots [x, y, 0, the widest name that may stand there]."""
+    out = []
+    for admin, name, g in world:
+        if admin in NO_NAME:
+            continue
+        for fr in FRAMES.values():
+            q = fr.geom(g)
+            big = max(parts(q, 'Polygon'), key=lambda p: p.area, default=None) if not q.is_empty else None
+            if big is None:
+                continue
+            big = big.intersection(box(8, 8, SIZE[0] - 8, SIZE[1] - 8)).simplify(0.6)
+            big = max(parts(make_valid(big), 'Polygon'), key=lambda p: p.area, default=None)
+            if big is None or big.area < 12 or (big.area < 400 and (big.bounds[0] < 12 or big.bounds[2] > SIZE[0] - 12 or big.bounds[3] > SIZE[1] - 12)):
+                continue
+            words = name.split(' och ')
+            lines = [words[0], 'och ' + words[1]] if len(words) > 1 else [name]
+            tall = 1.7 * len(lines) / max(map(len, lines)) * 1.1
+            inside, (x0, y0, x1, y1) = prep(big), big.bounds
+            step = max(math.sqrt(big.area) / 22, 0.7)
+            spots = []
+            for x in np.arange(x0, x1, step):
+                for y in np.arange(y0, y1, step):
+                    if not inside.contains(Point(x, y)):
+                        continue
+                    lo, hi = 0.0, 500.0
+                    while hi - lo > 1:
+                        w = (lo + hi) / 2
+                        lo, hi = (w, hi) if inside.contains(box(x - w / 2, y - w * tall / 2, x + w / 2, y + w * tall / 2)) else (lo, w)
+                    spots.append((lo - 0.15 * math.hypot(x - big.centroid.x, y - big.centroid.y), lo, round(float(x), 1), round(float(y), 1)))
+            spots.sort(reverse=True)
+            pick, slack = [], 1.15 if big.area > 4500 else 1.9 if big.area > 250 else 2.6      # a small country's name may run over its borders
+            for s in spots:
+                if len(pick) < 3 and s[1] > 1 and all(math.hypot(s[2] - o[2], s[3] - o[3]) > 0.3 * math.sqrt(big.area) for o in pick):
+                    pick.append(s)
+            out.append({'k': 'nation', 'n': lines[0], **({'n2': lines[1]} if len(lines) > 1 else {}), 'at': [pick[0][2], pick[0][3]], 'c': [[s[2], s[3], 0, round(s[1] * slack, 1)] for s in pick]})
+    return out
+
+
 def red_streams(base):
     """The Viking map's own land, sea and borders, with nothing on it but Jerusalem and the red."""
     land, lakes, rivers = build(modern=True)
     src = json.load(open(os.path.join(ROOT, 'tools', 'red-streams.json'), encoding='utf-8'))
-    world = [(f['properties']['ADMIN'], make_valid(shape(f['geometry']))) for f in feats('ne_10m_admin_0_countries.geojson')]
+    states = [(f['properties']['ADMIN'], f['properties']['NAME_SV'], make_valid(shape(f['geometry']))) for f in feats('ne_10m_admin_0_countries.geojson')]
+    world = [(n, g) for n, _, g in states]
     assert not set(NORDEN) - {n for n, _ in world}
     out = {k: base[k] for k in ('draft', 'base', 'flat', 'size', 'baseWidth', 'colors', 'inset', 'kmPerUnit', 'relief', 'borders', 'bordersDotted', 'credit')}
     out.update(id=RED_ID, title='The Red Streams', named=[], moves=[], land=poly_path(land), lakes=poly_path(lakes),
@@ -494,16 +539,20 @@ def red_streams(base):
 
     def flat(g):
         return unary_union([q for q in (fr.geom(g) for fr in FRAMES.values()) if not q.is_empty])
-    shp = []
-    for fr in FRAMES.values():
-        inn = unary_union([fr.geom(g) for n, g in world if n in NORDEN])
-        if not inn.is_empty:
-            near = inn.buffer(3)                     # out to the drawn coast, but never over a neighbour's border
-            other = unary_union([q for q in (fr.geom(g) for n, g in world if n not in NORDEN) if not q.is_empty and q.intersects(near)])
-            shp.append(inn.buffer(0.8).difference(other))
-    norden = unary_union(shp)
+    out['labels'] = nations(states)
+
+    def country(names, cut):                         # out to the drawn coast, but never over a neighbour's border
+        shp = []
+        for fr in FRAMES.values():
+            inn = unary_union([fr.geom(g.intersection(cut)) for n, g in world if n in names])
+            if not inn.is_empty:
+                near = inn.buffer(3)
+                other = unary_union([q for q in (fr.geom(g) for n, g in world if n not in names) if not q.is_empty and q.intersects(near)])
+                shp.append(inn.buffer(0.8).difference(other))
+        return unary_union(shp)
+    norden = country(NORDEN, box(-30, 50, 45, 73))   # Svalbard waits for the stream that touches it
     seen = rings('touch')
-    touch = [flat(box(*b).intersection(seen) if part else box(*b)) for b, part in TOUCH]
+    touch = [country(('Estonia',), box(15, 55, 35, 62)), country(('Norway',), box(5, 73.5, 40, 82))] + [flat(box(*b).intersection(seen) if part else box(*b)) for b, part in TOUCH]
     touch[-1] = touch[-1].buffer(-9).buffer(9)       # without the thin line across the ice
     broad = unary_union([flat(rings('broad')), norden] + touch)
     full = unary_union([flat(rings('all')), broad])

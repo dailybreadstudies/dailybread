@@ -254,13 +254,13 @@
 
     // the places of the map key: symbols and names keep their size on screen
     // names of seas, regions and peoples, and years: smaller and quieter than the places, and they give way to them
-    var KIND = { sea: 15, big: 14, land: 12, region: 12.5, folk: 12.5, year: 11 }, seaG = el('g', { 'class': 'flat-seas' }, all), regG = el('g', { 'class': 'flat-regions' }, all), yearG = el('g', { 'class': 'flat-years' }, all);
+    var KIND = { sea: 15, big: 14, land: 12, region: 12.5, folk: 12.5, year: 11, nation: 13.5 }, seaG = el('g', { 'class': 'flat-seas' }, all), regG = el('g', { 'class': 'flat-regions' }, all), yearG = el('g', { 'class': 'flat-years' }, all);
     var labels = (spec.labels || []).concat((spec.years || []).map(function (y) { return { k: 'year', n: y.n, c: y.c, p: y.p }; })).map(function (d) {
       var g = el('g', {}, d.k === 'sea' ? seaG : d.k === 'year' ? yearG : regG), t = el('text', { 'class': 'fl fl-' + d.k + (d.home ? ' fl-home' : ''), 'font-size': KIND[d.k], 'text-anchor': d.start ? 'start' : 'middle' }, g), fs = KIND[d.k];
       [d.n, d.n2].forEach(function (n, i) { if (n) el('tspan', { x: 0, y: (d.n2 ? (i ? 0.95 : -0.2) : 0.35) * fs }, t).textContent = n; });
       return { d: d, g: g, t: t, fs: fs, lines: d.n2 ? 2 : 1 };
     });
-    labels.sort(function (a, b) { var o = { big: 0, sea: 1, year: 2, land: 3, folk: 4, region: 5 }; return o[a.d.k] - o[b.d.k]; });
+    labels.sort(function (a, b) { var o = { big: 0, nation: 0.5, sea: 1, year: 2, land: 3, folk: 4, region: 5 }; return o[a.d.k] - o[b.d.k]; });
     // the room a name takes, as small boxes along it, so that a slanting name does not claim its whole square
     function boxes(x, y, w, h, rot, start) {
       var n = rot ? Math.max(1, Math.ceil(w / h)) : 1, a = (rot || 0) * Math.PI / 180, c = Math.cos(a), q = Math.sin(a), s = w / n, out = [];
@@ -277,6 +277,7 @@
       labels.forEach(function (l) {
         var d = l.d, ok = null, z, tries = [], off = key && key.off[d.k === 'sea' ? 'seas' : d.k === 'year' ? 'years' : 'regions'];
         if (d.k === 'sea') { z = wide * near; l.want = phone() ? t >= 0.16 : shown || d.full; }
+        else if (d.k === 'nation') { z = phone() ? 0.85 : wide * near; l.want = t >= 0.05; }      // countries: from the first step in, each as soon as its name fits
         else if (d.k === 'big') { z = Math.max(wide, shown ? N * 0.62 : 0); l.want = st.west && (!phone() || t >= 0.2); }
         else if (d.k === 'year') { z = Math.max(0.95 * wide, shown ? N * 0.58 : 0); l.want = st.late && (!phone() || t >= 0.5); }
         else { z = phone() ? 0.8 : N * 0.56; l.want = (phone() ? t >= 0.52 : shown) && (d.home ? st.homeIn : st.regions); }
@@ -289,21 +290,23 @@
           });
           tries.sort(function (a, b) { return a[3] - b[3]; });
         } else if (d.k === 'year') d.c.forEach(function (c) { var far = Math.abs(c[2]) * w / 2 + Math.abs(c[3]) * h / 2 + 4 + 2 * lw; tries.push([c[0] * k + c[2] * far, c[1] * k + c[3] * far, 0]); });
+        else if (d.k === 'nation') d.c.forEach(function (c) { [1, 0.82].forEach(function (f) { if (w * f / k <= c[3]) tries.push([c[0] * k, c[1] * k, 0, f]); }); });
         else if (d.k === 'sea') d.c.forEach(function (c) {       // only where the build found room enough, and one name of a sea at a time on the screen
           [1, 0.82].forEach(function (f) { if (w * f / k <= c[3] && !seen2.some(function (o) { return o[0] === d.n && Math.hypot(o[1] - c[0] * k, o[2] - c[1] * k) < Math.min(bw * 0.62, 760); })) tries.push([c[0] * k, c[1] * k, c[2], f]); });
         });
         else [d.at].concat(d.alts || []).forEach(function (at) {
           [[0, 0], [0, 1], [0, -1], [0.35, 0], [-0.35, 0], [0.35, 1], [-0.35, 1], [0.35, -1], [-0.35, -1], [0, 2], [0, -2], [0.7, 0], [-0.7, 0]].forEach(function (m) { tries.push([at[0] * k + m[0] * w, at[1] * k + m[1] * h * 0.9, d.rot || 0]); });
         });
-        if (d.k === 'sea') tries = tries.filter(function (c) { var X = Math.abs(c[0] - v.x * k), Y = Math.abs(c[1] - v.y * k), W = w * c[3] / 2; return inView(c[0], c[1], 2 * W) || X - W > bw / 2 || Y > bh / 2 + 20; });      // never cut by the edge
-        if (d.k === 'sea') tries.sort(function (a, b) { return inView(b[0], b[1], w * b[3]) - inView(a[0], a[1], w * a[3]); });      // the spots on the screen first
+        if (d.k === 'sea' || d.k === 'nation') tries = tries.filter(function (c) { var X = Math.abs(c[0] - v.x * k), Y = Math.abs(c[1] - v.y * k), W = w * c[3] / 2; return inView(c[0], c[1], 2 * W) || X - W > bw / 2 || Y > bh / 2 + 20; });      // never cut by the edge
+        if (d.k === 'sea' || d.k === 'nation') tries.sort(function (a, b) { return inView(b[0], b[1], w * b[3]) - inView(a[0], a[1], w * a[3]); });      // the spots on the screen first
         tries.some(function (c) {
-          var f = d.k === 'sea' ? c[3] : 1, b = boxes(c[0], c[1], w * f, h * f, c[2], d.start);
+          var f = d.k === 'sea' || d.k === 'nation' ? c[3] : 1, b = boxes(c[0], c[1], w * f, h * f, c[2], d.start);
           if (b.some(function (x) { return full.some(function (y) { return hits(x, y); }); })) return false;
           ok = c; full = full.concat(b); return true;
         });
         if (!ok && d.k === 'big') { ok = tries[0]; full = full.concat(boxes(ok[0], ok[1], w, h, 0, d.start)); }       // always there: they say what one is looking at
         l.t.classList.toggle('on', !!ok);
+        if (ok && d.k === 'nation') z *= ok[3];
         if (ok && d.k === 'sea') { z *= ok[3]; if (inView(ok[0], ok[1], w * ok[3])) seen2.push([d.n, ok[0], ok[1]]); }
         if (ok) { l.g.setAttribute('transform', 'translate(' + (ok[0] / k).toFixed(2) + ' ' + (ok[1] / k).toFixed(2) + ') scale(' + 1 / k + ')'); l.t.setAttribute('transform', 'rotate(' + ok[2] + ') scale(' + z.toFixed(3) + ')'); }
       });
@@ -675,7 +678,6 @@
           spec.moves.forEach(function (m) { var x = (T - S2 - m.at[0]) / (m.at[1] - m.at[0]); m.L = m.L || len_(m.line); m.R = x <= 0 ? -1 : x >= 1 ? undefined : x * m.L; });
           // once the land around it is red, a stream shows only over the water
           wet.forEach(function (g, i) { g.style.display = (i ? w4 > 0 : w3 > 0 && w4 < 1) ? '' : 'none'; g.style.opacity = i ? 1 : 1 - w4; });
-          host.classList.toggle('red-east', LAST > 3 && T > ENDS[3] + 0.3 * F[3].s);      // the red comes in under the title
           flow.style.opacity = 1 - w3; flow.style.display = w3 < 1 ? '' : 'none';
         } else spec.moves.forEach(function (m) { m.R = free ? undefined : T >= OUT1 ? undefined : T <= OUT0 ? -1 : reach - m.t; });
         places.forEach(function (q) {
