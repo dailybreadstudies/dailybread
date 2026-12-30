@@ -311,7 +311,7 @@
       host.appendChild(title);
     }
     var ships = el('g', { 'class': 'flat-ships' }, all), keyed = el('g', { 'class': 'flat-places' }, all);
-    var always = el('g', { 'class': 'flat-always' }, all);       // Jerusalem: its square and name show in every view
+    var always = el('g', { 'class': 'flat-always' }, over);       // Jerusalem: its square and name show in every view
     var places = (spec.places || []).map(function (p) {
       var jeru = p.kinds[0] === 'huvudstad', g = el('g', {}, jeru ? always : p.kinds[0] === 'skepp' ? ships : keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
       if (p.flip) s = el('g', { transform: 'scale(-1 1)' }, s);
