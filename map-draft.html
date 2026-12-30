@@ -45,8 +45,8 @@
     .fp-open { fill: #fff; stroke: #17130f; stroke-width: 1.2px; } .fp-ink { fill: #17130f; } .fp-royal { fill: #f5a868; stroke: #6b2a0c; stroke-width: 1.2px; stroke-linejoin: round; }
     .fp-roof { fill: #8a4524; stroke: #4e2411; stroke-width: 0.7px; } .fp-wall { fill: #fff; stroke: #4e2411; stroke-width: 0.7px; }
     .fp-name { font: 500 11.5px/1 Inter, system-ui, sans-serif; fill: #17130f; paint-order: stroke; stroke: rgba(250, 245, 236, .82); stroke-width: 2.6px; stroke-linejoin: round; }
-    .fp-major { font-weight: 700; } .flat-far .fp-name { display: none; }
-    body:not(.no-places) .flat-dot-keyed, body.no-places .flat-places { display: none; }
+    .fp-major { font-weight: 700; } .fp-name { opacity: 0; transition: opacity .25s; pointer-events: none; } .fp-name.on { opacity: 1; }
+    body:not(.no-places) .flat-dot-keyed, body.no-places .flat-places, body.no-places .flat-names { display: none; }
     body.no-homeland .flat-area-homeland, body.no-colony .flat-area-colony, body.no-raid .flat-area-raid, body.no-borders .flat-border { display: none; }
     .flat-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
     .flat-inset { fill: none; stroke: var(--flat-inset, #fff); stroke-width: calc(1px + 1px * var(--flat-line, 1)); vector-effect: non-scaling-stroke; }
@@ -60,7 +60,7 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=e86032d4"></script>
+<script src="assets/flatmap.js?v=caffdbdb"></script>
 <script src="assets/maps.js?v=f8e1d558"></script>
 <script>
 {

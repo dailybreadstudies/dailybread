@@ -38,15 +38,46 @@
       el('path', { d: 'M-1.4 4.6V1.4H1.4V4.6Z', 'class': 'fp-ink' }, g);
     }
   }
-  function label(p, g) {
-    if (!p.n) return;
-    var two = p.kinds.length > 1, s = p.side, house = p.kinds[0] === 'bosattning', w = house ? 12 : 9;
-    var left = /l/.test(s), right = /r/.test(s), up = /t/.test(s), down = /b/.test(s), slant = up || down;
-    var x = left ? -(slant ? 5 : w + (two ? 13 : 0)) : right ? (slant ? 5 : w) : 0;
-    var y = up ? -9.5 : down ? 17 : (p.n2 ? 0 : 4);
-    var t = el('text', { x: x, y: y, 'text-anchor': left ? 'end' : right ? 'start' : 'middle', 'class': 'fp-name' + (p.kinds[0] === 'centrum' ? ' fp-major' : '') }, g);
-    t.textContent = p.n;
-    if (p.n2) { var t2 = el('tspan', { x: x, dy: 12.5 }, t); t2.textContent = p.n2; }
+  // Names for showing the map on a big screen. How far in the zoom is, from 0 (whole map) to 1 (closest):
+  // no names before NAMES_AT; then twice the plain size; over the last stretch, from GROW_AT, symbols and names double again.
+  var NAMES_AT = 0.3, GROW_AT = 0.7;
+  function ramp(t, a, b) { t = Math.min(Math.max((t - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }
+  var SIDES = ['r', 'l', 't', 'b', 'tr', 'br', 'tl', 'bl'];
+  // where a name goes beside its symbol, in screen pixels from the place: s = symbol scale, n = name scale
+  function spot(q, side, s, n) {
+    var p = q.p, off = p.off || [0, 0], house = p.kinds[0] === 'bosattning', w = (house ? 10 : 6.5) * s, h = 6.5 * s, two = p.kinds.length > 1 ? 13.5 * s : 0;
+    var gap = 2.2 * n, line = p.n2 ? 12.5 * n : 0, slant = /[tb]/.test(side), left = /l/.test(side), right = /r/.test(side), W = q.w * n;
+    var x = left ? (slant ? w * 0.4 : -w - two - gap) : right ? (slant ? -w * 0.4 : w + gap) : 0;
+    var y = /t/.test(side) ? -h - gap - line : /b/.test(side) ? h + gap + 8.6 * n : 4.1 * n - line / 2;
+    x += off[0] * s; y += off[1] * s;
+    var x0 = left ? x - W : right ? x : x - W / 2;
+    return { x: x, y: y, a: left ? 'end' : right ? 'start' : 'middle', box: [x0, y - 9.4 * n, x0 + W, y + 2.8 * n + line] };
+  }
+  function hits(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
+  function shift(b, x, y) { return [b[0] + x, b[1] + y, b[2] + x, b[3] + y]; }
+  // place the names: the great centres first; each on its own side if that is free, else on another; a name with no room waits for more zoom
+  function layout(places, k, s, n, show) {
+    if (!show) { places.forEach(function (q) { if (q.t) { q.t.classList.remove('on'); q.side = null; } }); return; }
+    var sym = places.map(function (q) {
+      var o = q.p.off || [0, 0], w = (q.p.kinds[0] === 'bosattning' ? 9.5 : 5.5) * s, two = q.p.kinds.length > 1 ? 13.5 * s : 0;
+      return shift([-w - two, -5.5 * s, w, 5.5 * s], q.p.at[0] * k + o[0] * s, q.p.at[1] * k + o[1] * s);
+    }), done = [];
+    var rank = function (q) { return { centrum: 0, huvudstad: 0, stad: 1, handel: 1 }[q.p.kinds[0]]; };
+    places.map(function (q, i) { return [q, i]; }).filter(function (e) { return e[0].t; })
+      .sort(function (a, b) { var x = rank(a[0]), y = rank(b[0]); return (x === undefined ? 2 : x) - (y === undefined ? 2 : y) || a[1] - b[1]; })
+      .forEach(function (e) {
+        var q = e[0], i = e[1], X = q.p.at[0] * k, Y = q.p.at[1] * k, ok = null;
+        [q.side, q.p.side].concat(SIDES).some(function (side) {
+          if (!side) return false;
+          var c = spot(q, side, s, n), b = shift(c.box, X, Y);
+          if (done.some(function (d) { return hits(b, d); }) || sym.some(function (d, j) { return j !== i && hits(b, d); })) return false;
+          done.push(b); q.side = side; ok = c; return true;
+        });
+        q.t.classList.toggle('on', !!ok);
+        if (!ok) { q.side = null; return; }
+        q.t.setAttribute('transform', 'translate(' + ok.x.toFixed(1) + ' ' + ok.y.toFixed(1) + ') scale(' + n.toFixed(3) + ')');
+        q.t.setAttribute('text-anchor', ok.a);
+      });
   }
 
   function open(spec, host) {
@@ -85,11 +116,20 @@
     // the places of the map key: symbols and names keep their size on screen
     var keyed = el('g', { 'class': 'flat-places' }, all);
     var places = (spec.places || []).map(function (p) {
-      var g = el('g', {}, keyed), at = p.off || [0, 0], s = el('g', { transform: 'translate(' + at + ')' }, g);
+      var g = el('g', {}, keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
       p.kinds.forEach(function (k, i) { symbol(k, i ? el('g', { transform: 'translate(-13.5 0.6)' }, s) : s); });
-      return { p: p, e: g, s: s };
+      return { p: p, e: g, z: z };
     });
-    places.forEach(function (q) { label(q.p, q.s); });
+    var names = el('g', { 'class': 'flat-names' }, all);       // above every symbol
+    places.forEach(function (q) {
+      if (!q.p.n) return;
+      q.g = el('g', {}, names);
+      q.t = el('text', { 'class': 'fp-name' + (q.p.kinds[0] === 'centrum' ? ' fp-major' : '') }, q.g);
+      [q.p.n, q.p.n2].forEach(function (n, i) { if (n) el('tspan', i ? { x: 0, dy: 12.5 } : { x: 0 }, q.t).textContent = n; });
+    });
+    function measure() { places.forEach(function (q) { if (q.t) q.w = Math.max.apply(null, Array.from(q.t.children).map(function (c) { return c.getComputedTextLength(); })) + 1; }); }
+    measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); if (v.k) draw(true); });
     // a plain route dot right beside a symbol gives way to it
     marks.forEach(function (m) {
       if (places.some(function (q) { return Math.hypot(q.p.at[0] - m.p.at[0], q.p.at[1] - m.p.at[1]) < 14; })) m.e.setAttribute('class', 'flat-dot-keyed');
@@ -112,20 +152,23 @@
       svg.setAttribute('viewBox', [v.x - hw, v.y - hh, hw * 2, hh * 2].join(' '));
       if (!force && Math.abs(v.k / last - 1) < 0.01) return;     // panning: nothing changes size
       last = v.k;
+      var top = Math.max(min * 12, 6), t = Math.log(v.k / min) / Math.log(top / min);      // 0 = the whole map, 1 = closest
+      var grow = ramp(t, GROW_AT, 1), phone = bw < 700 ? 0.6 : 1;
+      var S = (1 + 0.5 * ramp(t, 0.1, NAMES_AT)) * (1 + grow), N = 2 * (1 + grow) * phone;       // symbols and dots; names
       var u = 1 / v.k, small = bw < 700 && v.k < 0.35 ? 0.6 : 1;    // on a phone the whole map is tiny: lighter marks until it is zoomed
       legs.forEach(function (l) {
-        var c = trim(l.c, (places.length ? 11 : GAP) * small * u);
+        var c = trim(l.c, (places.length ? 11 : GAP) * small * S * u);
         l.e.setAttribute('d', c ? 'M' + c.map(function (p) { return p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join('L') : '');
       });
-      svg.style.setProperty('--flat-line', small < 1 ? 0.35 : 1);
+      svg.style.setProperty('--flat-line', (small < 1 ? 0.35 : 1) * (1 + 0.6 * grow));
       marks.forEach(function (m) {
-        var r = 2.625 * small * u;
+        var r = 2.625 * small * S * u;
         if (m.sq) { r *= 1.15; m.e.setAttribute('x', m.p.at[0] - r); m.e.setAttribute('y', m.p.at[1] - r); m.e.setAttribute('width', 2 * r); m.e.setAttribute('height', 2 * r); }
         else m.e.setAttribute('r', r);
       });
-      places.forEach(function (q) { q.e.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u * (small < 1 ? 0.5 : 1) + ')'); });
-      svg.classList.toggle('flat-far', small < 1);                 // too small for names: symbols only
-      legs.forEach(function (l) { l.e.style.strokeWidth = l.e.getAttribute('stroke-width') * small + 'px'; });
+      places.forEach(function (q) { q.e.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); q.z.setAttribute('transform', 'scale(' + S * (small < 1 ? 0.5 : phone < 1 ? 0.8 : 1) + ')'); if (q.g) q.g.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); });
+      layout(places, v.k, S * (phone < 1 ? 0.8 : 1), N, t >= NAMES_AT - 0.001);
+      legs.forEach(function (l) { l.e.style.strokeWidth = l.e.getAttribute('stroke-width') * small * (1 + (S - 1) * 0.5) + 'px'; });
       // plain scale line, on the map itself: ticks above at 0, 250 and 500 km, one below at 250 miles
       var km = 1 / spec.kmPerUnit, L = 500 * km, x = 40, y = H - 40, t = 7 * u;
       scale.setAttribute('d', 'M' + x + ' ' + y + 'h' + L + 'M' + x + ' ' + y + 'v' + -t + 'M' + (x + L / 2) + ' ' + y + 'v' + -t * 0.7 + 'M' + (x + L) + ' ' + y + 'v' + -t + 'M' + (x + 402.336 * km) + ' ' + y + 'v' + t * 0.7);
