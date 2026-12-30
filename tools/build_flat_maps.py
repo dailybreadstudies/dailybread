@@ -75,32 +75,6 @@ FRAMES = {
 }
 PX_KM = 1804 / R                        # px per km on the main map (near enough everywhere on it)
 
-# name: (frame, lon, lat, source)
-GN = 'GeoNames'
-PLACES = {
-    'Birka': ('main', 17.545, 59.336, 'site, Björkö'),
-    'Ribe': ('main', 8.770, 55.331, GN),
-    'Kirkwall (Orkney)': ('main', -2.959, 58.985, GN),
-    'Dublin': ('main', -6.249, 53.333, GN),
-    'Noirmoutier': ('main', -2.25, 47.01, 'site'),
-    'La Coruña': ('main', -8.396, 43.371, GN),
-    'Lisbon': ('main', -9.150, 38.725, GN),
-    'Seville': ('main', -5.973, 37.383, GN),
-    'Arles': ('main', 4.630, 43.677, GN),
-    'Pisa': ('main', 10.404, 43.709, GN),
-    'Eastern Settlement (Brattahlíð)': ('inset', -45.515, 61.152, 'site, Qassiarsuk'),
-    'Western Settlement (Sandnes)': ('inset', -50.17, 64.24, 'site, Kilaarsarfik'),
-    "L'Anse aux Meadows": ('inset', -55.533, 51.596, 'site'),
-    'Staraya Ladoga': ('main', 32.294, 59.999, GN),
-    'Novgorod': ('main', 31.271, 58.521, GN),
-    'Gnezdovo': ('main', 31.88, 54.78, 'site, west of Smolensk'),
-    'Kiev': ('main', 30.524, 50.455, GN),
-    'Constantinople': ('main', 28.950, 41.014, GN),
-    'Bulgar': ('main', 49.031, 54.974, GN),
-    'Itil': ('main', 47.9, 46.05, 'approximate: Volga delta, site not certain'),
-    'Abaskun': ('main', 54.0, 36.95, 'approximate: south-east Caspian shore'),
-    'Jerusalem': ('main', 35.216, 31.769, GN),
-}
 # The places on the example's key (John, 30 Dec 2026), under its Swedish names. Kinds: centrum (Fornnordiskt centrum), handel
 # (handelscentrum), militar (militärt centrum), kunglig (Kungligt centrum), stad (Stadscentrum), bosattning (Fornnordisk bosättning).
 # (name or '' where the example prints none, second line, kinds, frame, lon, lat, label side, offset in px or None). Two kinds: drawn side by side.
@@ -385,10 +359,6 @@ def spread(routes, places):
     return round(max(start[n] + along[n][-1] for n in start), 1)
 
 
-def points():
-    return {n: tuple(round(float(v), 1) for v in FRAMES[f].xy(lon, lat)) for n, (f, lon, lat, _) in PLACES.items()}
-
-
 def relief(scale=1.4):
     """Hill shading: Natural Earth's grey relief, reprojected and turned into light and dark on a clear ground."""
     from PIL import Image
@@ -417,7 +387,6 @@ def relief(scale=1.4):
 
 def main():
     land, lakes, rivers = build()
-    pt = points()
     routes = json.load(open(os.path.join(ROOT, 'tools', 'viking-routes.json'), encoding='utf-8'))
     if '--relief' in sys.argv:
         relief()
@@ -428,7 +397,7 @@ def main():
         'colors': COLORS,
         'inset': INSET, 'kmPerUnit': round(1 / PX_KM, 4),
         'relief': 'data/maps/base/%s-relief.webp' % ID,
-        'named': [{'name': n, 'at': pt[n], 'll': list(PLACES[n][1:3]), 'source': PLACES[n][3], **({'dot': 'capital'} if n == 'Jerusalem' else {})} for n in PLACES],
+        'named': [],                          # no plain dots: the key's places have their own symbols
         'moves': [dict(m, color=ROUTE_COLOR) for m in routes],
         'land': poly_path(land), 'lakes': poly_path(lakes), 'rivers': ''.join(path(q.coords, False) for q in rivers),
         'areas': areas(land),
