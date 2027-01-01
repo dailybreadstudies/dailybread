@@ -27,7 +27,7 @@
   }
 
   // the symbols of the map key, about 12px wide, centred on 0,0
-  var SIZE = { centrum: 1.35, handel: 1.25, militar: 1.4, bosattning: 1.6, seger: 1, nederlag: 1, inbordes: 1, anfall: 1, belagring: 1.35, fast: 1.25, huvudstad: 1.9, skepp: 0.86 };         // how much larger than the plain town circle each kind is drawn
+  var SIZE = { centrum: 1.35, handel: 1.25, militar: 1.4, bosattning: 1.6, seger: 1, nederlag: 1, inbordes: 1, anfall: 1, belagring: 1.22, fast: 1.25, huvudstad: 1.9, skepp: 0.86 };         // how much larger than the plain town circle each kind is drawn
   function big(q) { return (SIZE[q.p.kinds[0]] || 1) * (q.fit || 1); }
   var PHONE = { stad: 1.1, ort: 1.1, centrum: 1.1, kunglig: 1.1, bosattning: 0.9 };      // John's sizes for phones, against the others
   function symbol(kind, g) {
@@ -62,11 +62,11 @@
       el('path', { d: 'M-3.6 3.5V-3.6H-1.9V-2.1H-0.85V-3.6H0.85V-2.1H1.9V-3.6H3.6V3.5H1.2V1.2A1.2 1.2 0 0 0 -1.2 1.2V3.5Z', 'class': 'fp-ink' }, g);
     } else if (kind === 'anfall') {                                // a raid: fire
       var fl = 'M0.2 -8.2C0.8 -5.6 3 -4.6 3.6 -1.9C4.4 -2.5 4.7 -3.5 4.5 -4.7C6.6 -2.4 7 0.4 6.1 2.6C5.1 5.2 2.8 6.6 0 6.6S-5.1 5.2 -6.1 2.6C-7 0.2 -6 -2.6 -4.4 -4.2C-4.5 -2.9 -4.1 -2 -3.4 -1.5C-3.4 -4.2 -1 -5.4 0.2 -8.2Z';
-      el('path', { d: fl, fill: '#fff', stroke: '#fff', 'stroke-width': 2.6, 'stroke-linejoin': 'round' }, g); el('path', { d: fl, fill: '#b3201c' }, g);
-      el('path', { d: 'M0.2 -2.8C0.8 -0.8 3.4 0.4 3.3 2.9C3.2 4.9 1.8 5.9 0 5.9S-3.2 4.9 -3.3 2.9C-3.3 1.4 -2.4 0.8 -2 -0.4C-1.5 0.2 -1.3 0.6 -1.2 1.1C-0.4 0.2 0.3 -1.2 0.2 -2.8Z', fill: '#f6a62c' }, g);
+      el('path', { d: fl, fill: '#fff', stroke: '#fff', 'stroke-width': 2.6, 'stroke-linejoin': 'round' }, g); el('path', { d: fl, fill: '#c8102e' }, g);
+      el('path', { d: 'M0.2 -2.8C0.8 -0.8 3.4 0.4 3.3 2.9C3.2 4.9 1.8 5.9 0 5.9S-3.2 4.9 -3.3 2.9C-3.3 1.4 -2.4 0.8 -2 -0.4C-1.5 0.2 -1.3 0.6 -1.2 1.1C-0.4 0.2 0.3 -1.2 0.2 -2.8Z', fill: '#fff' }, g);
     } else if (kind === 'belagring') {                             // a siege: a burst around the town
       for (var bu = '', bi = 0; bi < 24; bi++) bu += (bi ? 'L' : 'M') + ((bi % 2 ? 6.6 : 10) * Math.sin(bi * Math.PI / 12)).toFixed(2) + ' ' + (-(bi % 2 ? 6.6 : 10) * Math.cos(bi * Math.PI / 12)).toFixed(2);
-      el('path', { d: bu + 'Z', fill: '#f0953a', stroke: '#17130f', 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, g);
+      el('path', { d: bu + 'Z', fill: '#c8102e', stroke: '#fff', 'stroke-width': 1.4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' }, g);
     } else if (/^(seger|nederlag|inbordes)$/.test(kind)) {         // crossed swords: red for a victory, black for a defeat, one of each for Rus against Rus
       var sword = 'M0 -9.6L1.25 -7.4V2.4H3.6V4.2H0.95V7.1A1.5 1.5 0 1 1 -0.95 7.1V4.2H-3.6V2.4H-1.25V-7.4Z';
       [-1, 1].forEach(function (f) {
@@ -92,7 +92,7 @@
   // where a name goes beside its symbol, in screen pixels from the place: s = symbol scale, n = name scale
   function spot(q, side, s, n) {
     var p = q.p, off = p.off || [0, 0], house = p.kinds[0] === 'bosattning', w = (house ? 10 : 6.5) * s * big(q), h = 6.5 * s * big(q), two = p.kinds.length > 1 ? 14 * s : 0;
-    if (p.siege) { w *= 1.55; h *= 1.6; }
+    if (p.siege) { w *= 1.3; h *= 1.35; }
     var gap = 2.2 * n, line = p.n2 ? 12.5 * n : 0, slant = /[tb]/.test(side), left = /l/.test(side), right = /r/.test(side), W = q.w * n;
     var x = left ? (slant ? w * 0.4 : -w - two - gap) : right ? (slant ? -w * 0.4 : w + gap) : 0;
     var y = /t/.test(side) ? -h - gap - line : /b/.test(side) ? h + gap + 8.6 * n : 4.1 * n - line / 2;
@@ -329,7 +329,7 @@
         if (d.p) {                                               // a year beside its town
           var q = places.filter(function (q) { return q.p.n === d.p || q.p.id === d.p; })[0], qo = q && q.p.off || [0, 0];
           if (q && !q.gone && q.vis > 0.5) [[0, 1], [0, -1], [1, 0.8], [1, -0.8], [-1, 0.8], [-1, -0.8], [1.35, 0], [-1.35, 0]].forEach(function (e) {
-            [10, 24, 40].forEach(function (far) { if (q.p.kinds[0] === 'belagring') far += 9; tries.push([q.p.at[0] * k + qo[0] * S + e[0] * (w / 2 + far * S * 0.8), q.p.at[1] * k + qo[1] * S + e[1] * (h / 2 + far * S), 0, far]); });
+            [10, 24, 40].forEach(function (far) { if (q.p.kinds[0] === 'belagring') far += 5; tries.push([q.p.at[0] * k + qo[0] * S + e[0] * (w / 2 + far * S * 0.8), q.p.at[1] * k + qo[1] * S + e[1] * (h / 2 + far * S), 0, far]); });
           });
           tries.sort(function (a, b) { return a[3] - b[3]; });
         } else if (d.k === 'year') d.c.forEach(function (c) { var far = Math.abs(c[2]) * w / 2 + Math.abs(c[3]) * h / 2 + 4 + 2 * lw; tries.push([c[0] * k + c[2] * far, c[1] * k + c[3] * far, 0]); });
