@@ -209,6 +209,8 @@ growing out of it, the raided land with the Viking centres, the land settled in 
 Greenland and America, three closer views (western Mediterranean, eastern Mediterranean, the Russian side: `out['views']` in the build script),
 and everything with all names. The dots, or keys 1-9 and 0, jump to a stage. Names of regions, peoples and seas, the
 years and the trade routes come from `tools/viking-names.json` (canvas units); trade routes, years and churches are off until "Fler detaljer" in the key.
+Battles, raids, sieges and fortified towns in the east (`EVENTS`, `EAST_TOWNS`; photo positions in `tools/viking-east.json`) come in the closer views only
+(`ev`). Swords are red for a victory, black for a defeat, one of each for Rus against Rus. "Fler slag i Kievriket" (`x`) and the years belong to "Fler detaljer".
 Sea names are placed by `seas()` in the build script: the roomiest water, clear of coasts, routes and symbols; one shows only at a zoom where it fits,
 and only the Atlantic and Mediterranean in the whole view. On phones symbols, lines and names keep one small size at every zoom, and names
 come in steps (`FAR`, `KNOWN` in flatmap.js). The title is set in Caesar Dressing (`assets/fonts`, SIL Open Font Licence).

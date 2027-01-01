@@ -133,11 +133,11 @@ KEY_PLACES = [
     ('Rom', '', ['stad'], 'main', 12.49, 41.89, 'r', None),
     ('Kherson', '', ['stad'], 'main', 33.49, 44.61, 'r', None),
     ('Sarkel', '', ['stad'], 'main', 42.25, 47.75, 'l', None),
-    ('Itil', '', ['stad'], 'main', 47.9, 46.05, 'r', None),
+    ('Itil', '', ['fast'], 'main', 47.9, 46.05, 'r', None),
     ('Abasgun', '', ['stad'], 'main', 54.0, 36.95, 'r', None),
     ('Ardebil', '', ['stad'], 'main', 48.30, 38.25, 'l', None),
-    ('Konstantinopel', '(Miklagård)', ['stad'], 'main', 28.950, 41.014, 'r', None),
-    ('Tripoli', '', ['stad'], 'main', 35.83, 34.44, 'r', None),
+    ('Konstantinopel', '(Miklagård)', ['fast'], 'main', 28.950, 41.014, 'r', None),
+    ('Tripoli', '', ['fast'], 'main', 35.83, 34.44, 'r', None),
     ('JERUSALEM (JORSALA)', '', ['huvudstad'], 'main', 35.216, 31.769, 'r', None),    # always a square
     ('Bagdad', '', ['stad'], 'main', 44.40, 33.34, 'r', None),
     ('Kufa', '', ['stad'], 'main', 44.40, 32.03, 'r', None),
@@ -146,12 +146,33 @@ KEY_PLACES = [
     ("L'Anse aux Meadows", '(Leifsbodarna)', ['bosattning'], 'inset', -55.533, 51.596, 'r', None),
     ('Shetland (Hjaltland)', '', ['bosattning'], 'main', -1.25, 60.3, 't', None),
     ('Färöarna', '', [], 'main', -6.95, 62.05, 'l', None),                       # a name alone, as on the example
-    ('Aleppo', '', ['strid'], 'main', 37.16, 36.20, 'l', None),                   # a battle; not on the example
+    ('Aleppo', '', ['fast'], 'main', 37.16, 36.20, 'r', None),                    # from the second example, EVENTS
     ('Kanarieöarna', '', [], 'main', -15.7, 27.75, 'b', None),
     ('New York', '', ['ort'], 'inset', -74.01, 40.71, 'l', None),                 # a modern town, for orientation, as on the example
     ('Man', '', ['bosattning'], 'main', -4.55, 54.22, 'b', None),
     ('', '', ['bosattning'], 'main', -6.3, 57.3, 'r', None),                    # Skye
     ('', '', ['bosattning'], 'main', -0.35, 49.15, 'r', (-5, 1)),                   # Normandy
+]
+# Battles and towns in the east, from John's second example (Illustrert historie, "Vikingarna i öster", 1 Jan 2027). They come in the closer views.
+EAST_TOWNS = [('Dorostolon', 'fast', 27.26, 44.12, 't'), ('Preslav', 'stad', 26.81, 43.16, 'l'), ('Filippopolis', 'fast', 24.75, 42.15, 'b'), ('Adrianopolis', 'fast', 26.56, 41.68, 'b'),
+              ('Tmutorakan', 'stad', 36.71, 45.22, 'r'), ('Kutaisi', 'stad', 42.70, 42.27, 'l'), ('Tbilisi', 'fast', 44.80, 41.69, 'b'), ('Barda', 'stad', 47.13, 40.37, 'l'),
+              ('Derbent', 'stad', 48.29, 42.06, 'r'), ('Tjernigov', 'fast', 31.29, 51.49, 'r')]
+# (kind, where, year, name, offset in px, only with "Fler slag i Kievriket"). kind: seger, nederlag (victory, defeat), inbordes (Rus against Rus), anfall (raid),
+# belagring (siege). where: a town of the map, a spot of tools/viking-east.json (read off the photo, good to some 50 km), or lon, lat.
+# Khrysopolis is black, a defeat, on the example, but the Varangians won there with Basil II; Aleppo (995, relieved by him) has a raid there and keeps John's swords.
+EVENTS = [
+    ('belagring', 'Kiev (Könugård)', '', '', None, 0), ('belagring', 'Dorostolon', '971', '', None, 0), ('belagring', 'Tripoli', '999', '', None, 0),
+    ('nederlag', 'Dorostolon', '', '', (-18, 1), 0), ('seger', 's968', '968', '', None, 0), ('anfall', 'b1', '969', '', None, 0), ('anfall', 'b2', 'ca 985', '', None, 0),
+    ('anfall', 'Preslav', '969', '', (0, -11), 0), ('anfall', 'Filippopolis', '970', '', (0, -16), 0), ('anfall', 'Kherson', '988', '', (0, -11), 0),
+    ('nederlag', 's1043', '1043', '', None, 0), ('nederlag', 's941', '941', '', None, 0), ('seger', (29.55, 40.75), '989', 'Khrysopolis', None, 0), ('nederlag', (25.13, 35.34), '902, 949', '', None, 0),
+    ('seger', 'Aleppo', '995', '', (-18, 1), 0), ('anfall', (36.0, 35.5), '', '', None, 0), ('anfall', (36.0, 34.95), '', '', None, 0),
+    ('anfall', 'f1000', '1000', '', None, 0), ('anfall', 'farm', '', '', None, 0), ('nederlag', (44.13, 41.99), '1041', 'Sasireti', None, 0), ('seger', 's1040', '1040', '', None, 0),
+    ('anfall', 'Barda', '943\u201344', '', (0, -11), 0), ('nederlag', 'Barda', '', '', (15, 3), 0), ('anfall', 'fshirvan', '', '', None, 0), ('anfall', (49.85, 40.37), '', 'Baku', None, 0),
+    ('anfall', 'ftab', '', '', None, 0), ('seger', 's912c', '912', '', None, 0),
+    ('seger', 'Sarkel', '965', '', (15, 2), 0), ('anfall', 'fport', '', '', None, 0), ('anfall', 'Itil', '965', '', (0, -15), 0), ('seger', 'Itil', '', '', (0, 17), 0), ('nederlag', 'Itil', '912', '', (21, -14), 0),
+    ('anfall', 'Bulgar', '965', '', (0, -14), 0), ('anfall', (39.9, 54.38), '', 'Rjazan', None, 0), ('seger', 's965v', '965', '', None, 0), ('seger', 's920', 'ca 920', '', None, 0),
+    ('anfall', 'Novgorod', '977', '', (0, -15), 1), ('anfall', (28.77, 55.49), '978', 'Polotsk', None, 1), ('inbordes', (30.65, 51.85), '1016', 'Ljubetj', None, 1), ('inbordes', (32.3, 51.95), '1024', 'Listven', None, 1),
+    ('inbordes', 's1020', '1020', '', None, 1), ('seger', (31.9, 49.95), '992', 'Perejaslav', None, 1), ('seger', 's1031', '1031', '', None, 1), ('anfall', 'f995', 'ca 995', '', None, 1), ('anfall', 'f992', '992', '', None, 1),
 ]
 # The red lines of the example (Kända leder och farleder: solid; Troliga färdvägar: dashed), with their arrows. Traced from John's
 # photo and carried onto this projection through some 80 known points, then eased off the coast: tools/viking-routes.json, in canvas
@@ -611,8 +632,34 @@ def main():
     # names of regions, peoples and seas, years, and trade routes, read off the example: tools/viking-names.json, in canvas units
     more = json.load(open(os.path.join(ROOT, 'tools', 'viking-names.json'), encoding='utf-8'))
     out['labels'] = [dict(q, **({'home': 1} if areas.home.contains(Point(q['at'])) else {})) for q in more['names'] if q['k'] != 'sea'] + seas([p.difference(unary_union([q for q in lakes if q.area > 400]).buffer(0)) for p in land], out['moves'], out['places'])
-    out['years'] = more['years']
+    out['years'] = list(more['years'])
     out['trade'] = ''.join('M' + 'L'.join('%s %s' % tuple(q) for q in line) for line in more['trade'])
+    east = json.load(open(os.path.join(ROOT, 'tools', 'viking-east.json'), encoding='utf-8'))
+    town = lambda name: next((p for p in out['places'] if p['n'] == name), None)
+    under, over = [], []
+    for n, kind, lon, lat, side in EAST_TOWNS:
+        out['places'].append({'n': n, 'kinds': [kind], 'at': [round(float(v), 1) for v in FRAMES['main'].xy(lon, lat)], 'side': side, 'g': 2, 'ev': 1})
+    for i, (kind, where, year, name, off, extra) in enumerate(EVENTS):
+        t = town(where) if isinstance(where, str) else None
+        at = t['at'] if t else east['spots'][where] if isinstance(where, str) else [round(float(v), 1) for v in FRAMES['main'].xy(*where)]
+        e = {'n': name, 'id': 'e%d' % i, 'kinds': [kind], 'at': at, 'side': 'r', 'g': 2, 'ev': 0 if where == 'Aleppo' else 1, **({'of': t['n']} if t else {}), **({'off': off} if off else {}), **({'x': 1} if extra else {})}
+        (under if kind == 'belagring' else over).append(e)
+        if kind == 'belagring':
+            t['siege'] = 1
+        if year:
+            out['years'].append({'n': year, 'p': e['id']})
+    out['places'] = under + out['places'] + over
+    for y in out['years']:
+        if y.get('p') in ('Konstantinopel', 'Kiev (Könugård)'):
+            y['n'] += {'Konstantinopel': ', 907', 'Kiev (Könugård)': ', 978, 1024'}[y['p']]
+    # the emperor's Bulgarian wars, with Varangians: along the route from Konstantinopel that the first example already has
+    bulg = min((m for m in out['moves'] if m.get('arrow')), key=lambda m: math.hypot(m['line'][-1][0] - 1567, m['line'][-1][1] - 1040))['line']
+    spots = []
+    for f in (0.8, 0.7, 0.9, 0.6):
+        i = max(1, min(len(bulg) - 2, int(f * len(bulg))))
+        dx, dy = bulg[i + 1][0] - bulg[i - 1][0], bulg[i + 1][1] - bulg[i - 1][1]
+        spots += [[bulg[i][0], bulg[i][1], round(q * dy / math.hypot(dx, dy), 2), round(-q * dx / math.hypot(dx, dy), 2)] for q in (-1, 1)]
+    out['years'].append({'n': '991, 994', 'c': spots})
     for p in out['places']:
         if p['n'] in ('Kanarieöarna', 'New York', 'Aleppo'):
             p['g'] = 2                                   # comes with the routes

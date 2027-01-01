@@ -27,7 +27,7 @@
   }
 
   // the symbols of the map key, about 12px wide, centred on 0,0
-  var SIZE = { centrum: 1.35, handel: 1.25, militar: 1.4, bosattning: 1.6, strid: 1.6, huvudstad: 1.9, skepp: 0.86 };         // how much larger than the plain town circle each kind is drawn
+  var SIZE = { centrum: 1.35, handel: 1.25, militar: 1.4, bosattning: 1.6, seger: 1, nederlag: 1, inbordes: 1, anfall: 1, belagring: 1.35, fast: 1.25, huvudstad: 1.9, skepp: 0.86 };         // how much larger than the plain town circle each kind is drawn
   function big(q) { return (SIZE[q.p.kinds[0]] || 1) * (q.fit || 1); }
   var PHONE = { stad: 1.1, ort: 1.1, centrum: 1.1, kunglig: 1.1, bosattning: 0.9 };      // John's sizes for phones, against the others
   function symbol(kind, g) {
@@ -57,11 +57,22 @@
       el('path', { d: sail, fill: 'none', stroke: '#17130f', 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, g);
       el('path', { d: hull, 'class': 'fp-ink' }, g); el('path', { d: hullLow, 'class': 'fp-ink' }, g);
       [-7.5, -3.75, 0, 3.75, 7.5].forEach(function (x) { el('circle', { cx: x, cy: 0.4, r: 1.35, fill: '#fff' }, g); });
-    } else if (kind === 'strid') {                                 // crossed swords
-      ['#fff', '#17130f'].forEach(function (c, i) {
-        [1, -1].forEach(function (f) {
-          el('path', { d: 'M-5.6 -6.4L3.4 3.6M1.2 5.4L5.2 1.6M3.6 3.8L6 6.4', transform: 'scale(' + f + ' 1)', fill: 'none', stroke: c, 'stroke-width': i ? 1.7 : 4, 'stroke-linecap': 'round' }, g);
-        });
+    } else if (kind === 'fast') {                                  // a fortified town: a tower with its gate in the town's circle
+      el('circle', { r: 6, 'class': 'fp-open' }, g);
+      el('path', { d: 'M-3.6 3.5V-3.6H-1.9V-2.1H-0.85V-3.6H0.85V-2.1H1.9V-3.6H3.6V3.5H1.2V1.2A1.2 1.2 0 0 0 -1.2 1.2V3.5Z', 'class': 'fp-ink' }, g);
+    } else if (kind === 'anfall') {                                // a raid: fire
+      var fl = 'M0.2 -8.2C0.8 -5.6 3 -4.6 3.6 -1.9C4.4 -2.5 4.7 -3.5 4.5 -4.7C6.6 -2.4 7 0.4 6.1 2.6C5.1 5.2 2.8 6.6 0 6.6S-5.1 5.2 -6.1 2.6C-7 0.2 -6 -2.6 -4.4 -4.2C-4.5 -2.9 -4.1 -2 -3.4 -1.5C-3.4 -4.2 -1 -5.4 0.2 -8.2Z';
+      el('path', { d: fl, fill: '#fff', stroke: '#fff', 'stroke-width': 2.6, 'stroke-linejoin': 'round' }, g); el('path', { d: fl, fill: '#b3201c' }, g);
+      el('path', { d: 'M0.2 -2.8C0.8 -0.8 3.4 0.4 3.3 2.9C3.2 4.9 1.8 5.9 0 5.9S-3.2 4.9 -3.3 2.9C-3.3 1.4 -2.4 0.8 -2 -0.4C-1.5 0.2 -1.3 0.6 -1.2 1.1C-0.4 0.2 0.3 -1.2 0.2 -2.8Z', fill: '#f6a62c' }, g);
+    } else if (kind === 'belagring') {                             // a siege: a burst around the town
+      for (var bu = '', bi = 0; bi < 24; bi++) bu += (bi ? 'L' : 'M') + ((bi % 2 ? 6.6 : 10) * Math.sin(bi * Math.PI / 12)).toFixed(2) + ' ' + (-(bi % 2 ? 6.6 : 10) * Math.cos(bi * Math.PI / 12)).toFixed(2);
+      el('path', { d: bu + 'Z', fill: '#f0953a', stroke: '#17130f', 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, g);
+    } else if (/^(seger|nederlag|inbordes)$/.test(kind)) {         // crossed swords: red for a victory, black for a defeat, one of each for Rus against Rus
+      var sword = 'M0 -9.6L1.25 -7.4V2.4H3.6V4.2H0.95V7.1A1.5 1.5 0 1 1 -0.95 7.1V4.2H-3.6V2.4H-1.25V-7.4Z';
+      [-1, 1].forEach(function (f) {
+        var d = { d: sword, transform: 'rotate(' + f * 43 + ' 0 0.6)' };
+        el('path', Object.assign({ fill: '#fff', stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round' }, d), g);
+        el('path', Object.assign({ fill: kind === 'seger' || (kind === 'inbordes' && f < 0) ? '#c8102e' : '#17130f' }, d), g);
       });
     } else if (kind === 'ort') el('circle', { r: 3, 'class': 'fp-ink fp-edge' }, g);
     else if (kind === 'huvudstad') el('rect', { x: -4.4, y: -4.4, width: 8.8, height: 8.8, fill: '#c8102e', stroke: '#fff', 'stroke-width': 1, 'paint-order': 'stroke' }, g);
@@ -81,6 +92,7 @@
   // where a name goes beside its symbol, in screen pixels from the place: s = symbol scale, n = name scale
   function spot(q, side, s, n) {
     var p = q.p, off = p.off || [0, 0], house = p.kinds[0] === 'bosattning', w = (house ? 10 : 6.5) * s * big(q), h = 6.5 * s * big(q), two = p.kinds.length > 1 ? 14 * s : 0;
+    if (p.siege) { w *= 1.55; h *= 1.6; }
     var gap = 2.2 * n, line = p.n2 ? 12.5 * n : 0, slant = /[tb]/.test(side), left = /l/.test(side), right = /r/.test(side), W = q.w * n;
     var x = left ? (slant ? w * 0.4 : -w - two - gap) : right ? (slant ? -w * 0.4 : w + gap) : 0;
     var y = /t/.test(side) ? -h - gap - line : /b/.test(side) ? h + gap + 8.6 * n : 4.1 * n - line / 2;
@@ -104,7 +116,7 @@
       var o = q.p.off || [0, 0], w = ({ bosattning: 9.5, skepp: 14 }[q.p.kinds[0]] || 5.5) * s * big(q), h = (q.p.kinds[0] === 'skepp' ? 13 : 5.5) * s * big(q), two = q.p.kinds.length > 1 ? 14 * s : 0;
       return shift([-w - two, -h, w, h], q.p.at[0] * k + o[0] * s, q.p.at[1] * k + o[1] * s);
     }), done = (taken || []).slice(), left = 0;
-    var rank = function (q) { return { centrum: 0, huvudstad: 0, stad: 1, handel: 1 }[q.p.kinds[0]]; };
+    var rank = function (q) { return { centrum: 0, huvudstad: 0, stad: 1, handel: 1, fast: 1 }[q.p.kinds[0]]; };
     places.map(function (q, i) { return [q, i]; }).filter(function (e) { return e[0].t && e[0].show; })
       .sort(function (a, b) { var x = rank(a[0]), y = rank(b[0]); return (x === undefined ? 2 : x) - (y === undefined ? 2 : y) || a[1] - b[1]; })
       .forEach(function (e) {
@@ -113,7 +125,7 @@
         else [q.side, q.p.side].concat(SIDES).some(function (side) {
           if (!side) return false;
           var c = spot(q, side, s, n), b = shift(c.box, X, Y), pad = layout.pad || 0, wideB = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad];
-          if (done.some(function (d) { return hits(wideB, d); }) || sym.some(function (d, j) { return j !== i && hits(b, d); })) return false;
+          if (done.some(function (d) { return hits(wideB, d); }) || sym.some(function (d, j) { return j !== i && !(places[j].p.of && places[j].p.of === q.p.n && !places[j].p.off) && hits(b, d); })) return false;
           done.push(b); q.side = side; ok = c; return true;
         });
         if (!ok && q.always) { q.side = null; ok = spot(q, 'tl', s, n); done.push(shift(ok.box, X, Y)); }      // Jerusalem's name shows whatever is in the way
@@ -132,11 +144,12 @@
     ['Områden', AREAS.map(function (a) { return { id: a[0], n: a[1], area: a[0] }; })],
     ['Leder', [{ id: 'known', n: 'Kända leder och farleder', line: 1 }, { id: 'likely', n: 'Troliga färdvägar', line: 2 }, { id: 'skepp', n: 'Vikingaskepp', kind: 'skepp' }]],
     ['Orter', [['centrum', 'Fornnordiskt centrum'], ['handel', 'Fornnordiskt handelscentrum'], ['militar', 'Fornnordiskt militärt centrum'], ['kunglig', 'Kungligt centrum'],
-      ['stad', 'Stadscentrum'], ['bosattning', 'Fornnordisk bosättning'], ['strid', 'Slag']].map(function (k) { return { id: k[0], n: k[1], kind: k[0] }; })],
+      ['stad', 'Stadscentrum'], ['fast', 'Befäst stad'], ['bosattning', 'Fornnordisk bosättning']].map(function (k) { return { id: k[0], n: k[1], kind: k[0] }; })],
+    ['Strider', [['seger', 'Slag, seger'], ['nederlag', 'Slag, nederlag'], ['inbordes', 'Slag, rus mot rus'], ['anfall', 'Anfall'], ['belagring', 'Belägring']].map(function (k) { return { id: k[0], n: k[1], kind: k[0] }; })],
     ['Karta', [{ id: 'names', n: 'Ortnamn', text: 'Aa' }, { id: 'regions', n: 'Regioner och folk', text: 'Aa', cls: 'region' }, { id: 'seas', n: 'Hav', text: 'Aa', cls: 'sea' }, { id: 'borders', n: 'Dagens gränser', line: 3 }]]
   ];
   // off until asked for; the row "Fler detaljer" switches all of them, and shows a row for each while any is on
-  var DETAILS = [{ id: 'trade', n: 'Större handelsleder', line: 4 }, { id: 'years', n: 'Årtal', text: '793', cls: 'year' }, { id: 'kyrka', n: 'Kloster eller kyrkocentrum', kind: 'kyrka' }];
+  var DETAILS = [{ id: 'trade', n: 'Större handelsleder', line: 4 }, { id: 'inre', n: 'Fler slag i Kievriket', kind: 'inbordes' }, { id: 'years', n: 'Årtal', text: '793', cls: 'year' }, { id: 'kyrka', n: 'Kloster eller kyrkocentrum', kind: 'kyrka' }];
   function keyCard(spec, host, changed) {
     var wrap = document.createElement('div'); wrap.className = 'flat-keywrap';
     wrap.innerHTML = '<div class="flat-key" hidden></div><button type="button" class="flat-keybtn" aria-expanded="false">Teckenförklaring</button>';
@@ -314,9 +327,9 @@
         if (off || !l.want) { l.t.classList.remove('on'); return; }
         var w = l.w * z, h = l.lines * l.fs * 1.12 * z;
         if (d.p) {                                               // a year beside its town
-          var q = places.filter(function (q) { return q.p.n === d.p; })[0];
+          var q = places.filter(function (q) { return q.p.n === d.p || q.p.id === d.p; })[0], qo = q && q.p.off || [0, 0];
           if (q && !q.gone && q.vis > 0.5) [[0, 1], [0, -1], [1, 0.8], [1, -0.8], [-1, 0.8], [-1, -0.8], [1.35, 0], [-1.35, 0]].forEach(function (e) {
-            [10, 24, 40].forEach(function (far) { tries.push([q.p.at[0] * k + e[0] * (w / 2 + far * S * 0.8), q.p.at[1] * k + e[1] * (h / 2 + far * S), 0, far]); });
+            [10, 24, 40].forEach(function (far) { if (q.p.kinds[0] === 'belagring') far += 9; tries.push([q.p.at[0] * k + qo[0] * S + e[0] * (w / 2 + far * S * 0.8), q.p.at[1] * k + qo[1] * S + e[1] * (h / 2 + far * S), 0, far]); });
           });
           tries.sort(function (a, b) { return a[3] - b[3]; });
         } else if (d.k === 'year') d.c.forEach(function (c) { var far = Math.abs(c[2]) * w / 2 + Math.abs(c[3]) * h / 2 + 4 + 2 * lw; tries.push([c[0] * k + c[2] * far, c[1] * k + c[3] * far, 0]); });
@@ -386,7 +399,7 @@
     var ships = el('g', { 'class': 'flat-ships' }, all), keyed = el('g', { 'class': 'flat-places' }, all);
     var always = el('g', { 'class': 'flat-always' }, over);       // Jerusalem: its square and name show in every view
     var places = (spec.places || []).map(function (p) {
-      var jeru = p.kinds[0] === 'huvudstad', g = el('g', {}, jeru ? always : p.kinds[0] === 'skepp' ? ships : keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
+      var jeru = p.kinds[0] === 'huvudstad', g = el('g', p.x ? { 'class': 'ev-x' } : {}, jeru ? always : p.kinds[0] === 'skepp' ? ships : keyed), at = p.off || [0, 0], z = el('g', {}, g), s = el('g', { transform: 'translate(' + at + ')' }, z);
       if (p.flip) s = el('g', { transform: 'scale(-1 1)' }, s);
       p.kinds.forEach(function (k, i) { symbol(k, i ? el('g', { 'class': 'k-' + k, transform: 'translate(' + -(7 + 6.5 * (SIZE[p.kinds[0]] || 1)) + ' 0.6)' }, s) : el('g', { 'class': 'k-' + k }, s)); });
       if (p.color) s.querySelectorAll('rect').forEach(function (e) { e.setAttribute('fill', p.color); });
@@ -396,7 +409,7 @@
     places.forEach(function (q) {
       if (!q.p.n) return;
       q.g = el('g', {}, q.always ? always : names);
-      q.t = el('text', { 'class': 'fp-name' + (q.p.kinds[0] === 'centrum' ? ' fp-major' : '') + (q.p.strong ? ' fp-strong' : '') }, q.g);
+      q.t = el('text', { 'class': 'fp-name' + (q.p.kinds[0] === 'centrum' ? ' fp-major' : '') + (q.p.strong ? ' fp-strong' : '') + (q.p.id ? ' fp-event' : '') }, q.g);
       [q.p.n, q.p.n2].forEach(function (n, i) { if (n) el('tspan', i ? { x: 0, dy: 12.5 } : { x: 0 }, q.t).textContent = n; });
       if (q.p.bold) { var ts = q.t.firstChild; ts.textContent = ''; el('tspan', { 'font-weight': 700 }, ts).textContent = q.p.bold; ts.appendChild(document.createTextNode(q.p.n.slice(q.p.bold.length))); }      // the first word alone in bold
     });
@@ -404,7 +417,7 @@
       labels.forEach(function (l) { l.w = Math.max.apply(null, Array.from(l.t.children).map(function (c) { return c.getComputedTextLength(); })) + 3; }); }
     measure();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); if (v.k) draw(true); });
-    function placeAt(c) { var b = null, d = 30; places.forEach(function (q) { if (q.p.kinds[0] === 'skepp' || q.p.kinds[0] === 'kyrka') return; var e = Math.hypot(q.p.at[0] - c[0], q.p.at[1] - c[1]); if (e < d) { d = e; b = q; } }); return b; }
+    function placeAt(c) { var b = null, d = 30; places.forEach(function (q) { if (q.p.kinds[0] === 'skepp' || q.p.kinds[0] === 'kyrka' || q.p.ev !== undefined) return; var e = Math.hypot(q.p.at[0] - c[0], q.p.at[1] - c[1]); if (e < d) { d = e; b = q; } }); return b; }
     legs.forEach(function (l) { l.qa = l.from && placeAt(l.c[0]); l.qb = l.to && placeAt(l.c[l.c.length - 1]); });
     // a plain route dot right beside a symbol gives way to it
     marks.forEach(function (m) {
@@ -413,7 +426,7 @@
 
     var key = null, card = null;
     // a place is gone when everything that marks it is switched off in the key (New York goes with the towns)
-    function gone(q) { return !!key && !q.always && q.p.kinds.length > 0 && q.p.kinds.every(function (k) { return key.off[k === 'ort' ? 'stad' : k]; }); }
+    function gone(q) { if (key && q.p.x && key.off.inre) return true; return !!key && !q.always && q.p.kinds.length > 0 && q.p.kinds.every(function (k) { return key.off[k === 'ort' ? 'stad' : k]; }); }
     function seen(q) { return gone(q) ? 0 : Math.min(q.vis, 1); }
     // the view: k = screen pixels per map unit, (x, y) = the map point at the middle of the screen
     var v = {}, min = 1, bw, bh, last = 0, FILM = window.innerWidth >= 1000 && !matchMedia('(pointer: coarse)').matches ? 2.6 : Math.min(window.innerWidth, window.innerHeight) < 500 ? 1.4 : 2, st = { moving: false, extra: 1, late: true, west: true, regions: true, homeIn: true };      // FILM: pixels per map unit in the picture
@@ -450,7 +463,7 @@
       var u = 1 / v.k, lw = ph ? 0.62 : 1 + (S - 1) * 0.5, gap = (places.length ? 10 : GAP) * S * u, len = 13 * lw * u, half = 4.6 * lw * u, LEN = len, HALF = half;
       layout.pad = ph ? 1.5 : 0;
       places.forEach(function (q) {
-        q.hush = ph && !q.always && t < FAR[step(q)]; q.tiny = ph && !q.always && t < 0.1 && step(q) === 2 && ['skepp', 'bosattning', 'strid'].indexOf(q.p.kinds[0]) < 0;
+        q.hush = ph && !q.always && t < FAR[step(q)]; q.tiny = ph && !q.always && t < 0.1 && step(q) === 2 && ['skepp', 'bosattning'].indexOf(q.p.kinds[0]) < 0;
         q.e.style.display = q.tiny ? 'none' : '';
         q.fit = ph && PHONE[q.p.kinds[0] || 'ort'] || 1;
         var crown = q.fit === 1 && q.p.kinds[1] === 'kunglig' && q.e.querySelector('.k-kunglig');      // a crown beside a symbol that keeps its size
@@ -486,8 +499,10 @@
         if (m.sq) { r *= 1.15; m.e.setAttribute('x', m.p.at[0] - r); m.e.setAttribute('y', m.p.at[1] - r); m.e.setAttribute('width', 2 * r); m.e.setAttribute('height', 2 * r); }
         else m.e.setAttribute('r', r);
       });
-      places.forEach(function (q) { q.e.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); q.e.style.opacity = Math.min(1, q.vis * 2.5); q.z.setAttribute('transform', 'scale(' + S * (q.fit || 1) * pop(q.vis) + ')'); if (q.g) q.g.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); });
-      places.forEach(function (q) { q.gone = gone(q); });
+      var near_ = ph ? ramp(t, 0.24, 0.3) : ramp(t, 0.07, 0.13);      // battles and the towns that go with them wait for a closer view
+      places.forEach(function (q) { q.evs = q.p.ev ? near_ : 1; });
+      places.forEach(function (q) { q.e.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); q.e.style.opacity = Math.min(1, q.vis * 2.5) * q.evs; q.z.setAttribute('transform', 'scale(' + S * (q.fit || 1) * pop(q.vis) + ')'); if (q.g) q.g.setAttribute('transform', 'translate(' + q.p.at + ') scale(' + u + ')'); });
+      places.forEach(function (q) { q.gone = gone(q) || q.evs < 0.5; });
       card = null;
       if (key && key.open() && v.k <= min * 1.02) {              // the open key, in the names' own measure: in the whole view they keep clear of it
         var hr = host.getBoundingClientRect(), ox = v.x * v.k - hr.left - bw / 2, oy = v.y * v.k - hr.top - bh / 2;

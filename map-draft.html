@@ -57,6 +57,7 @@
     .flat-credits { margin: clamp(0.6rem, 1.1vw, 1.4rem) 0 0; font: 400 clamp(0.72rem, 1vw, 1.35rem)/1.5 Inter, system-ui, sans-serif; cursor: default; }
     .flat-head:not(.serif) .flat-credits { font-size: clamp(0.72rem, 0.86vw, 1.2rem); line-height: 1.4; margin-top: clamp(0.5rem, 0.7vw, 1rem); }
     .flat-credits[hidden] { display: none; } .flat-credits span { display: block; } .flat-credits a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; } .flat-credits a:hover { color: #ae3536; }
+    .fp-name.fp-event { font-size: 10.5px; font-style: italic; }
     .fp-name.fp-strong { font-weight: 700; }
     .flat-title span { display: block; } .flat-title [hidden] { display: none; }
     .flat-qr { background: #fff; border-radius: 1rem; box-shadow: 0 4px 26px rgba(0, 0, 0, .28); padding: 0.7rem 0.7rem 0.9rem; text-align: center; }
@@ -116,7 +117,7 @@
     .flat-keyrow.off { color: #a59b8e; } .flat-keyrow.off span { text-decoration: line-through; } .flat-keyrow.off svg { opacity: 0.25; }
     @media (max-width: 1000px) { .flat-keywrap { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)); } .flat-key { max-height: calc(100vh - 11rem); } }
     body.no-names .flat-names, body.no-homeland .flat-hometitle, body.no-skepp .flat-ships, body.no-known .r-known, body.no-likely .r-likely, body.no-centrum .k-centrum, body.no-handel .k-handel, body.no-militar .k-militar,
-    body.no-kunglig .k-kunglig, body.no-stad .k-stad, body.no-stad .k-ort, body.no-bosattning .k-bosattning, body.no-strid .k-strid { display: none; }
+    body.no-kunglig .k-kunglig, body.no-stad .k-stad, body.no-stad .k-ort, body.no-bosattning .k-bosattning, body.no-fast .k-fast, body.no-seger .k-seger, body.no-nederlag .k-nederlag, body.no-inbordes .k-inbordes, body.no-anfall .k-anfall, body.no-belagring .k-belagring, body.no-inre .ev-x { display: none; }
     body.draft-clean .flat-routes, body.draft-clean .flat-ships, body.draft-clean .flat-scale { display: none; }
     .draft-err { padding: 2rem; font: 1rem/1.5 var(--sans, Inter, sans-serif); }
   </style>
@@ -124,8 +125,8 @@
 <body>
 <div class="draft-host"><div class="scripture"><p id="draft-anchor">&nbsp;</p></div></div>
 <div class="draft-tag">Draft · not public</div>
-<script src="assets/flatmap.js?v=c9a7f000"></script>
-<script src="assets/maps.js?v=e2f258d6"></script>
+<script src="assets/flatmap.js?v=befafa53"></script>
+<script src="assets/maps.js?v=6fa58ef1"></script>
 <script>
 {
   var id = (new URLSearchParams(location.search).get('m') || 'act-18-draft').replace(/[^\w-]/g, '');
